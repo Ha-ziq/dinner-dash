@@ -1,0 +1,21 @@
+# Implementation Index
+
+One row per feature. The agent updates this file after finishing each feature. Read this before starting any new feature.
+
+| # | Feature | Status | Doc | Date |
+|---|---|---|---|---|
+| 01 | Project setup | not started | | |
+| 02 | Authentication | not started | | |
+| 03 | Authorization and admin area | not started | | |
+| 04 | Categories and items (admin) | not started | | |
+| 05 | Storefront menu | not started | | |
+| 06 | Cart | not started | | |
+| 07 | Checkout and order placement | not started | | |
+| 08 | Customer orders | not started | | |
+| 09 | Admin order management | not started | | |
+| 10 | Order emails | not started | | |
+| 11 | Admin dashboard | not started | | |
+| 12 | Polish and hardening | not started | | |
+| 13 | Payments (future) | not started | | |
+
+Status values: not started, in progress, done, done with follow ups.

@@ -1,0 +1,41 @@
+<header class="sticky top-0 z-10 border-b border-line bg-surface">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
+    <%= link_to Rails.configuration.x.dinner_dash.restaurant_name, root_path, class: "shrink-0 text-base font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+
+    <div
+      class="flex items-center gap-3"
+      data-controller="dropdown"
+      data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+    >
+      <a
+        href="#cart"
+        aria-label="Cart, 0 items"
+        class="text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        Cart <span class="ml-1 rounded bg-primary-soft px-2 py-1 text-xs text-primary">0</span>
+      </a>
+
+      <button
+        type="button"
+        class="rounded-md border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:hidden"
+        aria-controls="primary-navigation"
+        aria-expanded="false"
+        data-dropdown-target="button"
+        data-action="click->dropdown#toggle"
+      >
+        Menu
+      </button>
+
+      <nav
+        id="primary-navigation"
+        aria-label="Main navigation"
+        class="absolute left-0 right-0 top-full hidden flex-col gap-3 border-b border-line bg-surface px-4 py-4 shadow-sm md:static md:flex md:flex-row md:items-center md:gap-5 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+        data-dropdown-target="menu"
+      >
+        <%= link_to "Menu", root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+        <button type="button" disabled class="text-left text-sm font-medium text-muted disabled:cursor-not-allowed">Log in</button>
+        <button type="button" disabled class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60">Sign up</button>
+      </nav>
+    </div>
+  </div>
+</header>

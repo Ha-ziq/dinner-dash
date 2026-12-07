@@ -1,0 +1,23 @@
+<% flash.each do |type, message| %>
+  <% next if message.blank? %>
+  <% is_error = %w[alert error].include?(type.to_s) %>
+
+  <div
+    class="mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-6xl items-start justify-between gap-4 rounded-md border border-line bg-surface px-4 py-3 text-sm <%= is_error ? 'text-danger' : 'text-success' %>"
+    data-controller="flash"
+    data-flash-dismiss-after-value="<%= is_error ? 0 : 5000 %>"
+    role="<%= is_error ? 'alert' : 'status' %>"
+    aria-live="<%= is_error ? 'assertive' : 'polite' %>"
+    aria-atomic="true"
+  >
+    <p><%= message %></p>
+    <button
+      type="button"
+      class="shrink-0 font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      aria-label="Dismiss message"
+      data-action="flash#dismiss"
+    >
+      Dismiss
+    </button>
+  </div>
+<% end %>

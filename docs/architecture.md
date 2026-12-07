@@ -2,8 +2,8 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: (not started)
-Features done: none
+Last updated: 2026-12-07
+Features done: 01 - Project setup (RSpec passes; development database prepared; home page loads; responsive and keyboard checks pending)
 
 ---
 
@@ -11,10 +11,10 @@ Features done: none
 
 | Item | Value |
 |---|---|
-| Ruby | (fill in during feature 01) |
-| Rails | (fill in during feature 01) |
-| PostgreSQL | (fill in during feature 01) |
-| Node needed? | (fill in during feature 01) |
+| Ruby | 4.0.10 |
+| Rails | 8.1.4.1 |
+| PostgreSQL | 19.0 |
+| Node needed? | No; JavaScript uses importmap and Tailwind builds with tailwindcss-rails |
 | Time zone setting | UTC until the developer decides |
 
 ## 2. Gems in use (and why)
@@ -23,56 +23,93 @@ Features done: none
 
 | Gem | Group | Why | Feature |
 |---|---|---|---|
+| foreman | Installed by generated `bin/dev` when missing | Runs the development processes listed in `Procfile.dev` | Generated |
+| rails | default | Web framework and application components | Generated |
+| pg | default | PostgreSQL database adapter | Generated |
+| propshaft | default | Serves compiled assets | Generated |
+| puma | default | Web server | Generated |
+| importmap-rails | default | Loads JavaScript without a Node build step | Generated |
+| turbo-rails | default | Provides Turbo navigation and interactions | Generated |
+| stimulus-rails | default | Provides small browser behaviors | Generated |
+| tailwindcss-rails | default | Builds Tailwind CSS | Generated |
+| jbuilder | default | Rails JSON view templates; no feature uses it yet | Generated |
+| tzinfo-data | Windows, JRuby | Supplies time zone data on Windows and JRuby | Generated |
+| solid_cache | default | Rails cache adapter | Generated |
+| solid_queue | default | Rails job adapter | Generated |
+| solid_cable | default | Rails Action Cable adapter | Generated |
+| bootsnap | default | Speeds up Ruby and Rails boot | Generated |
+| kamal | default, not required | Rails deployment tooling | Generated |
+| thruster | default, not required | Adds HTTP asset serving support to Puma | Generated |
+| image_processing | default | Processes Active Storage image variants; needs system libvips | 01 |
+| devise | default | Authentication for feature 02 | 01 |
+| pundit | default | Authorization for feature 03 | 01 |
+| pagy | default | Pagination for list pages | 01 |
+| rspec-rails | development, test | Rails-aware test runner and helpers | 01 |
+| factory_bot_rails | development, test | Builds test records through factories | 01 |
+| faker | development, test | Generates sample values for factories and seeds | 01 |
+| bullet | development, test | Detects N+1 queries | 01 |
+| debug | development, test | Ruby debugging support | Generated |
+| bundler-audit | development, test | Checks locked gems for known vulnerabilities | Generated |
+| brakeman | development, test | Scans Rails code for security issues | Generated, retained |
+| rubocop-rails-omakase | development, test | Applies the Rails Omakase Ruby style rules | Generated, retained |
+| letter_opener | development | Opens development email deliveries in a browser | 01 |
+| web-console | development | Provides the Rails development exception console | Generated |
+| shoulda-matchers | test | Adds concise Rails model matchers | 01 |
+| capybara | test | Supports browser-style system tests | 01 |
 
 ## 3. Data model
 
-Planned tables (update to match `db/schema.rb` as they are built):
-
-- `users`: name, email, encrypted_password, role (customer, admin)
-- `categories`: name, slug, description, position, active
-- `items`: category_id, name, description, price_cents, status (available, unavailable, retired), image (Active Storage)
-- `carts`: user_id (nullable), token (nullable, guests)
-- `cart_items`: cart_id, item_id, quantity
-- `orders`: user_id, order_number, status, fulfillment_type, customer_name, phone, address fields, notes, money totals, status timestamps
-- `order_items`: order_id, item_id, item_name, unit_price_cents, quantity, line_total_cents
-
-Relationships:
-
-- User has one cart and has many orders
-- Category has many items
-- Item belongs to a category, has many cart_items and order_items
-- Cart has many cart_items
-- Order has many order_items and belongs to a user
-
-(Replace this section with the real, current schema summary once built.)
+There are no application models, migrations, or domain tables yet. No `db/schema.rb` exists. Rails generated separate cache, queue, and cable schemas for its Solid adapters.
 
 ## 4. Routes
 
-(List real routes grouped as storefront, customer, admin. Update every feature.)
+| Area | Verb | Path | Controller and action |
+|---|---|---|---|
+| Storefront placeholder | GET | `/` | `home#index` |
+| Health | GET | `/up` | `rails/health#show` |
+
+Rails also exposes its generated Active Storage and Action Mailbox routes. No customer or admin routes exist yet.
 
 ## 5. Services
 
-(List each service, what it does, who calls it.)
+None. No business actions exist yet.
 
 ## 6. Policies and roles
 
-(List each policy and the rules per role: guest, customer, admin.)
+None. Authorization is added in feature 03.
 
 ## 7. Stimulus controllers
 
-(List each controller and the one behavior it provides.)
+| Controller | Behavior |
+|---|---|
+| `dropdown_controller.js` | Opens and closes the mobile navigation menu; closes it on Escape or an outside click |
+| `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
 
 ## 8. Mailers
 
-(List each mailer method and when it is sent.)
+`ApplicationMailer` sets `orders@dinnerdash.example` as the default sender. No feature mailers exist yet.
 
 ## 9. Settings (`config/initializers/dinner_dash.rb`)
 
-(List each setting, its default and where it is used.)
+| Setting | Default | Used for |
+|---|---|---|
+| `restaurant_name` | `Dinner Dash` | Page title, header, home page, and footer |
+| `currency_symbol` | `$` | `UiHelper#format_price` |
+| `delivery_fee_cents` | `300` | Future delivery totals |
+| `max_quantity_per_line` | `20` | Future cart validation |
+| `max_cart_lines` | `30` | Future cart validation |
+| `mailer_from` | `orders@dinnerdash.example` | Default `ApplicationMailer` sender |
 
 ## 10. Environment variables and credentials
 
-(List every ENV var or credential key the app reads, with a safe example. Never put real secrets here.)
+| Name | Use | Safe example |
+|---|---|---|
+| `DATABASE_URL` | Optional Rails database connection override | `postgresql://<role>:<password>@localhost:5432/dinner_dash_development` |
+| `PGUSER`, `PGPASSWORD` | Local PostgreSQL connection settings read by libpq | Set in the local shell; never commit values |
+| `DINNER_DASH_DATABASE_PASSWORD` | Production database password from generated `database.yml` | Supply through the deployment environment |
+| `RAILS_MAX_THREADS` | Sets the PostgreSQL connection pool size; defaults to `5` | `5` |
+| `CI` | Enables eager loading in the test environment when present | Set by the CI runner |
+| `PORT` | Port used by the generated `bin/dev`; defaults to `3000` | `3000` |
 
 ## 11. Decisions log
 
@@ -86,3 +123,7 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | (start) | 00 | Money stored as integer cents | Avoids float rounding errors |
 | (start) | 00 | Item belongs to exactly one category | Simpler than many to many, enough for a menu |
 | (start) | 00 | Items are retired, never deleted | Old orders must keep working |
+| 2026-12-07 | 01 | Use installed Ruby 4.0.10, Rails 8.1.4.1, and PostgreSQL 19.0 | Matches the developer machine and the project requirement |
+| 2026-12-07 | 01 | Define the UI palette and font with Tailwind v4 `@theme` tokens | Uses the mechanism provided by the generated Tailwind setup |
+| 2026-12-07 | 01 | Keep `tailwindcss:watch[always]` in the dev Procfile | Keeps the watcher alive when Foreman starts without an interactive stdin |
+| 2026-12-07 | 01 | Invoke Rails through Ruby in the setup and dev process files | Avoids Windows `Exec format error` when spawning extensionless Rails scripts |

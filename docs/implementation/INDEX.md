@@ -4,7 +4,7 @@ One row per feature. The agent updates this file after finishing each feature. R
 
 | # | Feature | Status | Doc | Date |
 |---|---|---|---|---|
-| 01 | Project setup | not started | | |
+| 01 | Project setup | done with follow ups | [01-project-setup.md](01-project-setup.md) | 2026-12-07 |
 | 02 | Authentication | not started | | |
 | 03 | Authorization and admin area | not started | | |
 | 04 | Categories and items (admin) | not started | | |

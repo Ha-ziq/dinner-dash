@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+@theme {
+  --color-bg: #FAF7F2;
+  --color-surface: #FFFFFF;
+  --color-ink: #1F1B16;
+  --color-muted: #6B645B;
+  --color-line: #E6DFD3;
+  --color-primary: #B8432F;
+  --color-primary-hover: #9C3624;
+  --color-primary-soft: #F6E4DF;
+  --color-olive: #5C6B3A;
+  --color-success: #2F7D4F;
+  --color-warning: #B7791F;
+  --color-danger: #B3261E;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

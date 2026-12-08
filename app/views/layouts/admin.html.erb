@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Admin | #{Rails.configuration.x.dinner_dash.restaurant_name}" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-bg font-sans text-ink antialiased">
+    <div class="min-h-screen md:flex">
+      <aside
+        class="border-b border-line bg-surface md:min-h-screen md:w-56 md:shrink-0 md:border-b-0 md:border-r"
+        data-controller="dropdown"
+        data-action="keydown.esc@document->dropdown#close"
+      >
+        <div class="flex items-center justify-between px-4 py-3 md:px-5 md:py-5">
+          <%= link_to Rails.configuration.x.dinner_dash.restaurant_name, admin_root_path,
+            class: "text-base font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+          <button
+            type="button"
+            class="rounded-md border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:hidden"
+            aria-controls="admin-navigation"
+            aria-expanded="false"
+            data-dropdown-target="button"
+            data-action="click->dropdown#toggle"
+          >
+            Menu
+          </button>
+        </div>
+
+        <nav
+          id="admin-navigation"
+          aria-label="Admin navigation"
+          class="hidden flex-col gap-1 px-3 pb-3 md:flex md:px-3 md:pb-5"
+          data-dropdown-target="menu"
+        >
+          <%= link_to "Dashboard", admin_root_path, aria: { current: "page" },
+            class: "rounded-md bg-primary-soft px-3 py-2 text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+          <span class="rounded-md px-3 py-2 text-sm text-muted">Orders <span class="text-xs">(soon)</span></span>
+          <span class="rounded-md px-3 py-2 text-sm text-muted">Items <span class="text-xs">(soon)</span></span>
+          <span class="rounded-md px-3 py-2 text-sm text-muted">Categories <span class="text-xs">(soon)</span></span>
+          <%= link_to "View storefront", root_path,
+            class: "mt-2 rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 flex-1">
+        <header class="flex min-h-14 items-center justify-end gap-4 border-b border-line bg-surface px-4 py-2 md:px-6">
+          <span class="text-sm text-muted"><%= current_user.name %></span>
+          <%= button_to "Log out", destroy_user_session_path, method: :delete,
+            class: "rounded-md px-2 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+        </header>
+        <%= render "shared/flash" %>
+        <main class="px-4 py-6 md:px-6 md:py-8">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

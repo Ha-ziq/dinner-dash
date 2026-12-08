@@ -1,84 +1,46 @@
 # NN: Feature name
 
-- Status: done / partly done (say what is missing)
-- Date: YYYY-MM-DD
-- Branch: feature/NN-short-name
-- Requirement file: docs/requirements/NN-feature-name.md
+Status: done / partly done (say what is missing) | Date: YYYY-MM-DD | Branch: set by developer
 
-> Write in plain, simple English. Short sentences. Fill every section. If a section does not apply, write "Not applicable" and one line why. Do not delete sections.
+> Keep this whole doc under 60 lines. Plain, simple English. Short sentences. Fill every section, no filler. If a section does not apply, write "None".
 
-## 1. What this feature does
+## 1. What was done
 
-(3 to 5 lines in plain English. What can a user or admin do now that they could not do before?)
+3 to 5 lines. What can a user or admin do now that they could not do before?
 
-## 2. Talking points for my lead
+## 2. How it works
 
-(5 to 8 short sentences the developer can say out loud to explain this feature.)
+Follow one real request from browser to database and back. Number the steps (5 to 8) and name the file at each step. Example: "1. Browser sends POST /cart_items. 2. routes.rb sends it to CartItemsController#create. 3. The controller calls Cart#add_item. 4. ..."
 
-## 3. What was built
+If a Rails concept is used for the first time in the project (strong params, enum, scope, Turbo Stream, Pundit policy, and so on), add one line explaining it right where it appears.
 
-### Files created
+## 3. Files and database
 
-| Path | What it is for |
-|---|---|
+- Created: `path` : what it is for (one line each)
+- Changed: `path` : what changed and why (one line each). Include changes to earlier features here.
+- Database: migration names, tables, columns, indexes, constraints. Or "None".
+- Gems added: name and why. Or "None".
 
-### Files changed
+## 4. Rules and edge cases
 
-| Path | What changed and why |
-|---|---|
+Short bullets. Each one says what happens in an odd case. Example: "Item retired while in a cart: the cart shows a warning and checkout is blocked until it is removed." Include who can access what and how it is enforced.
 
-## 4. Database changes
+## 5. Decisions and assumptions
 
-(Migration file names, tables, columns with types, indexes, foreign keys, constraints. Or "Not applicable".)
+One line each: what was chosen, why, and what was not chosen.
 
-## 5. Routes
+## 6. Tests
 
-(Verb, path, controller#action, what it does. Or "Not applicable".)
+Spec files added or changed, and the command to run them. Paste the real summary line from the last full run.
 
-## 6. How it works (step by step)
+## 7. Try it
 
-(Follow one real request through the app from browser to database and back. Number the steps. Mention the file at each step.)
+3 to 6 steps to check the feature in the browser, including which account to use.
 
-## 7. Business rules and edge cases
+## 8. Say it to my lead
 
-(Every rule in plain words and what happens in odd cases. Example: "If an item is retired while in a cart, the cart shows a warning and checkout is blocked until it is removed.")
+3 to 5 short sentences the developer can say out loud to explain this feature.
 
-## 8. Key decisions and why
+## Later changes
 
-(Each decision, the reason, and the alternative that was not chosen.)
-
-## 9. Gems and libraries used
-
-(Name, what it does, why we used it. Or "None added".)
-
-## 10. Rails concepts used (new ones only)
-
-(2 to 3 lines each for any concept used for the first time in the project. Link to earlier docs for concepts already explained.)
-
-## 11. Security and access control
-
-(Who can do what. How it is enforced. Which tests prove it.)
-
-## 12. Tests
-
-(List the spec files added or changed, what they cover, and the command to run them. Paste the final summary line of the full suite.)
-
-## 13. How to try it manually
-
-(Numbered steps the developer can follow in the browser, including which account to use.)
-
-## 14. UI notes
-
-(Pages and components added, which parts of docs/ui-guidelines.md matter here, and that the UI checklist was run. Or "Not applicable".)
-
-## 15. Changes to earlier features
-
-(What you changed in earlier features and why. Also add a short note to those earlier docs. Or "None".)
-
-## 16. Known limitations and follow ups
-
-(Anything not done, assumptions made, ideas for later. Be honest.)
-
-## Change log
-
-(Add a dated line here whenever this feature is changed later. Format: YYYY-MM-DD: what changed and why.)
+Dated one line per later change. Format: YYYY-MM-DD: what changed and why.

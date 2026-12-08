@@ -12,6 +12,28 @@ RSpec.describe "User sessions", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
+  it "redirects an admin to the admin dashboard after signing in" do
+    admin = create(:user, :admin)
+
+    post user_session_path, params: {
+      user: { email: admin.email, password: admin.password }
+    }
+
+    expect(response).to have_http_status(303)
+    expect(response).to redirect_to(admin_root_path)
+  end
+
+  it "returns a customer to a stored location after signing in" do
+    get edit_user_registration_path
+    user = create(:user)
+
+    post user_session_path, params: {
+      user: { email: user.email, password: user.password }
+    }
+
+    expect(response).to redirect_to(edit_user_registration_path)
+  end
+
   it "uses a generic message for an incorrect password" do
     post user_session_path, params: {
       user: { email: user.email, password: "incorrect-password" }

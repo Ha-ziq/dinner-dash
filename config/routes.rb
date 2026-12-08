@@ -8,6 +8,11 @@ Rails.application.routes.draw do
     patch "users", to: "users/registrations#update"
     put "users", to: "users/registrations#update"
   end
+
+  namespace :admin do
+    root "dashboard#show"
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

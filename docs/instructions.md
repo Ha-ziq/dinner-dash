@@ -45,22 +45,14 @@ You are not done until all of these are true. Do them automatically. Never wait 
 
 ### 2.1 One implementation doc per feature
 
-- Path: `docs/implementation/NN-feature-name.md`, where `NN` and the name match the requirement file. Example: requirement `04-categories-and-items-admin.md` gets `docs/implementation/04-categories-and-items-admin.md`.
-- Create it from `docs/implementation/_TEMPLATE.md`. Fill every section. If a section does not apply, write "Not applicable" and one line why. Never delete sections.
-- Write it in plain, simple English. Short sentences. Explain things the way you would to someone who knows basic programming but is new to Rails.
-- It must record every change: every file created or changed, every migration, every route, every gem, every decision. If you changed something from an earlier feature, say so in the "Changes to earlier features" section and also update that earlier doc with a short note at the bottom.
-- If you fix a bug or refactor later, do not leave the docs stale. Update the affected implementation doc and `docs/architecture.md` in the same task. Add a dated line under "Change log" at the bottom of the doc.
+- Path: docs/implementation/NN-feature-name.md, matching the requirement file. Create it from docs/implementation/_TEMPLATE.md and fill every section.
+- Keep the whole doc under 60 lines. Plain, simple English, short sentences.
+- Record every file created or changed, every migration, every gem and every decision. If you changed an earlier feature, say so under "Files and database".
+- If you later fix or refactor a feature, update its doc and architecture.md in the same task and add a dated line under "Later changes".
 
-### 2.2 What "explain it" means
+### 2.2 What the doc must do
 
-Every implementation doc must let the developer explain the feature to his lead without reading the code first. So it must contain:
-
-- A plain English summary of what the feature does.
-- Talking points: 5 to 8 short sentences the developer can say out loud.
-- What was used (gems, Rails features, libraries) and why this and not the alternative.
-- How it works, as a step by step flow. Example: "Browser sends POST /cart_items, router sends it to CartItemsController#create, controller calls Cart#add_item, model saves the record, controller replies with a Turbo Stream, browser updates the cart badge."
-- A short explanation of every Rails concept used for the first time in the project (for example: strong parameters, enum, scopes, callbacks, Turbo Frames, Stimulus controllers, Pundit policies). Keep each to 2 or 3 lines. If a concept was explained in an earlier doc, link to it instead.
-- Business rules and edge cases, so the developer knows what to say when asked "what happens if...".
+The developer must be able to explain the feature to his lead from this doc alone: what was done, how it works step by step, and what happens in edge cases. Explain any new Rails concept in one line inside "How it works".
 
 ### 2.3 Keep the shared docs current
 

@@ -45,8 +45,8 @@ Out: real admin pages (04, 09, 11).
 
 ## Acceptance criteria
 
-- [ ] Only admins can open any `/admin` URL. Guests go to login, customers get the alert.
-- [ ] `verify_authorized` is active for the admin area, so a forgotten `authorize` fails loudly in tests.
-- [ ] Admin layout looks right on mobile and desktop and follows the UI guidelines.
-- [ ] Custom 404, 422 and 500 pages exist and look consistent.
-- [ ] Documentation step done: `docs/implementation/03-authorization-and-admin-area.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] Only admins can open any `/admin` URL. Guests go to login, customers get the alert.
+- [x] `verify_authorized` is active for the admin area, so a forgotten `authorize` fails loudly in tests.
+- [x] Admin layout looks right on mobile and desktop and follows the UI guidelines.
+- [x] Custom 404, 422 and 500 pages exist and look consistent.
+- [x] Documentation step done: `docs/implementation/03-authorization-and-admin-area.md`, `INDEX.md`, `architecture.md`, end-of-task report.

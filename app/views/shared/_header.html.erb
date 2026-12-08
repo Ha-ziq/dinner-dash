@@ -35,6 +35,9 @@
         <%= link_to "Menu", root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
 
         <% if user_signed_in? %>
+          <% if current_user.admin? %>
+            <%= link_to "Admin", admin_root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+          <% end %>
           <div
             class="relative"
             data-controller="dropdown"

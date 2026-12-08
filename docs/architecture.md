@@ -3,7 +3,7 @@
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
 Last updated: 2026-12-08
-Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed)
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass)
 
 ---
 
@@ -65,13 +65,14 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 |---|---|---|
 | `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer |
 
-The migration adds unique indexes for email and reset tokens, plus database checks for the name length and allowed role values. Authorization policies are not part of this feature.
+The migration adds unique indexes for email and reset tokens, plus database checks for the name length and allowed role values. Feature 03 adds no application tables or migrations.
 
 ## 4. Routes
 
 | Area | Verb | Path | Controller and action |
 |---|---|---|---|
 | Storefront placeholder | GET | `/` | `home#index` |
+| Admin dashboard | GET | `/admin` | `admin/dashboard#show` |
 | Registration | GET | `/users/sign_up` | `users/registrations#new` |
 | Registration | POST | `/users` | `users/registrations#create` |
 | Registration | GET | `/users/edit` | `users/registrations#edit` |
@@ -84,7 +85,7 @@ The migration adds unique indexes for email and reset tokens, plus database chec
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-Registration routes are defined explicitly so the account-deletion routes are not available. Rails also exposes its generated Active Storage and Action Mailbox routes. No admin area exists yet.
+Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
 ## 5. Services
 
@@ -92,7 +93,7 @@ None. No business actions exist yet.
 
 ## 6. Policies and roles
 
-`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. Authorization policies and the admin area are added in feature 03.
+`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. `ApplicationPolicy` denies standard actions by default. `AdminPolicy#access?` permits only admins; the admin base controller authorizes every admin action and verifies that authorization ran. Pundit errors redirect guests to sign-in and signed-in users to the previous page or storefront. Missing records render the custom 404 page.
 
 ## 7. Stimulus controllers
 
@@ -101,7 +102,7 @@ None. No business actions exist yet.
 | `dropdown_controller.js` | Opens and closes the mobile navigation menu; closes it on Escape or an outside click |
 | `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
 
-The dropdown controller is reused for the signed-in account menu.
+The dropdown controller is reused for the signed-in account menu and the admin sidebar.
 
 ## 8. Mailers
 
@@ -151,3 +152,4 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-07 | 02 | Keep new registrations at the customer role and validate roles in both Rails and PostgreSQL | Prevents request parameters from granting admin access and rejects invalid stored roles |
 | 2026-12-07 | 02 | Use Devise paranoid password recovery and the same response for known and unknown emails | Avoids revealing whether an account exists |
 | 2026-12-07 | 02 | Omit registration cancel and destroy routes as well as the delete-account UI | Account deletion is outside the authentication requirement |
+| 2026-12-08 | 03 | Protect the admin namespace in a shared base controller with a headless admin policy | Later admin pages inherit the same authentication and authorization checks |

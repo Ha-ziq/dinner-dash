@@ -6,7 +6,7 @@ One row per feature. The agent updates this file after finishing each feature. R
 |---|---|---|---|---|
 | 01 | Project setup | done with follow ups | [01-project-setup.md](01-project-setup.md) | 2026-12-07 |
 | 02 | Authentication | done | [02-authentication.md](02-authentication.md) | 2026-12-08 |
-| 03 | Authorization and admin area | not started | | |
+| 03 | Authorization and admin area | done | [03-authorization-and-admin-area.md](03-authorization-and-admin-area.md) | 2026-12-08 |
 | 04 | Categories and items (admin) | not started | | |
 | 05 | Storefront menu | not started | | |
 | 06 | Cart | not started | | |

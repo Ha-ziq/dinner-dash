@@ -1,0 +1,120 @@
+require "rails_helper"
+
+RSpec.describe "Admin items", type: :request do
+  let(:category) { create(:category) }
+  let(:attributes) do
+    { name: "Tomato Soup", category_id: category.id, description: "Roasted tomatoes",
+      price: "6.50", status: "available" }
+  end
+
+  it "redirects guests from item pages and actions to sign in" do
+    item = create(:item)
+
+    get admin_items_path
+    expect(response).to redirect_to(new_user_session_path)
+    get new_admin_item_path
+    expect(response).to redirect_to(new_user_session_path)
+    post admin_items_path, params: { item: attributes }
+    expect(response).to redirect_to(new_user_session_path)
+    get edit_admin_item_path(item)
+    expect(response).to redirect_to(new_user_session_path)
+    patch admin_item_path(item), params: { item: attributes }
+    expect(response).to redirect_to(new_user_session_path)
+    patch retire_admin_item_path(item)
+    expect(response).to redirect_to(new_user_session_path)
+    patch restore_admin_item_path(item)
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  it "denies item pages and actions to customers" do
+    sign_in create(:user)
+    item = create(:item)
+
+    get admin_items_path
+    expect(response).to have_http_status(:see_other)
+    get new_admin_item_path
+    expect(response).to have_http_status(:see_other)
+    post admin_items_path, params: { item: attributes }
+    expect(response).to have_http_status(:see_other)
+    get edit_admin_item_path(item)
+    expect(response).to have_http_status(:see_other)
+    patch admin_item_path(item), params: { item: attributes }
+    expect(response).to have_http_status(:see_other)
+    patch retire_admin_item_path(item)
+    expect(response).to have_http_status(:see_other)
+    patch restore_admin_item_path(item)
+    expect(response).to have_http_status(:see_other)
+    expect(item.reload).to be_available
+  end
+
+  context "when signed in as an admin" do
+    before { sign_in create(:user, :admin) }
+
+    it "lists, creates, edits, retires, and restores items" do
+      get admin_items_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Items")
+
+      post admin_items_path, params: { item: attributes }
+      item = Item.find_by!(name: "Tomato Soup")
+      expect(response).to redirect_to(admin_items_path)
+      expect(item.price_cents).to eq(650)
+
+      get edit_admin_item_path(item)
+      expect(response).to have_http_status(:ok)
+
+      patch admin_item_path(item), params: { item: attributes.merge(name: "Tomato Bisque", price: "7.25") }
+      expect(response).to redirect_to(admin_items_path)
+      expect(item.reload).to have_attributes(name: "Tomato Bisque", price_cents: 725)
+
+      patch retire_admin_item_path(item)
+      expect(response).to redirect_to(admin_items_path)
+      expect(item.reload).to be_retired
+
+      patch restore_admin_item_path(item)
+      expect(response).to redirect_to(admin_items_path)
+      expect(item.reload).to be_available
+    end
+
+    it "renders invalid item submissions with status 422" do
+      post admin_items_path, params: { item: attributes.merge(price: "not money") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Price must be a number")
+    end
+
+    it "filters by search, category, and status and keeps filters in pagination links" do
+      21.times { |number| create(:item, category:, name: "Soup #{number}", status: :available) }
+      create(:item, category:, name: "Hidden Soup", status: :retired)
+
+      get admin_items_path, params: { search: "Soup", category_id: category.id, status: "available" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Page 1 of 2")
+      expect(response.body).to include("search=Soup")
+      expect(response.body).to include("category_id=#{category.id}")
+      expect(response.body).to include("status=available")
+      expect(response.body).not_to include("Hidden Soup")
+    end
+
+    it "defaults to non-retired items and permits filtering retired items" do
+      visible_item = create(:item, name: "Visible Soup")
+      retired_item = create(:item, :retired, name: "Archived Soup")
+
+      get admin_items_path
+      expect(response.body).to include("Visible Soup")
+      expect(response.body).not_to include("Archived Soup")
+
+      get admin_items_path, params: { status: "retired" }
+      expect(response.body).to include("Archived Soup")
+      expect(response.body).not_to include("Visible Soup")
+      expect(retired_item).to be_retired
+    end
+
+    it "does not define a destroy route for items" do
+      expect do
+        Rails.application.routes.recognize_path("/admin/items/1", method: :delete)
+      end.to raise_error(ActionController::RoutingError)
+    end
+  end
+end

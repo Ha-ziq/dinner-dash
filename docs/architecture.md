@@ -3,7 +3,7 @@
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
 Last updated: 2026-12-08
-Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass)
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation)
 
 ---
 
@@ -59,13 +59,15 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 
 ## 3. Data model
 
-`User` is the first application model. Its migration has been applied to the development and test databases, and `db/schema.rb` reflects the users table. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
+`db/schema.rb` reflects the applied user, Active Storage, category, and item migrations. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
 
 | Model | Table | Important fields and rules |
 |---|---|---|
 | `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer |
+| `Category` | `categories` | Required name (2–40), generated unique slug, optional description, nonnegative position, and active flag; name uniqueness is case-insensitive; deletion is restricted while items exist |
+| `Item` | `items` | Belongs to a category; name is unique within category without regard to case; optional description (max 500); price stored as positive `price_cents` up to 1,000,000; integer status enum `available`, `unavailable`, or `retired`; no delete route |
 
-The migration adds unique indexes for email and reset tokens, plus database checks for the name length and allowed role values. Feature 03 adds no application tables or migrations.
+Categories and items have database indexes and check constraints for uniqueness, positive prices, valid statuses, and nonnegative positions. Items attach one Active Storage image; the model allows PNG, JPEG, and WebP up to 5 MB and defines 200px and 600px variants. The Active Storage tables hold blobs, attachments, and tracked variants.
 
 ## 4. Routes
 
@@ -73,6 +75,13 @@ The migration adds unique indexes for email and reset tokens, plus database chec
 |---|---|---|---|
 | Storefront placeholder | GET | `/` | `home#index` |
 | Admin dashboard | GET | `/admin` | `admin/dashboard#show` |
+| Admin categories | GET, POST | `/admin/categories` | `admin/categories#index`, `create` |
+| Admin categories | GET | `/admin/categories/new`, `/admin/categories/:id/edit` | `admin/categories#new`, `edit` |
+| Admin categories | PATCH, PUT, DELETE | `/admin/categories/:id` | `admin/categories#update`, `destroy` |
+| Admin items | GET, POST | `/admin/items` | `admin/items#index`, `create` |
+| Admin items | GET | `/admin/items/new`, `/admin/items/:id/edit` | `admin/items#new`, `edit` |
+| Admin items | PATCH, PUT | `/admin/items/:id` | `admin/items#update` |
+| Admin items | PATCH | `/admin/items/:id/retire`, `/admin/items/:id/restore` | `admin/items#retire`, `restore` |
 | Registration | GET | `/users/sign_up` | `users/registrations#new` |
 | Registration | POST | `/users` | `users/registrations#create` |
 | Registration | GET | `/users/edit` | `users/registrations#edit` |
@@ -85,15 +94,15 @@ The migration adds unique indexes for email and reset tokens, plus database chec
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Rails also exposes its generated Active Storage and Action Mailbox routes.
+Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
 ## 5. Services
 
-None. No business actions exist yet.
+None. Menu management uses model validations and controller actions; no multi-model service is needed.
 
 ## 6. Policies and roles
 
-`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. `ApplicationPolicy` denies standard actions by default. `AdminPolicy#access?` permits only admins; the admin base controller authorizes every admin action and verifies that authorization ran. Pundit errors redirect guests to sign-in and signed-in users to the previous page or storefront. Missing records render the custom 404 page.
+`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. `ApplicationPolicy` denies standard actions by default. `AdminPolicy#access?` permits only admins; `CategoryPolicy` and `ItemPolicy` permit admin CRUD and item retire/restore actions. The admin base controller authorizes every admin action and verifies that authorization ran. Pundit errors redirect guests to sign-in and signed-in users to the previous page or storefront. Missing records render the custom 404 page.
 
 ## 7. Stimulus controllers
 
@@ -101,8 +110,9 @@ None. No business actions exist yet.
 |---|---|
 | `dropdown_controller.js` | Opens and closes the mobile navigation menu; closes it on Escape or an outside click |
 | `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
+| `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
 
-The dropdown controller is reused for the signed-in account menu and the admin sidebar.
+The dropdown controller is reused for the signed-in account menu and the admin sidebar. Item lists use Pagy at 20 records per page and retain filters in pagination links. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files are attached when present.
 
 ## 8. Mailers
 
@@ -153,3 +163,6 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-07 | 02 | Use Devise paranoid password recovery and the same response for known and unknown emails | Avoids revealing whether an account exists |
 | 2026-12-07 | 02 | Omit registration cancel and destroy routes as well as the delete-account UI | Account deletion is outside the authentication requirement |
 | 2026-12-08 | 03 | Protect the admin namespace in a shared base controller with a headless admin policy | Later admin pages inherit the same authentication and authorization checks |
+| 2026-12-08 | 04 | Generate category slugs from names and enforce case-insensitive uniqueness in PostgreSQL | Prevents duplicate menu names and keeps category URLs stable and readable |
+| 2026-12-08 | 04 | Store prices in cents and retire items instead of deleting them | Avoids float rounding and preserves menu records for future order history |
+| 2026-12-08 | 04 | Use Active Storage with named variants and validate uploads on the model | Reuses the Rails attachment system and rejects unsupported or oversized images |

@@ -1,0 +1,84 @@
+require "rails_helper"
+
+RSpec.describe "Admin categories", type: :request do
+  let(:attributes) { { name: "Starters", description: "Small plates", position: 1, active: "1" } }
+
+  it "redirects guests from category pages and actions to sign in" do
+    category = create(:category)
+
+    get admin_categories_path
+    expect(response).to redirect_to(new_user_session_path)
+    get new_admin_category_path
+    expect(response).to redirect_to(new_user_session_path)
+    post admin_categories_path, params: { category: attributes }
+    expect(response).to redirect_to(new_user_session_path)
+    get edit_admin_category_path(category)
+    expect(response).to redirect_to(new_user_session_path)
+    patch admin_category_path(category), params: { category: attributes }
+    expect(response).to redirect_to(new_user_session_path)
+    delete admin_category_path(category)
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  it "denies category pages and actions to customers" do
+    sign_in create(:user)
+    category = create(:category)
+
+    get admin_categories_path
+    expect(response).to have_http_status(:see_other)
+    get new_admin_category_path
+    expect(response).to have_http_status(:see_other)
+    post admin_categories_path, params: { category: attributes }
+    expect(response).to have_http_status(:see_other)
+    get edit_admin_category_path(category)
+    expect(response).to have_http_status(:see_other)
+    patch admin_category_path(category), params: { category: attributes }
+    expect(response).to have_http_status(:see_other)
+    delete admin_category_path(category)
+    expect(response).to have_http_status(:see_other)
+    expect(category.reload).to be_present
+  end
+
+  context "when signed in as an admin" do
+    before { sign_in create(:user, :admin) }
+
+    it "lists, creates, edits, and deletes empty categories" do
+      get admin_categories_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Categories")
+
+      post admin_categories_path, params: { category: attributes }
+      category = Category.find_by!(slug: "starters")
+      expect(response).to redirect_to(admin_categories_path)
+      expect(category).to have_attributes(name: "Starters", position: 1, active: true)
+
+      get edit_admin_category_path(category)
+      expect(response).to have_http_status(:ok)
+
+      patch admin_category_path(category), params: { category: attributes.merge(name: "Small Plates") }
+      expect(response).to redirect_to(admin_categories_path)
+      expect(category.reload.name).to eq("Small Plates")
+
+      expect { delete admin_category_path(category) }.to change(Category, :count).by(-1)
+      expect(response).to redirect_to(admin_categories_path)
+    end
+
+    it "renders invalid category submissions with status 422" do
+      post admin_categories_path, params: { category: attributes.merge(name: "A") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name is too short")
+    end
+
+    it "prevents deleting a category that contains items" do
+      category = create(:category)
+      create(:item, category:)
+
+      delete admin_category_path(category)
+
+      expect(response).to redirect_to(admin_categories_path)
+      expect(flash[:alert]).to eq("This category has items. Deactivate it instead.")
+      expect(category).to be_persisted
+    end
+  end
+end

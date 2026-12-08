@@ -1,0 +1,103 @@
+require "rails_helper"
+
+RSpec.describe Item do
+  subject(:item) { build(:item) }
+
+  it { is_expected.to validate_presence_of(:name) }
+  it { is_expected.to validate_length_of(:name).is_at_least(2).is_at_most(80) }
+  it { is_expected.to validate_length_of(:description).is_at_most(500) }
+  it { is_expected.to belong_to(:category) }
+  it { is_expected.to define_enum_for(:status).with_values(available: 0, unavailable: 1, retired: 2) }
+
+  it "stores a decimal price as integer cents" do
+    item.price = "12.50"
+
+    expect(item).to be_valid
+    expect(item.price_cents).to eq(1_250)
+    expect(item.price).to eq(BigDecimal("12.50"))
+  end
+
+  it "rounds a price to the nearest cent" do
+    item.price = "1.235"
+    item.valid?
+
+    expect(item.price_cents).to eq(124)
+  end
+
+  it "reports nonnumeric prices without raising" do
+    item.price = "lunch"
+
+    expect { item.valid? }.not_to raise_error
+    expect(item.errors[:price]).to include("must be a number")
+  end
+
+  it "rejects negative and zero prices" do
+    item.price = "-0.01"
+    expect(item).not_to be_valid
+
+    item.price = "0"
+    expect(item).not_to be_valid
+  end
+
+  it "enforces the maximum price" do
+    item.price = "10000.01"
+
+    expect(item).not_to be_valid
+    expect(item.errors[:price_cents]).to be_present
+  end
+
+  it "validates item names without regard to case inside a category" do
+    category = create(:category)
+    create(:item, category:, name: "Tomato Soup")
+    item.category = category
+    item.name = "TOMATO SOUP"
+
+    expect(item).not_to be_valid
+    expect(item.errors[:name]).to include("has already been taken")
+  end
+
+  it "validates image content type and size" do
+    item.image.attach(io: StringIO.new("not an image"), filename: "notes.txt", content_type: "text/plain")
+
+    expect(item).not_to be_valid
+    expect(item.errors[:image]).to include("must be a PNG, JPEG, or WebP image")
+  end
+
+  it "validates image size" do
+    item.image.attach(
+      io: StringIO.new("a" * (Item::MAX_IMAGE_SIZE + 1)),
+      filename: "large.png",
+      content_type: "image/png"
+    )
+
+    expect(item).not_to be_valid
+    expect(item.errors[:image]).to include("must be 5 MB or smaller")
+  end
+
+  it "searches name and description case insensitively and escapes wildcards" do
+    matching = create(:item, name: "Crispy Calamari", description: "Fresh calamari")
+    nonmatching = create(:item, name: "Crispy Tofu", description: "Fresh and light")
+
+    expect(described_class.search("CALAMARI")).to include(matching)
+    expect(described_class.search("100%")).to be_empty
+    expect(described_class.search("")).to include(matching, nonmatching)
+  end
+
+  it "filters visible, purchasable, and category items" do
+    available = create(:item, category: item.category, status: :available)
+    unavailable = create(:item, category: item.category, status: :unavailable)
+    retired = create(:item, category: item.category, status: :retired)
+
+    expect(described_class.visible).to include(available, unavailable)
+    expect(described_class.visible).not_to include(retired)
+    expect(described_class.purchasable).to contain_exactly(available)
+    expect(described_class.in_category(item.category.id)).to include(available, unavailable, retired)
+  end
+
+  it "uses a readable slug in its URL parameter" do
+    item.id = 42
+    item.name = "Crispy Calamari"
+
+    expect(item.to_param).to eq("42-crispy-calamari")
+  end
+end

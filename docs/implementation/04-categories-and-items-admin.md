@@ -1,0 +1,62 @@
+# 04: Categories and items (admin)
+Status: done | Date: 2026-12-08 | Branch: set by developer
+Requirement: [04-categories-and-items-admin.md](../requirements/04-categories-and-items-admin.md)
+
+## 1. What was done
+Admins can create, edit, deactivate, and delete empty categories. Categories with items cannot be deleted.
+Admins can create and edit menu items, upload/remove images, filter and paginate the list, and retire or restore items.
+Prices are entered as decimals and stored as integer cents. Items are never deleted.
+
+## 2. How it works
+1. `config/routes.rb` sends `/admin/items` and `/admin/categories` requests to their admin controllers.
+2. `Admin::BaseController` authenticates users and checks `AdminPolicy`; each action also authorizes its category or item policy.
+3. The index actions load policy-scoped records. The item index filters search/category/status, preloads categories and images, then uses Pagy at 20 per page.
+4. `form_with` submits permitted fields. Controllers save records and redirect with a notice, or render the form with status 422 and field errors.
+5. Models validate names, prices, status, image type/size, and category deletion rules. Active Storage stores uploaded images and creates named thumbnail/card variants.
+6. The shared admin layout renders the result. Stimulus previews a newly selected image in the form before upload.
+New Rails concepts: virtual `price` converts decimal input to cents; Pundit policies authorize actions; Active Storage attaches and serves image files.
+
+## 3. Files and database
+- Created migrations: `db/migrate/20261208114853_create_active_storage_tables.active_storage.rb`, `db/migrate/20261208114910_create_categories.rb`, `db/migrate/20261208114911_create_items.rb`.
+- Created models: `app/models/category.rb`, `app/models/item.rb`; policies: `app/policies/category_policy.rb`, `app/policies/item_policy.rb`.
+- Created controllers: `app/controllers/admin/categories_controller.rb`, `app/controllers/admin/items_controller.rb`.
+- Created category pages: `app/views/admin/categories/index.html.erb`, `app/views/admin/categories/new.html.erb`, `app/views/admin/categories/edit.html.erb`, `app/views/admin/categories/_form.html.erb`.
+- Created item pages: `app/views/admin/items/index.html.erb`, `app/views/admin/items/new.html.erb`, `app/views/admin/items/edit.html.erb`, `app/views/admin/items/_form.html.erb`.
+- Created shared/UI support: `app/views/shared/_model_field_errors.html.erb`, `app/javascript/controllers/image_preview_controller.js`, `config/initializers/pagy.rb`.
+- Created menu seed: `db/seeds/menu.rb`; factories: `spec/factories/categories.rb`, `spec/factories/items.rb`; image test data: `spec/support/test_image.rb`.
+- Created specs: `spec/models/category_spec.rb`, `spec/models/item_spec.rb`, `spec/policies/category_policy_spec.rb`, `spec/policies/item_policy_spec.rb`, `spec/requests/admin/categories_spec.rb`, `spec/requests/admin/items_spec.rb`, `spec/system/admin_menu_management_spec.rb`.
+- Changed: `config/routes.rb`, `app/views/layouts/admin.html.erb`, `db/seeds.rb`, `db/schema.rb`, `README.md`, `config/environments/test.rb`, `docs/requirements/04-categories-and-items-admin.md`, `docs/implementation/INDEX.md`, and `docs/architecture.md`.
+- Database: Active Storage blob, attachment, and variant tables; categories have unique case-insensitive names/slugs and nonnegative positions; items have a category FK, a case-insensitive per-category name index, positive cents, and a valid-status constraint.
+- Gems added: None. Existing Active Storage, Pagy, Pundit, Stimulus, and Bullet are reused.
+
+## 4. Rules and edge cases
+- Guests go to sign-in; customers are denied admin actions by Pundit.
+- Categories with any items are restricted from deletion; admins can deactivate them instead.
+- Item status is available, unavailable, or retired. Restore sets status to available; no item destroy route exists.
+- The item list defaults to non-retired items; search, category, status, and pagination filters compose.
+- Invalid prices and images show field errors. Accepted images are PNG, JPEG, or WebP up to 5 MB.
+- Developer confirms the front end, image transformation, and keyboard navigation work. On small screens, horizontal scrolling is confined to the table, as allowed by the UI guidelines.
+
+## 5. Decisions and assumptions
+- Category slugs follow the name; database indexes back case-insensitive uniqueness.
+- Prices round to cents and are limited to $10,000.00; floats are not stored.
+- Items are retired rather than deleted, preserving menu references for later order features.
+- Seed images are optional local files; the seed never downloads images.
+
+## 6. Tests
+- Specs: model validation/scopes, admin policies, guest/customer/admin requests, filters, route restrictions, and the admin create-with-image/retire flow.
+- `bundle exec rspec`: `80 examples, 0 failures` (developer run).
+- `bundle exec rubocop`: `70 files inspected, no offenses detected`; `bundle exec brakeman -q`: `0 warnings`.
+
+## 7. Try it
+1. Run `ruby bin/rails db:seed` and start the app with `bin/dev`.
+2. Sign in with the local admin account documented in the README and open `/admin/categories`.
+3. Create a category, then create an item with a decimal price and PNG/JPEG/WebP image.
+4. Search/filter items, edit one, retire it, switch the status filter to Retired, and restore it.
+5. Check the visible focus ring while navigating by keyboard; tables scroll inside their own containers on small screens.
+
+## 8. Say it to my lead
+Categories organize the menu, and each item belongs to one category. Admin routes use the shared admin guard and model policies. Prices are entered as decimals but stored as cents. Active Storage validates and stores images, while Stimulus previews a selected file. Items are retired instead of deleted, and the full RSpec suite currently passes.
+
+## Later changes
+None.

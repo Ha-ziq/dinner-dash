@@ -26,3 +26,5 @@ if Rails.env.development?
     customer.save!
   end
 end
+
+load Rails.root.join("db/seeds/menu.rb")

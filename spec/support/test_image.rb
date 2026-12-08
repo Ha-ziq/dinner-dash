@@ -1,0 +1,7 @@
+require "base64"
+
+module TestImage
+  PNG_BYTES = Base64.decode64(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rV8AAAAASUVORK5CYII="
+  ).freeze
+end

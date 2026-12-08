@@ -42,6 +42,17 @@ Rails.application.configure do
   config.after_initialize do
     Bullet.enable = true
     Bullet.raise = true
+    # Tracked variant associations are read by the separate image request, not the page rendering the URL.
+    Bullet.add_safelist(
+      type: :unused_eager_loading,
+      class_name: "ActiveStorage::Blob",
+      association: :variant_records
+    )
+    Bullet.add_safelist(
+      type: :unused_eager_loading,
+      class_name: "ActiveStorage::Blob",
+      association: :preview_image_attachment
+    )
   end
 
   # Print deprecation notices to the stderr.

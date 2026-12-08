@@ -1,6 +1,6 @@
 # Dinner Dash
 
-Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app includes the storefront shell, customer authentication, and an admin area shell.
+Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app includes the storefront shell, customer authentication, an admin area, and admin management for menu categories and items.
 
 ## Requirements
 

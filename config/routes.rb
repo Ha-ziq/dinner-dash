@@ -11,6 +11,13 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    resources :categories, except: [ :show ]
+    resources :items, except: [ :show, :destroy ] do
+      member do
+        patch :retire
+        patch :restore
+      end
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -67,9 +67,9 @@ Edit name and email, and change password (needs current password). A "Delete acc
 
 ## Acceptance criteria
 
-- [ ] A new user can sign up, log out, log in, and reset the password (email visible in letter_opener).
-- [ ] Turbo does not break any form (errors show with status 422, redirects work).
-- [ ] Role cannot be changed by any user input. Test proves it.
-- [ ] Admin seed works and is idempotent.
-- [ ] Devise pages are restyled and pass the UI checklist.
-- [ ] Documentation step done: `docs/implementation/02-authentication.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] A new user can sign up, log out, log in, and reset the password (email visible in letter_opener).
+- [x] Turbo does not break any form (errors show with status 422, redirects work).
+- [x] Role cannot be changed by any user input. Test proves it.
+- [x] Admin seed works and is idempotent.
+- [x] Devise pages are restyled and pass the UI checklist.
+- [x] Documentation step done: `docs/implementation/02-authentication.md`, `INDEX.md`, `architecture.md`, end-of-task report.

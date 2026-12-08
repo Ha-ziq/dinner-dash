@@ -33,8 +33,36 @@
         data-dropdown-target="menu"
       >
         <%= link_to "Menu", root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-        <button type="button" disabled class="text-left text-sm font-medium text-muted disabled:cursor-not-allowed">Log in</button>
-        <button type="button" disabled class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60">Sign up</button>
+
+        <% if user_signed_in? %>
+          <div
+            class="relative"
+            data-controller="dropdown"
+            data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+          >
+            <button
+              type="button"
+              class="w-full rounded-md px-2 py-2 text-left text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:w-auto"
+              aria-controls="account-menu"
+              aria-expanded="false"
+              data-dropdown-target="button"
+              data-action="click->dropdown#toggle"
+            >
+              <%= current_user.name.split.first %>
+            </button>
+            <div
+              id="account-menu"
+              class="absolute left-0 z-20 mt-2 hidden min-w-48 rounded-md border border-line bg-surface p-2 shadow-sm md:left-auto md:right-0"
+              data-dropdown-target="menu"
+            >
+              <%= link_to "Account settings", edit_user_registration_path, class: "block rounded px-3 py-2 text-sm text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+              <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "w-full rounded px-3 py-2 text-left text-sm text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+            </div>
+          </div>
+        <% else %>
+          <%= link_to "Log in", new_user_session_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+          <%= link_to "Sign up", new_user_registration_path, class: "inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+        <% end %>
       </nav>
     </div>
   </div>

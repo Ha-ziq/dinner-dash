@@ -1,6 +1,6 @@
 # 01: Project setup
 
-- Status: partly done (RSpec passes, the development database is prepared, and the home page loads; responsive and keyboard checks remain)
+- Status: partly done (RSpec passed during feature 01, the home page loads, and keyboard controls were confirmed; responsive browser checks remain)
 - Date: 2026-12-07
 - Branch: Not available (this workspace has no Git metadata)
 - Requirement file: docs/requirements/01-project-setup.md
@@ -90,7 +90,7 @@ Rails-generated Active Storage and Action Mailbox routes remain enabled.
 - Settings have the defaults listed in `config/initializers/dinner_dash.rb`.
 - Prices passed to the helper are integer cents; the display always has two decimal places.
 - Notice and success flashes dismiss after five seconds. Alert and error flashes stay until dismissed.
-- The login, sign-up, and cart controls are placeholders. Authentication and cart routes are not part of this feature.
+- Feature 02 replaced the login and sign-up placeholders with real authentication links and pages. The cart remains a placeholder; cart routes are not part of this feature.
 - Delivery fee and cart limits are configuration values for later features; this feature does not enforce them.
 
 ## 8. Key decisions and why
@@ -134,7 +134,7 @@ The generated Rails app also includes its default framework and deployment gems.
 
 ## 11. Security and access control
 
-There are no signed-in users or restricted actions yet. The login and sign-up buttons are disabled placeholders. Rails CSRF and content-security-policy tags remain enabled, and normal ERB escaping is used. No security-sensitive database fields or credentials were added.
+Authentication was added in feature 02. Authorization rules are still out of scope until feature 03. Rails CSRF and content-security-policy tags remain enabled, and normal ERB escaping is used. Feature 01 added no security-sensitive database fields or credentials.
 
 ## 12. Tests
 
@@ -174,11 +174,11 @@ Other checks completed:
 3. Open Git Bash in the project folder and run `bin/dev`.
 4. Open `http://localhost:3000` and check the home page and responsive header.
 
-The developer confirmed the home page loads in the browser. `ruby bin/rails db:prepare` completed, and a Rails runner confirmed the active database is `dinner_dash_development`. Responsive and keyboard checks remain.
+The developer confirmed the home page loads in the browser. `ruby bin/rails db:prepare` completed, and a Rails runner confirmed the active database is `dinner_dash_development`. The developer confirmed the keyboard controls work. Responsive browser checks remain.
 
 ## 14. UI notes
 
-The placeholder home page, shared header, mobile navigation, flash messages, footer, and color/font theme were added. The page uses the required small type scale, system font, borders, and focus rings. The desktop home page was confirmed in the browser; responsive and keyboard checks still need a browser pass.
+The placeholder home page, shared header, mobile navigation, flash messages, footer, and color/font theme were added. The page uses the required small type scale, system font, borders, and focus rings. The desktop home page was confirmed in the browser, and keyboard controls were confirmed by the developer. Responsive checks still need a browser pass.
 
 ## 15. Changes to earlier features
 
@@ -193,3 +193,4 @@ None. Feature 01 has no earlier implementation documents to update.
 ## Change log
 
 - 2026-12-07: Added project setup, the base storefront shell, theme tokens, settings, and test tooling.
+- 2026-12-07: Feature 02 replaced the header's login and sign-up placeholders with authentication links; cart behavior remains a placeholder.

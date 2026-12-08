@@ -2,8 +2,8 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: 2026-12-07
-Features done: 01 - Project setup (RSpec passes; development database prepared; home page loads; responsive and keyboard checks pending)
+Last updated: 2026-12-08
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed)
 
 ---
 
@@ -41,7 +41,7 @@ Features done: 01 - Project setup (RSpec passes; development database prepared; 
 | kamal | default, not required | Rails deployment tooling | Generated |
 | thruster | default, not required | Adds HTTP asset serving support to Puma | Generated |
 | image_processing | default | Processes Active Storage image variants; needs system libvips | 01 |
-| devise | default | Authentication for feature 02 | 01 |
+| devise | default | Authentication | 01 (installed), 02 (used) |
 | pundit | default | Authorization for feature 03 | 01 |
 | pagy | default | Pagination for list pages | 01 |
 | rspec-rails | development, test | Rails-aware test runner and helpers | 01 |
@@ -59,16 +59,32 @@ Features done: 01 - Project setup (RSpec passes; development database prepared; 
 
 ## 3. Data model
 
-There are no application models, migrations, or domain tables yet. No `db/schema.rb` exists. Rails generated separate cache, queue, and cable schemas for its Solid adapters.
+`User` is the first application model. Its migration has been applied to the development and test databases, and `db/schema.rb` reflects the users table. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
+
+| Model | Table | Important fields and rules |
+|---|---|---|
+| `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer |
+
+The migration adds unique indexes for email and reset tokens, plus database checks for the name length and allowed role values. Authorization policies are not part of this feature.
 
 ## 4. Routes
 
 | Area | Verb | Path | Controller and action |
 |---|---|---|---|
 | Storefront placeholder | GET | `/` | `home#index` |
+| Registration | GET | `/users/sign_up` | `users/registrations#new` |
+| Registration | POST | `/users` | `users/registrations#create` |
+| Registration | GET | `/users/edit` | `users/registrations#edit` |
+| Registration | PATCH, PUT | `/users` | `users/registrations#update` |
+| Sessions | GET, POST | `/users/sign_in` | `devise/sessions#new`, `devise/sessions#create` |
+| Sessions | DELETE | `/users/sign_out` | `devise/sessions#destroy` |
+| Password reset | GET | `/users/password/new` | `devise/passwords#new` |
+| Password reset | POST | `/users/password` | `devise/passwords#create` |
+| Password reset | GET | `/users/password/edit` | `devise/passwords#edit` |
+| Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-Rails also exposes its generated Active Storage and Action Mailbox routes. No customer or admin routes exist yet.
+Registration routes are defined explicitly so the account-deletion routes are not available. Rails also exposes its generated Active Storage and Action Mailbox routes. No admin area exists yet.
 
 ## 5. Services
 
@@ -76,7 +92,7 @@ None. No business actions exist yet.
 
 ## 6. Policies and roles
 
-None. Authorization is added in feature 03.
+`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. Authorization policies and the admin area are added in feature 03.
 
 ## 7. Stimulus controllers
 
@@ -85,9 +101,11 @@ None. Authorization is added in feature 03.
 | `dropdown_controller.js` | Opens and closes the mobile navigation menu; closes it on Escape or an outside click |
 | `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
 
+The dropdown controller is reused for the signed-in account menu.
+
 ## 8. Mailers
 
-`ApplicationMailer` sets `orders@dinnerdash.example` as the default sender. No feature mailers exist yet.
+`ApplicationMailer` sets `orders@dinnerdash.example` as the default sender. Devise sends password-reset emails through `ApplicationMailer`; development uses Letter Opener and tests use Action Mailer's test delivery.
 
 ## 9. Settings (`config/initializers/dinner_dash.rb`)
 
@@ -106,7 +124,9 @@ None. Authorization is added in feature 03.
 |---|---|---|
 | `DATABASE_URL` | Optional Rails database connection override | `postgresql://<role>:<password>@localhost:5432/dinner_dash_development` |
 | `PGUSER`, `PGPASSWORD` | Local PostgreSQL connection settings read by libpq | Set in the local shell; never commit values |
+| `PGHOST`, `PGPORT` | Optional local PostgreSQL host and port | `127.0.0.1`, `5432` |
 | `DINNER_DASH_DATABASE_PASSWORD` | Production database password from generated `database.yml` | Supply through the deployment environment |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Required seed values outside development | Set securely in the deployment environment |
 | `RAILS_MAX_THREADS` | Sets the PostgreSQL connection pool size; defaults to `5` | `5` |
 | `CI` | Enables eager loading in the test environment when present | Set by the CI runner |
 | `PORT` | Port used by the generated `bin/dev`; defaults to `3000` | `3000` |
@@ -127,3 +147,7 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-07 | 01 | Define the UI palette and font with Tailwind v4 `@theme` tokens | Uses the mechanism provided by the generated Tailwind setup |
 | 2026-12-07 | 01 | Keep `tailwindcss:watch[always]` in the dev Procfile | Keeps the watcher alive when Foreman starts without an interactive stdin |
 | 2026-12-07 | 01 | Invoke Rails through Ruby in the setup and dev process files | Avoids Windows `Exec format error` when spawning extensionless Rails scripts |
+| 2026-12-07 | 02 | Use Devise's database authentication, registration, recovery, remember-me, and validation modules | Covers the required sign-in flows without adding confirmation, lockout, or social-login features |
+| 2026-12-07 | 02 | Keep new registrations at the customer role and validate roles in both Rails and PostgreSQL | Prevents request parameters from granting admin access and rejects invalid stored roles |
+| 2026-12-07 | 02 | Use Devise paranoid password recovery and the same response for known and unknown emails | Avoids revealing whether an account exists |
+| 2026-12-07 | 02 | Omit registration cancel and destroy routes as well as the delete-account UI | Account deletion is outside the authentication requirement |

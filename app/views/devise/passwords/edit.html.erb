@@ -1,0 +1,26 @@
+<% content_for :title, "Choose a new password" %>
+
+<section class="mx-auto w-full max-w-md">
+  <h1 class="text-2xl font-semibold text-ink">Choose a new password</h1>
+  <p class="mt-2 text-sm text-muted">Use 8 to 128 characters.</p>
+
+  <%= form_with model: resource, as: resource_name, url: password_path(resource_name), method: :put, class: "mt-6 space-y-5" do |form| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= form.hidden_field :reset_password_token %>
+    <%= render "devise/shared/field_errors", resource: resource, attribute: :reset_password_token %>
+
+    <div>
+      <%= form.label :password, "New password", class: "block text-sm font-medium text-ink" %>
+      <%= form.password_field :password, autocomplete: "new-password", required: true, minlength: 8, maxlength: 128, aria: { invalid: resource.errors[:password].any?, describedby: resource.errors[:password].any? ? "user_password_errors" : nil }, class: "mt-1 block w-full rounded-md border #{resource.errors[:password].any? ? 'border-danger' : 'border-line'} bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= render "devise/shared/field_errors", resource: resource, attribute: :password %>
+    </div>
+
+    <div>
+      <%= form.label :password_confirmation, "Confirm new password", class: "block text-sm font-medium text-ink" %>
+      <%= form.password_field :password_confirmation, autocomplete: "new-password", required: true, aria: { invalid: resource.errors[:password_confirmation].any?, describedby: resource.errors[:password_confirmation].any? ? "user_password_confirmation_errors" : nil }, class: "mt-1 block w-full rounded-md border #{resource.errors[:password_confirmation].any? ? 'border-danger' : 'border-line'} bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= render "devise/shared/field_errors", resource: resource, attribute: :password_confirmation %>
+    </div>
+
+    <%= form.submit "Save new password", class: "inline-flex min-h-10 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", data: { turbo_submits_with: "Saving..." } %>
+  <% end %>
+</section>

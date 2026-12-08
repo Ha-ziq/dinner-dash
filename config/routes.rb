@@ -1,4 +1,13 @@
 Rails.application.routes.draw do
+  devise_for :users, skip: [ :registrations ], controllers: { registrations: "users/registrations" }
+
+  devise_scope :user do
+    get "users/sign_up", to: "users/registrations#new", as: :new_user_registration
+    post "users", to: "users/registrations#create", as: :user_registration
+    get "users/edit", to: "users/registrations#edit", as: :edit_user_registration
+    patch "users", to: "users/registrations#update"
+    put "users", to: "users/registrations#update"
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

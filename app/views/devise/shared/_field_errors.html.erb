@@ -1,0 +1,8 @@
+<% errors = resource.errors.full_messages_for(attribute) %>
+<% if errors.any? %>
+  <div id="user_<%= attribute %>_errors" class="mt-1 space-y-1">
+    <% errors.each do |message| %>
+      <p class="text-sm text-danger"><%= message %></p>
+    <% end %>
+  </div>
+<% end %>

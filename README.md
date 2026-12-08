@@ -1,6 +1,6 @@
 # Dinner Dash
 
-Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app has a styled placeholder home page and the project setup tools.
+Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app includes the storefront shell and customer authentication.
 
 ## Requirements
 
@@ -30,6 +30,18 @@ bin/dev
 On Windows, run `bin/dev` from Git Bash. `bin/setup` invokes Rails through Ruby and uses Git Bash to start the dev processes when run without `--skip-server`. The `Procfile.dev` commands invoke Ruby directly so Foreman can start them on Windows.
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Local development accounts
+
+After preparing the database, run `ruby bin/rails db:seed` to create the local accounts:
+
+- Admin: `admin@dinnerdash.test`
+- Sample customer: `customer@dinnerdash.test`
+- Development-only password for both: `DinnerDash-Local-2026!`
+
+These are public local-development credentials. Never use them in production. Production seeds require `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+Password reset emails are delivered to Letter Opener in development.
 
 ## Tests and checks
 

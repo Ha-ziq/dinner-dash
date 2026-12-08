@@ -1,0 +1,11 @@
+<%# locals: (message:, hint: nil, action: nil) %>
+<%# One short sentence and at most one clear action. `action` is a link or button built by the caller. %>
+<div class="rounded-xl border border-dashed border-line bg-surface/60 px-6 py-10 text-center">
+  <p class="font-display text-lg font-semibold text-ink"><%= message %></p>
+  <% if hint %>
+    <p class="mt-1 text-sm text-muted"><%= hint %></p>
+  <% end %>
+  <% if action %>
+    <div class="mt-5"><%= action %></div>
+  <% end %>
+</div>

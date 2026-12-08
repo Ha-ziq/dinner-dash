@@ -1,9 +1,9 @@
-<%# locals: (item:, faded: false, rounded: "") %>
-<% classes = class_names("aspect-[4/3] w-full", rounded, "opacity-60" => faded) %>
+<%# locals: (item:, faded: false, classes: "") %>
+<% image_classes = class_names("aspect-[4/3] w-full", classes, "opacity-60 grayscale" => faded) %>
 <% if item.image.attached? %>
-  <%= image_tag item.image.variant(:card), alt: item.name, loading: "lazy", class: "#{classes} object-cover" %>
+  <%= image_tag item.image.variant(:card), alt: item.name, loading: "lazy", class: "#{image_classes} object-cover" %>
 <% else %>
-  <div role="img" aria-label="<%= item.name %>, no photo" class="<%= classes %> flex items-center justify-center bg-line text-3xl font-medium text-muted">
-    <span aria-hidden="true"><%= item.name.first.upcase %></span>
+  <div role="img" aria-label="<%= item.name %>, no photo" class="<%= image_classes %> flex items-center justify-center bg-sunken">
+    <span aria-hidden="true" class="font-display text-5xl text-muted/60"><%= item.name.first.upcase %></span>
   </div>
 <% end %>

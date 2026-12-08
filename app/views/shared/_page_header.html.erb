@@ -1,0 +1,16 @@
+<%# locals: (title:, description: nil, action: nil, back_path: nil, back_label: nil) %>
+<%# The h1 of a page with an optional back link above it and one main action on the right. %>
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <% if back_path %>
+      <%= link_to back_path, class: "focus-ring mb-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted transition-colors hover:text-ink" do %>
+        <%= icon(:arrow_left, classes: "size-4") %> <%= back_label %>
+      <% end %>
+    <% end %>
+    <h1 class="page-title"><%= title %></h1>
+    <% if description %>
+      <p class="mt-1.5 text-sm text-muted"><%= description %></p>
+    <% end %>
+  </div>
+  <%= action %>
+</div>

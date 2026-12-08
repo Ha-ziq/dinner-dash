@@ -57,3 +57,4 @@ The menu is the home page and is built from model scopes, so only visible items 
 
 ## Later changes
 2026-12-08: Fixed two spec expectations (plain quotes in the result count, Turbo Frame attribute order); then the full suite passed.
+2026-12-08: UI redesign. The menu h1 moved into a forest `:banner` band; the search field has an icon and joins the Search button; chips use `.chip`; results get a heading row (category or "All dishes", description, count), so cards use h3; card, item page and empty states restyled.

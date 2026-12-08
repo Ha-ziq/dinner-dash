@@ -1,6 +1,7 @@
 <% content_for :title, "Edit item" %>
 
-<section class="max-w-3xl space-y-5">
-  <h1 class="text-2xl font-semibold text-ink">Edit item</h1>
+<section class="space-y-6">
+  <%= render "shared/page_header", title: "Edit item", description: @item.name_was,
+    back_path: admin_items_path, back_label: "Items" %>
   <%= render "form", item: @item, categories: @categories %>
 </section>

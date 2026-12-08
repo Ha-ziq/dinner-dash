@@ -2,7 +2,7 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-08 (UI redesign)
 Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend)
 
 ---
@@ -116,7 +116,9 @@ None. Menu management uses model validations and controller actions; no multi-mo
 | `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
 | `search_controller.js` | Submits the menu filter form into the `menu_results` Turbo Frame, after a 300ms pause when typing or at once for chips and sort |
 
-The dropdown controller is reused for the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and retain filters in pagination links. The storefront menu uses Pagy at 12 per page with the shared `shared/_pagination` partial. Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
+The dropdown controller is reused for the mobile nav, the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and the storefront menu uses Pagy at 12 per page; both render `shared/_pagination`, which keeps filters in its links.
+
+**UI system** (details in `docs/ui-guidelines.md`): theme tokens and component classes (`btn`, `field`, `card`, `badge`, `chip`, `table`, `page-title`...) live in `app/assets/tailwind/application.css`. `UiHelper` provides `format_price`, `icon` (inline SVG from `ICON_PATHS`), `brand_mark`, `status_badge` and `item_status_badge`; `AdminHelper#admin_nav_link` builds sidebar links. Shared partials: `_header`, `_footer`, `_flash` (floating toasts), `_page_header`, `_empty_state`, `_pagination`, `_error_summary`, `_model_field_errors`, and `_auth_card` (a partial layout for the Devise pages). The storefront layout has a `:banner` slot inside `main` for full-width bands (used by the menu). Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
 
 ## 8. Mailers
 
@@ -173,3 +175,5 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-08 | 05 | Put category chips (radio buttons), search and sort in one GET form that targets a Turbo Frame with `advance` | Filters always stay in sync and URLs stay shareable; separate chip links outside the frame would show a stale active chip |
 | 2026-12-08 | 05 | Replace the placeholder `HomeController` with `MenuController` at the root | The requirement makes the menu the home page |
 | 2026-12-08 | 04 | Commit 16 seed photos (Unsplash License, 1200x900, about 2.4 MB) in `db/seeds/images/` | Every clone and `db:reset` gets the same demo photos; uploads in `storage/` are git ignored. The seed itself never downloads |
+| 2026-12-08 | UI | Redesign as a "bistro menu card": cream background, forest brand surfaces, tomato main action, system serif headings | The first UI was plain and repetitive. System fonts keep it fast with no extra requests; web fonts and UI libraries were rejected |
+| 2026-12-08 | UI | Move repeated Tailwind class strings into `@layer components` classes and an `icon` helper | One vocabulary for every view, shorter templates, and future features look the same without copying classes |

@@ -242,3 +242,4 @@ Feature 02 changed the shared header created in feature 01: the login and sign-u
 - 2026-12-07: Corrected request specs to match the observed 302 and Turbo 422 responses, and removed deprecated status matcher aliases.
 - 2026-12-07: Recorded the developer's passing 26-example RSpec run and the initial root-route issue; the route issue was resolved by restarting the development server and browser checks were confirmed on 2026-12-08.
 - 2026-12-08: Developer confirmed all browser authentication, reset-email, responsive, keyboard, and form-error checks; marked feature acceptance criteria complete.
+- 2026-12-08: UI redesign. Devise pages now render inside the `shared/_auth_card` partial layout and use the `field`/`btn` component classes; "Forgot your password?" sits next to the password label; the reset email was restyled. Labels, copy and behavior are unchanged.

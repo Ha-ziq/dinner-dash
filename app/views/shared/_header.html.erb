@@ -1,72 +1,94 @@
-<header class="sticky top-0 z-10 border-b border-line bg-surface">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-    <%= link_to Rails.configuration.x.dinner_dash.restaurant_name, root_path, class: "shrink-0 text-base font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+<% nav_link_classes = "focus-ring block rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-sunken" %>
 
-    <div
-      class="flex items-center gap-3"
-      data-controller="dropdown"
-      data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+<header class="sticky top-0 z-30 border-b border-line bg-bg">
+  <div
+    class="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 md:gap-6 md:px-6"
+    data-controller="dropdown"
+    data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+  >
+    <%= link_to root_path, class: "focus-ring flex shrink-0 items-center gap-2.5 rounded-md" do %>
+      <%= brand_mark(classes: "size-8") %>
+      <span class="font-display text-xl font-semibold tracking-tight text-ink"><%= Rails.configuration.x.dinner_dash.restaurant_name %></span>
+    <% end %>
+
+    <%# On small screens the button sits last visually but comes before the panel it opens, so tab order stays logical. %>
+    <button
+      type="button"
+      class="btn btn-ghost order-last -mr-2 px-2.5 md:hidden"
+      aria-controls="primary-navigation"
+      aria-expanded="false"
+      aria-label="Open menu"
+      data-dropdown-target="button"
+      data-action="click->dropdown#toggle"
     >
-      <a
-        href="#cart"
-        aria-label="Cart, 0 items"
-        class="text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
-        Cart <span class="ml-1 rounded bg-primary-soft px-2 py-1 text-xs text-primary">0</span>
-      </a>
+      <%= icon(:bars, classes: "size-6") %>
+    </button>
 
-      <button
-        type="button"
-        class="rounded-md border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:hidden"
-        aria-controls="primary-navigation"
-        aria-expanded="false"
-        data-dropdown-target="button"
-        data-action="click->dropdown#toggle"
-      >
-        Menu
-      </button>
+    <nav
+      id="primary-navigation"
+      aria-label="Main navigation"
+      class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-surface p-3 shadow-lg shadow-ink/5 md:static md:flex md:flex-1 md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+      data-dropdown-target="menu"
+    >
+      <%= link_to "Menu", root_path, class: nav_link_classes, aria: (current_page?(root_path) ? { current: "page" } : {}) %>
 
-      <nav
-        id="primary-navigation"
-        aria-label="Main navigation"
-        class="absolute left-0 right-0 top-full hidden flex-col gap-3 border-b border-line bg-surface px-4 py-4 shadow-sm md:static md:flex md:flex-row md:items-center md:gap-5 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
-        data-dropdown-target="menu"
-      >
-        <%= link_to "Menu", root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <% if user_signed_in? %>
+        <% if current_user.admin? %>
+          <%= link_to "Admin", admin_root_path, class: nav_link_classes %>
+        <% end %>
 
-        <% if user_signed_in? %>
-          <% if current_user.admin? %>
-            <%= link_to "Admin", admin_root_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-          <% end %>
-          <div
-            class="relative"
-            data-controller="dropdown"
-            data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+        <div
+          class="relative md:ml-auto"
+          data-controller="dropdown"
+          data-action="keydown.esc@document->dropdown#close click@window->dropdown#closeOnClickOutside"
+        >
+          <button
+            type="button"
+            class="focus-ring flex w-full items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-medium text-ink transition-colors hover:bg-sunken md:w-auto"
+            aria-controls="account-menu"
+            aria-expanded="false"
+            data-dropdown-target="button"
+            data-action="click->dropdown#toggle"
           >
-            <button
-              type="button"
-              class="w-full rounded-md px-2 py-2 text-left text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:w-auto"
-              aria-controls="account-menu"
-              aria-expanded="false"
-              data-dropdown-target="button"
-              data-action="click->dropdown#toggle"
-            >
-              <%= current_user.name.split.first %>
-            </button>
-            <div
-              id="account-menu"
-              class="absolute left-0 z-20 mt-2 hidden min-w-48 rounded-md border border-line bg-surface p-2 shadow-sm md:left-auto md:right-0"
-              data-dropdown-target="menu"
-            >
-              <%= link_to "Account settings", edit_user_registration_path, class: "block rounded px-3 py-2 text-sm text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-              <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "w-full rounded px-3 py-2 text-left text-sm text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+            <span class="flex size-8 items-center justify-center rounded-full bg-forest text-sm font-semibold text-cream" aria-hidden="true"><%= current_user.name.first.upcase %></span>
+            <%= current_user.name.split.first %>
+            <%= icon(:chevron_down, classes: "ml-auto size-4 text-muted md:ml-0") %>
+          </button>
+          <div
+            id="account-menu"
+            class="mt-1 hidden w-full rounded-xl border border-line bg-surface p-1.5 shadow-lg shadow-ink/5 md:absolute md:right-0 md:mt-2 md:w-60"
+            data-dropdown-target="menu"
+          >
+            <div class="border-b border-line px-3 pb-2.5 pt-2">
+              <p class="truncate text-sm font-semibold text-ink"><%= current_user.name %></p>
+              <p class="truncate text-xs text-muted"><%= current_user.email %></p>
+            </div>
+            <div class="pt-1.5">
+              <%= link_to edit_user_registration_path, class: "focus-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink hover:bg-sunken" do %>
+                <%= icon(:user, classes: "size-5 text-muted") %>
+                Account settings
+              <% end %>
+              <%= button_to destroy_user_session_path, method: :delete, class: "focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-sunken" do %>
+                <%= icon(:logout, classes: "size-5 text-muted") %>
+                Log out
+              <% end %>
             </div>
           </div>
-        <% else %>
-          <%= link_to "Log in", new_user_session_path, class: "text-sm font-medium text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-          <%= link_to "Sign up", new_user_registration_path, class: "inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-        <% end %>
-      </nav>
-    </div>
+        </div>
+      <% else %>
+        <div class="mt-2 flex flex-col gap-2 border-t border-line pt-3 md:ml-auto md:mt-0 md:flex-row md:items-center md:border-0 md:pt-0">
+          <%= link_to "Log in", new_user_session_path, class: nav_link_classes %>
+          <%= link_to "Sign up", new_user_registration_path, class: "btn btn-dark" %>
+        </div>
+      <% end %>
+    </nav>
+
+    <%# The cart is wired in feature 06. %>
+    <a href="#cart" aria-label="Cart, 0 items"
+      class="focus-ring ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30 md:ml-0">
+      <%= icon(:bag, classes: "size-5") %>
+      <span class="hidden sm:inline">Cart</span>
+      <span class="flex h-7 min-w-7 items-center justify-center rounded-full bg-sunken px-2 text-xs font-semibold tabular-nums text-ink">0</span>
+    </a>
   </div>
 </header>

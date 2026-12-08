@@ -1,20 +1,25 @@
 <%# locals: (pagy:, label:) %>
 <% if pagy.last > 1 %>
-  <%# Page links leave the Turbo Frame so the new page opens at the top. %>
-  <nav class="flex items-center justify-between gap-3 text-sm" aria-label="<%= label %>">
-    <% link_classes = "inline-flex min-h-10 items-center rounded-md border border-line bg-surface px-3 py-2 font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+  <%# Page links leave any Turbo Frame so the new page opens at the top. %>
+  <nav class="flex items-center justify-between gap-3 border-t border-line pt-5 text-sm" aria-label="<%= label %>">
     <% if pagy.previous %>
-      <%= link_to "Previous", url_for(request.query_parameters.merge(page: pagy.previous)),
-        rel: "prev", data: { turbo_frame: "_top" }, class: link_classes %>
+      <%= link_to url_for(request.query_parameters.merge(page: pagy.previous)),
+        rel: "prev", data: { turbo_frame: "_top" }, class: "btn btn-secondary" do %>
+        <%= icon(:chevron_left, classes: "size-4") %> Previous
+      <% end %>
     <% else %>
-      <span class="px-3 py-2 text-muted">Previous</span>
+      <span class="btn btn-secondary pointer-events-none opacity-40" aria-disabled="true"><%= icon(:chevron_left, classes: "size-4") %> Previous</span>
     <% end %>
-    <span class="text-muted">Page <%= pagy.page %> of <%= pagy.last %></span>
+
+    <span class="text-muted tabular-nums">Page <%= pagy.page %> of <%= pagy.last %></span>
+
     <% if pagy.next %>
-      <%= link_to "Next", url_for(request.query_parameters.merge(page: pagy.next)),
-        rel: "next", data: { turbo_frame: "_top" }, class: link_classes %>
+      <%= link_to url_for(request.query_parameters.merge(page: pagy.next)),
+        rel: "next", data: { turbo_frame: "_top" }, class: "btn btn-secondary" do %>
+        Next <%= icon(:chevron_right, classes: "size-4") %>
+      <% end %>
     <% else %>
-      <span class="px-3 py-2 text-muted">Next</span>
+      <span class="btn btn-secondary pointer-events-none opacity-40" aria-disabled="true">Next <%= icon(:chevron_right, classes: "size-4") %></span>
     <% end %>
   </nav>
 <% end %>

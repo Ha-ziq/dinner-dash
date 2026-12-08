@@ -1,85 +1,105 @@
 <%= form_with model: [ :admin, item ],
   html: { data: { controller: "image-preview" } },
-  class: "space-y-5 rounded-md border border-line bg-surface p-5" do |form| %>
+  class: "grid gap-6 lg:grid-cols-3" do |form| %>
   <% if item.errors.count > 3 %>
-    <div class="rounded-md border border-danger px-4 py-3 text-sm text-danger" role="alert">
-      <p class="font-medium">Please correct the following errors:</p>
-      <ul class="mt-2 list-inside list-disc">
-        <% item.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
+    <div class="lg:col-span-3"><%= render "shared/error_summary", errors: item.errors %></div>
   <% end %>
 
-  <div>
-    <%= form.label :name, class: "block text-sm font-medium text-ink" %>
-    <%= form.text_field :name, required: true, minlength: 2, maxlength: 80,
-      aria: { describedby: (item.errors[:name].any? ? "item_name_errors" : nil) },
-      class: "mt-1 min-h-10 w-full rounded-md border border-line px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :name %>
-  </div>
+  <div class="card space-y-5 p-6 lg:col-span-2">
+    <h2 class="font-display text-lg font-semibold text-ink">Details</h2>
 
-  <div>
-    <%= form.label :category_id, "Category", class: "block text-sm font-medium text-ink" %>
-    <%= form.collection_select :category_id, categories, :id, :name, { prompt: "Choose a category" },
-      { required: true, class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" } %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :category %>
-  </div>
-
-  <div>
-    <%= form.label :description, class: "block text-sm font-medium text-ink" %>
-    <%= form.text_area :description, rows: 4, maxlength: 500,
-      aria: { describedby: (item.errors[:description].any? ? "item_description_errors" : nil) },
-      class: "mt-1 w-full rounded-md border border-line px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :description %>
-  </div>
-
-  <div>
-    <%= form.label :price, "Price (#{Rails.configuration.x.dinner_dash.currency_symbol})", class: "block text-sm font-medium text-ink" %>
-    <%= form.number_field :price, min: "0.01", max: "10000.00", step: "0.01", required: true,
-      inputmode: "decimal", aria: { describedby: (item.errors[:price].any? ? "item_price_errors" : nil) },
-      class: "mt-1 min-h-10 w-full rounded-md border border-line px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :price %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :price_cents %>
-  </div>
-
-  <% unless item.retired? %>
     <div>
-      <%= form.label :status, class: "block text-sm font-medium text-ink" %>
-      <%= form.select :status, [ [ "Available", "available" ], [ "Unavailable", "unavailable" ] ],
-        {}, class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= form.label :name, class: "label" %>
+      <%= form.text_field :name, required: true, minlength: 2, maxlength: 80,
+        aria: { describedby: (item.errors[:name].any? ? "item_name_errors" : nil) },
+        class: class_names("field", "field-error" => item.errors[:name].any?) %>
+      <%= render "shared/model_field_errors", resource: item, attribute: :name %>
     </div>
-  <% else %>
-    <p class="text-sm text-muted">This item is retired. Use Restore from the items list to make it available again.</p>
-  <% end %>
 
-  <div>
-    <%= form.label :image, class: "block text-sm font-medium text-ink" %>
-    <%= form.file_field :image, accept: "image/png,image/jpeg,image/webp",
-      data: { image_preview_target: "input", action: "change->image-preview#preview" },
-      aria: { describedby: (item.errors[:image].any? ? "item_image_errors" : nil) },
-      class: "mt-1 block w-full text-sm text-ink file:mr-3 file:min-h-10 file:rounded-md file:border file:border-line file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink hover:file:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= render "shared/model_field_errors", resource: item, attribute: :image %>
-    <img
-      src="<%= item.image.attached? ? url_for(item.image.variant(:thumbnail)) : "" %>"
-      alt="<%= item.name.presence || "Selected item image" %>"
-      class="mt-3 size-32 rounded-md border border-line object-cover <%= item.image.attached? ? "" : "hidden" %>"
-      data-image-preview-target="preview"
-    >
-    <% if item.image.attached? %>
-      <div class="mt-3 flex items-center gap-2">
-        <%= form.check_box :remove_image, { checked: false, class: "size-4 rounded border-line text-primary focus-visible:ring-2 focus-visible:ring-primary" }, "1", "0" %>
-        <%= form.label :remove_image, "Remove current image", class: "text-sm text-ink" %>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <%= form.label :category_id, "Category", class: "label" %>
+        <%= form.collection_select :category_id, categories, :id, :name, { prompt: "Choose a category" },
+          { required: true, aria: { describedby: (item.errors[:category].any? ? "item_category_errors" : nil) },
+            class: class_names("field", "field-error" => item.errors[:category].any?) } %>
+        <%= render "shared/model_field_errors", resource: item, attribute: :category %>
       </div>
-    <% end %>
+
+      <div>
+        <% price_error_ids = token_list("item_price_errors" => item.errors[:price].any?, "item_price_cents_errors" => item.errors[:price_cents].any?) %>
+        <%= form.label :price, "Price (#{Rails.configuration.x.dinner_dash.currency_symbol})", class: "label" %>
+        <%= form.number_field :price, min: "0.01", max: "10000.00", step: "0.01", required: true, inputmode: "decimal",
+          aria: { describedby: price_error_ids.presence },
+          class: class_names("field tabular-nums", "field-error" => price_error_ids.present?) %>
+        <%= render "shared/model_field_errors", resource: item, attribute: :price %>
+        <%= render "shared/model_field_errors", resource: item, attribute: :price_cents %>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :description, class: "label" %>
+      <p class="hint">Up to 500 characters. Shown on the menu card and the item page.</p>
+      <%= form.text_area :description, rows: 5, maxlength: 500,
+        aria: { describedby: (item.errors[:description].any? ? "item_description_errors" : nil) },
+        class: class_names("field", "field-error" => item.errors[:description].any?) %>
+      <%= render "shared/model_field_errors", resource: item, attribute: :description %>
+    </div>
   </div>
 
-  <div class="flex flex-wrap gap-3">
+  <div class="space-y-6">
+    <div class="card space-y-4 p-6">
+      <h2 class="font-display text-lg font-semibold text-ink">Photo</h2>
+
+      <%# The preview image covers the placeholder once a photo exists or a file is chosen. %>
+      <div class="relative aspect-[4/3] overflow-hidden rounded-lg border border-dashed border-line bg-sunken/60">
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-muted">
+          <%= icon(:photo, classes: "size-8") %>
+          <span class="text-xs">No photo yet</span>
+        </div>
+        <img
+          src="<%= item.image.attached? ? url_for(item.image.variant(:thumbnail)) : "" %>"
+          alt="<%= item.name.presence || "Selected item image" %>"
+          class="absolute inset-0 size-full object-cover <%= item.image.attached? ? "" : "hidden" %>"
+          data-image-preview-target="preview"
+        >
+      </div>
+
+      <div>
+        <%= form.label :image, class: "label" %>
+        <%= form.file_field :image, accept: "image/png,image/jpeg,image/webp",
+          data: { image_preview_target: "input", action: "change->image-preview#preview" },
+          aria: { describedby: token_list("item_image_hint", "item_image_errors" => item.errors[:image].any?) },
+          class: "mt-1.5 block w-full text-sm text-muted file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:py-2 file:text-sm file:font-semibold file:text-ink hover:file:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+        <p id="item_image_hint" class="hint">PNG, JPEG or WebP, up to 5 MB.</p>
+        <%= render "shared/model_field_errors", resource: item, attribute: :image %>
+      </div>
+
+      <% if item.image.attached? %>
+        <div class="flex items-center gap-2.5">
+          <%= form.check_box :remove_image, { checked: false, class: "checkbox" }, "1", "0" %>
+          <%= form.label :remove_image, "Remove current image", class: "cursor-pointer text-sm text-ink" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card space-y-3 p-6">
+      <h2 class="font-display text-lg font-semibold text-ink">Availability</h2>
+      <% unless item.retired? %>
+        <div>
+          <%= form.label :status, class: "label" %>
+          <%= form.select :status, [ [ "Available", "available" ], [ "Unavailable", "unavailable" ] ], {}, class: "field" %>
+          <p class="hint">Unavailable items stay on the menu marked as sold out.</p>
+        </div>
+      <% else %>
+        <%= item_status_badge(item) %>
+        <p class="text-sm text-muted">This item is retired. Use Restore from the items list to make it available again.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-3 lg:col-span-3">
     <%= form.submit item.persisted? ? "Save item" : "Create item",
-      data: { turbo_submits_with: "Saving..." },
-      class: "min-h-10 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-    <%= link_to "Cancel", admin_items_path,
-      class: "inline-flex min-h-10 items-center rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      data: { turbo_submits_with: "Saving..." }, class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_items_path, class: "btn btn-ghost" %>
   </div>
 <% end %>

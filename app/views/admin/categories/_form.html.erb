@@ -1,49 +1,43 @@
-<%= form_with model: [ :admin, category ], class: "space-y-5 rounded-md border border-line bg-surface p-5" do |form| %>
+<%= form_with model: [ :admin, category ], class: "card space-y-5 p-6" do |form| %>
   <% if category.errors.count > 3 %>
-    <div class="rounded-md border border-danger px-4 py-3 text-sm text-danger" role="alert">
-      <p class="font-medium">Please correct the following errors:</p>
-      <ul class="mt-2 list-inside list-disc">
-        <% category.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
+    <%= render "shared/error_summary", errors: category.errors %>
   <% end %>
 
   <div>
-    <%= form.label :name, class: "block text-sm font-medium text-ink" %>
+    <%= form.label :name, class: "label" %>
     <%= form.text_field :name, required: true, minlength: 2, maxlength: 40,
       aria: { describedby: (category.errors[:name].any? ? "category_name_errors" : nil) },
-      class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      class: class_names("field", "field-error" => category.errors[:name].any?) %>
     <%= render "shared/model_field_errors", resource: category, attribute: :name %>
   </div>
 
   <div>
-    <%= form.label :description, class: "block text-sm font-medium text-ink" %>
+    <%= form.label :description, class: "label" %>
     <%= form.text_area :description, rows: 3,
       aria: { describedby: (category.errors[:description].any? ? "category_description_errors" : nil) },
-      class: "mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      class: class_names("field", "field-error" => category.errors[:description].any?) %>
     <%= render "shared/model_field_errors", resource: category, attribute: :description %>
   </div>
 
-  <div>
-    <%= form.label :position, class: "block text-sm font-medium text-ink" %>
-    <%= form.number_field :position, min: 0, step: 1,
-      aria: { describedby: (category.errors[:position].any? ? "category_position_errors" : nil) },
-      class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= render "shared/model_field_errors", resource: category, attribute: :position %>
+  <div class="grid gap-5 sm:grid-cols-2 sm:items-end">
+    <div>
+      <%= form.label :position, class: "label" %>
+      <p class="hint">Lower numbers show first on the menu.</p>
+      <%= form.number_field :position, min: 0, step: 1, inputmode: "numeric",
+        aria: { describedby: (category.errors[:position].any? ? "category_position_errors" : nil) },
+        class: class_names("field", "field-error" => category.errors[:position].any?) %>
+      <%= render "shared/model_field_errors", resource: category, attribute: :position %>
+    </div>
+
+    <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line px-3.5 has-checked:border-success/40 has-checked:bg-success-soft/50">
+      <%= form.check_box :active, class: "checkbox" %>
+      <span class="text-sm font-medium text-ink">Active</span>
+    </label>
   </div>
 
-  <div class="flex items-center gap-2">
-    <%= form.check_box :active, class: "size-4 rounded border-line text-primary focus-visible:ring-2 focus-visible:ring-primary" %>
-    <%= form.label :active, class: "text-sm font-medium text-ink" %>
-  </div>
-
-  <div class="flex flex-wrap gap-3">
+  <div class="flex flex-wrap gap-3 border-t border-line pt-5">
     <%= form.submit category.persisted? ? "Save category" : "Create category",
-      data: { turbo_submits_with: "Saving..." },
-      class: "min-h-10 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-    <%= link_to "Cancel", admin_categories_path,
-      class: "inline-flex min-h-10 items-center rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      data: { turbo_submits_with: "Saving..." }, class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_categories_path, class: "btn btn-ghost" %>
   </div>
 <% end %>

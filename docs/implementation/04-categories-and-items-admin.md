@@ -60,3 +60,4 @@ Categories organize the menu, and each item belongs to one category. Admin route
 
 ## Later changes
 2026-12-08: Added 16 seed photos in `db/seeds/images/` (Unsplash, sources in `SOURCES.md`). Downloaded once with the developer's approval; the seed still only attaches local files.
+2026-12-08: UI redesign. Admin lists use `.table` in cards, `status_badge`/`item_status_badge`, `shared/_pagination` (replaces the inline item pagination) and `shared/_empty_state`; the item form is split into Details, Photo and Availability cards; category descriptions show under the name.

@@ -1,0 +1,13 @@
+<%# locals: (errors:) %>
+<%# Shown at the top of a form only when it has more than three errors. %>
+<div class="flex gap-3 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
+  <%= icon(:alert_circle, classes: "size-5 shrink-0") %>
+  <div>
+    <p class="font-semibold">Please correct the following errors:</p>
+    <ul class="mt-1.5 list-inside list-disc space-y-0.5">
+      <% errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+</div>

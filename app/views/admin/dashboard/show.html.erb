@@ -1,6 +1,18 @@
 <% content_for :title, "Admin dashboard" %>
 
-<section>
-  <h1 class="text-2xl font-semibold text-ink">Dashboard</h1>
-  <p class="mt-3 text-sm text-muted">Dashboard coming soon.</p>
+<section class="space-y-8">
+  <%= render "shared/page_header", title: "Dashboard", description: "Welcome back, #{current_user.name.split.first}." %>
+
+  <div class="card p-6 md:p-8">
+    <p class="font-display text-lg font-semibold text-ink">Dashboard coming soon.</p>
+    <p class="mt-1 text-sm text-muted">Order numbers and sales will show here. For now, keep the menu up to date.</p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <%= link_to admin_items_path, class: "btn btn-secondary" do %>
+        <%= icon(:bowl, classes: "size-4") %> Manage items
+      <% end %>
+      <%= link_to admin_categories_path, class: "btn btn-secondary" do %>
+        <%= icon(:tag, classes: "size-4") %> Manage categories
+      <% end %>
+    </div>
+  </div>
 </section>

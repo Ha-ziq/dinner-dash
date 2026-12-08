@@ -1,6 +1,12 @@
-<footer class="border-t border-line bg-surface">
-  <div class="mx-auto max-w-6xl px-4 py-5 text-sm text-muted md:px-6">
-    <p class="font-medium text-ink"><%= Rails.configuration.x.dinner_dash.restaurant_name %></p>
-    <p class="mt-1">Good food, ready when you are.</p>
+<footer class="mt-8 bg-forest text-cream">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <%= brand_mark(classes: "size-7") %>
+        <p class="font-display text-lg font-semibold"><%= Rails.configuration.x.dinner_dash.restaurant_name %></p>
+      </div>
+      <p class="mt-2 text-sm text-cream/75">Good food, ready when you are.</p>
+    </div>
+    <p class="text-xs text-cream/60">&copy; <%= Date.current.year %> <%= Rails.configuration.x.dinner_dash.restaurant_name %></p>
   </div>
 </footer>

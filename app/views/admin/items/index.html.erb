@@ -1,112 +1,89 @@
 <% content_for :title, "Items" %>
 
-<section class="space-y-5">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-2xl font-semibold text-ink">Items</h1>
-      <p class="mt-1 text-sm text-muted">Manage the items shown on the menu.</p>
-    </div>
-    <%= link_to "Add item", new_admin_item_path,
-      class: "inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-  </div>
+<section class="space-y-6">
+  <%= render "shared/page_header", title: "Items", description: "Manage the items shown on the menu.",
+    action: link_to(safe_join([ icon(:plus, classes: "size-4"), "Add item" ]), new_admin_item_path, class: "btn btn-primary") %>
 
-  <%= form_with url: admin_items_path, method: :get, class: "grid gap-3 rounded-md border border-line bg-surface p-4 md:grid-cols-4 md:items-end" do |form| %>
+  <%= form_with url: admin_items_path, method: :get, class: "card grid gap-4 p-4 md:grid-cols-[1fr_12rem_12rem_auto] md:items-end" do |form| %>
     <div>
-      <%= form.label :search, "Search", class: "block text-sm font-medium text-ink" %>
-      <%= form.search_field :search, value: params[:search], class: "mt-1 min-h-10 w-full rounded-md border border-line px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= form.label :search, "Search", class: "label" %>
+      <div class="relative mt-1.5">
+        <%= icon(:search, classes: "pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted") %>
+        <%= form.search_field :search, value: params[:search], placeholder: "Item name", class: "field mt-0 pl-11" %>
+      </div>
     </div>
     <div>
-      <%= form.label :category_id, "Category", class: "block text-sm font-medium text-ink" %>
+      <%= form.label :category_id, "Category", class: "label" %>
       <%= form.select :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]),
-        { include_blank: "All categories" },
-        class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+        { include_blank: "All categories" }, class: "field" %>
     </div>
     <div>
-      <%= form.label :status, class: "block text-sm font-medium text-ink" %>
+      <%= form.label :status, class: "label" %>
       <%= form.select :status,
         options_for_select([ [ "Not retired", "not_retired" ], [ "Available", "available" ],
           [ "Unavailable", "unavailable" ], [ "Retired", "retired" ], [ "All statuses", "all" ] ],
           params[:status].presence || "not_retired"),
-        {}, class: "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+        {}, class: "field" %>
     </div>
     <div class="flex gap-2">
-      <%= form.submit "Filter", class: "min-h-10 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to "Clear", admin_items_path,
-        class: "inline-flex min-h-10 items-center rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= form.submit "Filter", class: "btn btn-dark min-h-11" %>
+      <%= link_to "Clear", admin_items_path, class: "btn btn-ghost min-h-11" %>
     </div>
   <% end %>
 
   <% if @items.any? %>
-    <div class="overflow-x-auto rounded-md border border-line bg-surface">
-      <table class="w-full min-w-[760px] border-collapse text-left text-sm">
-        <thead class="text-xs font-medium text-muted">
-          <tr class="border-b border-line">
-            <th scope="col" class="px-4 py-3">Image</th>
-            <th scope="col" class="px-4 py-3">Name</th>
-            <th scope="col" class="px-4 py-3">Category</th>
-            <th scope="col" class="px-4 py-3">Price</th>
-            <th scope="col" class="px-4 py-3">Status</th>
-            <th scope="col" class="px-4 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @items.each do |item| %>
-            <tr class="border-b border-line last:border-0 hover:bg-bg">
-              <td class="px-4 py-2">
-                <% if item.image.attached? %>
-                  <%= image_tag item.image.variant(:thumbnail), alt: item.name, class: "size-12 rounded-md object-cover" %>
-                <% else %>
-                  <span aria-label="No image" class="flex size-12 items-center justify-center rounded-md bg-line text-lg font-medium text-muted"><%= item.name.first.upcase %></span>
-                <% end %>
-              </td>
-              <th scope="row" class="px-4 py-3 font-medium text-ink"><%= item.name %></th>
-              <td class="px-4 py-3 text-muted"><%= item.category.name %></td>
-              <td class="px-4 py-3 font-medium"><%= format_price(item.price_cents) %></td>
-              <td class="px-4 py-3">
-                <% status_classes = { "available" => "bg-success/10 text-success", "unavailable" => "bg-warning/10 text-warning", "retired" => "bg-line text-muted" } %>
-                <span class="rounded px-2 py-1 text-xs <%= status_classes.fetch(item.status) %>"><%= item.status.humanize %></span>
-              </td>
-              <td class="px-4 py-3 text-right">
-                <div class="flex justify-end gap-3">
-                  <%= link_to "Edit", edit_admin_item_path(item),
-                    class: "font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-                  <% if item.retired? %>
-                    <%= button_to "Restore", restore_admin_item_path(item), method: :patch,
-                      form: { class: "inline" }, class: "font-medium text-success underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success" %>
-                  <% else %>
-                    <%= button_to "Retire", retire_admin_item_path(item), method: :patch,
-                      form: { class: "inline" },
-                      data: { turbo_confirm: "Retire this item? Customers will no longer see it. Old orders are not affected." },
-                      class: "font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger" %>
-                  <% end %>
-                </div>
-              </td>
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="table min-w-[720px]">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Category</th>
+              <th scope="col">Price</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-right">Actions</th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <% @items.each do |item| %>
+              <tr>
+                <th scope="row" class="font-normal">
+                  <div class="flex items-center gap-3">
+                    <% if item.image.attached? %>
+                      <%= image_tag item.image.variant(:thumbnail), alt: "", class: "size-11 shrink-0 rounded-lg object-cover" %>
+                    <% else %>
+                      <span aria-hidden="true" class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-sunken font-display text-lg text-muted"><%= item.name.first.upcase %></span>
+                    <% end %>
+                    <span class="font-semibold text-ink"><%= item.name %></span>
+                  </div>
+                </th>
+                <td class="text-muted"><%= item.category.name %></td>
+                <td class="font-medium tabular-nums"><%= format_price(item.price_cents) %></td>
+                <td><%= item_status_badge(item) %></td>
+                <td>
+                  <div class="flex justify-end gap-2">
+                    <%= link_to "Edit", edit_admin_item_path(item), class: "btn btn-secondary btn-sm" %>
+                    <% if item.retired? %>
+                      <%= button_to "Restore", restore_admin_item_path(item), method: :patch,
+                        form: { class: "inline" }, class: "btn btn-secondary btn-sm text-success" %>
+                    <% else %>
+                      <%= button_to "Retire", retire_admin_item_path(item), method: :patch,
+                        form: { class: "inline" },
+                        data: { turbo_confirm: "Retire this item? Customers will no longer see it. Old orders are not affected." },
+                        class: "btn btn-danger btn-sm" %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <% if @pagy.pages > 1 %>
-      <nav class="flex items-center justify-between text-sm" aria-label="Item pages">
-        <% if @pagy.previous %>
-          <%= link_to "Previous", admin_items_path(request.query_parameters.merge(page: @pagy.previous)),
-            class: "rounded-md border border-line px-3 py-2 text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-        <% else %>
-          <span class="text-muted">Previous</span>
-        <% end %>
-        <span class="text-muted">Page <%= @pagy.page %> of <%= @pagy.pages %></span>
-        <% if @pagy.next %>
-          <%= link_to "Next", admin_items_path(request.query_parameters.merge(page: @pagy.next)),
-            class: "rounded-md border border-line px-3 py-2 text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-        <% else %>
-          <span class="text-muted">Next</span>
-        <% end %>
-      </nav>
-    <% end %>
+    <%= render "shared/pagination", pagy: @pagy, label: "Item pages" %>
   <% else %>
-    <div class="rounded-md border border-line bg-surface px-5 py-6">
-      <p class="text-sm text-muted">No items match these filters.</p>
-    </div>
+    <%= render "shared/empty_state", message: "No items match these filters.",
+      action: link_to("Clear filters", admin_items_path, class: "btn btn-secondary") %>
   <% end %>
 </section>

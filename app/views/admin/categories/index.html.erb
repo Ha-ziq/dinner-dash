@@ -1,59 +1,50 @@
 <% content_for :title, "Categories" %>
 
-<section class="space-y-5">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-2xl font-semibold text-ink">Categories</h1>
-      <p class="mt-1 text-sm text-muted">Organize the items on your menu.</p>
-    </div>
-    <%= link_to "Add category", new_admin_category_path,
-      class: "inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-  </div>
+<section class="space-y-6">
+  <%= render "shared/page_header", title: "Categories", description: "Organize the items on your menu.",
+    action: link_to(safe_join([ icon(:plus, classes: "size-4"), "Add category" ]), new_admin_category_path, class: "btn btn-primary") %>
 
   <% if @categories.any? %>
-    <div class="overflow-x-auto rounded-md border border-line bg-surface">
-      <table class="w-full min-w-[640px] border-collapse text-left text-sm">
-        <thead class="text-xs font-medium text-muted">
-          <tr class="border-b border-line">
-            <th scope="col" class="px-4 py-3">Name</th>
-            <th scope="col" class="px-4 py-3">Description</th>
-            <th scope="col" class="px-4 py-3">Items</th>
-            <th scope="col" class="px-4 py-3">Position</th>
-            <th scope="col" class="px-4 py-3">Status</th>
-            <th scope="col" class="px-4 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @categories.each do |category| %>
-            <tr class="border-b border-line last:border-0 hover:bg-bg">
-              <th scope="row" class="px-4 py-3 font-medium text-ink"><%= category.name %></th>
-              <td class="max-w-64 px-4 py-3 text-muted"><%= truncate(category.description.to_s, length: 60) %></td>
-              <td class="px-4 py-3"><%= @item_counts.fetch(category.id, 0) %></td>
-              <td class="px-4 py-3"><%= category.position %></td>
-              <td class="px-4 py-3">
-                <span class="rounded px-2 py-1 text-xs <%= category.active? ? "bg-success/10 text-success" : "bg-line text-muted" %>">
-                  <%= category.active? ? "Active" : "Inactive" %>
-                </span>
-              </td>
-              <td class="px-4 py-3 text-right">
-                <div class="flex justify-end gap-3">
-                  <%= link_to "Edit", edit_admin_category_path(category),
-                    class: "font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-                  <%= button_to "Delete", admin_category_path(category), method: :delete,
-                    form: { class: "inline" }, data: { turbo_confirm: "Delete this category?" },
-                    class: "font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger" %>
-                </div>
-              </td>
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="table min-w-[640px]">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Items</th>
+              <th scope="col">Position</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-right">Actions</th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <% @categories.each do |category| %>
+              <tr>
+                <th scope="row" class="max-w-80 font-normal">
+                  <span class="block font-semibold text-ink"><%= category.name %></span>
+                  <% if category.description.present? %>
+                    <span class="mt-0.5 block truncate text-xs text-muted"><%= truncate(category.description, length: 60) %></span>
+                  <% end %>
+                </th>
+                <td class="tabular-nums"><%= @item_counts.fetch(category.id, 0) %></td>
+                <td class="tabular-nums text-muted"><%= category.position %></td>
+                <td><%= category.active? ? status_badge("Active", "success") : status_badge("Inactive", "neutral") %></td>
+                <td>
+                  <div class="flex justify-end gap-2">
+                    <%= link_to "Edit", edit_admin_category_path(category), class: "btn btn-secondary btn-sm" %>
+                    <%= button_to "Delete", admin_category_path(category), method: :delete,
+                      form: { class: "inline" }, data: { turbo_confirm: "Delete this category?" },
+                      class: "btn btn-danger btn-sm" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     </div>
   <% else %>
-    <div class="rounded-md border border-line bg-surface px-5 py-6">
-      <p class="text-sm text-muted">No categories yet.</p>
-      <%= link_to "Add a category", new_admin_category_path,
-        class: "mt-3 inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-    </div>
+    <%= render "shared/empty_state", message: "No categories yet.",
+      action: link_to("Add a category", new_admin_category_path, class: "btn btn-primary") %>
   <% end %>
 </section>

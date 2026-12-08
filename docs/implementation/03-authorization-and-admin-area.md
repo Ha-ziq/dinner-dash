@@ -71,3 +71,4 @@ Pundit policies keep authorization rules on the server. The admin area uses one 
 ## Later changes
 
 2026-12-08: Replaced unrouted anonymous controller specs with routed `HomeController#index`; developer then ran the full suite with 38 examples and no failures.
+2026-12-08: UI redesign. Admin layout has a forest sidebar with icons (`AdminHelper#admin_nav_link`, sticky on desktop) and a top bar with an avatar; the dashboard uses `shared/_page_header` and links to items and categories.

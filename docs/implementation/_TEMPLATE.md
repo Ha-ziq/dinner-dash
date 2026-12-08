@@ -1,6 +1,6 @@
 # NN: Feature name
 
-Status: done / partly done (say what is missing) | Date: YYYY-MM-DD | Branch: feature/NN-short-name
+Status: done / partly done (say what is missing) | Date: YYYY-MM-DD | Branch: set by developer
 
 > Keep this whole doc under 60 lines. Plain, simple English. Short sentences. Fill every section, no filler. If a section does not apply, write "None".
 

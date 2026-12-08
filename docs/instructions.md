@@ -87,7 +87,7 @@ Rules for the report:
 
 - Be honest. If something is partly done, failing, or skipped, say so at the top, not at the bottom.
 - Never write "all tests pass" unless you ran the suite in this task and saw it pass.
-- Do not commit to git unless the developer asks. Suggest the commit message only.
+- The developer handles all Git actions. Never run Git commands or create/switch branches, stage, commit, push, pull, merge, stash, rebase, or amend. You may only suggest a commit message.
 
 ---
 
@@ -202,7 +202,7 @@ Rules:
 - Use DB check constraints for simple rules (`price_cents > 0`, `quantity > 0`).
 - Choose `dependent:` on associations deliberately and document the choice. Order history must never be destroyed by deleting an item or user.
 - `db/seeds.rb` must be idempotent (safe to run many times) and split into small methods or files under `db/seeds/`.
-- After every migration, run it, and commit the updated `db/schema.rb`.
+- After every migration, run it and update `db/schema.rb`. The developer handles all Git actions, including staging or committing the schema.
 
 ---
 
@@ -283,10 +283,10 @@ Rules:
 
 ## 15. Git
 
-- One branch per feature: `feature/NN-short-name`. Small, focused commits.
-- Commit message format: `type: short summary` with types `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Example: `feat: add guest cart with login merge`.
-- Never commit secrets, `master.key`, `.env`, uploaded files, or `node_modules`.
-- Do not run git commands that change history. Do not commit or push unless the developer asks.
+- The developer handles all Git actions, including branch choice and creation, staging, commits, pushes, pulls, merges, and other Git commands.
+- Do not run Git commands or perform any Git action. This includes creating or switching branches, staging, committing, pushing, pulling, merging, checking out, stashing, rebasing, or amending.
+- You may suggest a commit message in the end-of-task report, using `type: short summary` with `feat`, `fix`, `refactor`, `test`, `docs`, or `chore`. Never execute it.
+- Remind the developer not to commit secrets, `master.key`, `.env`, uploaded files, or `node_modules` when relevant.
 
 ---
 

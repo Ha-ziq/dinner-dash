@@ -12,3 +12,4 @@ Rules you must never skip:
 4. End every task with the short report described in section 3 of `docs/instructions.md`.
 5. Never say tests pass unless you actually ran them and saw them pass.
 6. If a requirement is unclear, stop and ask. Do not guess.
+7. The developer performs all Git actions. Never run Git commands or create/switch branches, stage, commit, push, pull, merge, stash, rebase, amend, or otherwise change Git state. You may only suggest a commit message.

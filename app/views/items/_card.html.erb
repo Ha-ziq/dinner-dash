@@ -1,0 +1,33 @@
+<%# locals: (item:, heading: :h2) %>
+<article class="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+  <%# The image repeats the name link, so it is hidden from keyboard and screen readers. %>
+  <%= link_to item_path(item), tabindex: "-1", aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
+    <%= render "items/image", item:, faded: item.unavailable? %>
+  <% end %>
+
+  <div class="flex flex-1 flex-col gap-2 p-4">
+    <div class="flex items-start justify-between gap-3">
+      <%= content_tag heading, class: "text-base font-medium text-ink" do %>
+        <%= link_to item.name, item_path(item), data: { turbo_frame: "_top" },
+          class: "rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <% end %>
+      <% if item.unavailable? %>
+        <%= render "items/sold_out_badge" %>
+      <% end %>
+    </div>
+
+    <% if item.description.present? %>
+      <p class="line-clamp-2 text-sm text-muted"><%= item.description %></p>
+    <% end %>
+
+    <div class="mt-auto flex items-center justify-between gap-3 pt-2">
+      <span class="text-base font-semibold text-ink"><%= format_price(item.price_cents) %></span>
+      <%# Add to cart is wired in feature 06. %>
+      <button type="button" disabled
+        aria-label="Add <%= item.name %> to cart"
+        class="min-h-10 cursor-not-allowed rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink opacity-50">
+        Add
+      </button>
+    </div>
+  </div>
+</article>

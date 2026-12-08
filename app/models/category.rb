@@ -9,6 +9,7 @@ class Category < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:position, :name) }
+  scope :with_visible_items, -> { where(id: Item.visible.select(:category_id)) }
 
   private
 

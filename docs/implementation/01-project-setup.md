@@ -194,3 +194,4 @@ None. Feature 01 has no earlier implementation documents to update.
 
 - 2026-12-07: Added project setup, the base storefront shell, theme tokens, settings, and test tooling.
 - 2026-12-07: Feature 02 replaced the header's login and sign-up placeholders with authentication links; cart behavior remains a placeholder.
+- 2026-12-08: Feature 05 removed the placeholder `HomeController`, its view, and `spec/requests/home_spec.rb`; the root route now serves the storefront menu.

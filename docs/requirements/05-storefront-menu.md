@@ -54,8 +54,8 @@ resources :items, only: [:show]        # storefront item page, uses to_param
 
 ## Acceptance criteria
 
-- [ ] Menu loads fast and shows only what customers should see.
-- [ ] Filtering, searching and sorting update results without a full page reload, and URLs are shareable.
-- [ ] Item page works, 404 for hidden items.
-- [ ] Layout is good at 360px, 768px, 1280px. Follows the UI guidelines and passes the UI checklist.
-- [ ] Documentation step done: `docs/implementation/05-storefront-menu.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] Menu loads fast and shows only what customers should see.
+- [x] Filtering, searching and sorting update results without a full page reload, and URLs are shareable.
+- [x] Item page works, 404 for hidden items.
+- [x] Layout is good at 360px, 768px, 1280px. Follows the UI guidelines and passes the UI checklist.
+- [x] Documentation step done: `docs/implementation/05-storefront-menu.md`, `INDEX.md`, `architecture.md`, end-of-task report.

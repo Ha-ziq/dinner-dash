@@ -1,0 +1,9 @@
+<%# locals: (item:, faded: false, rounded: "") %>
+<% classes = class_names("aspect-[4/3] w-full", rounded, "opacity-60" => faded) %>
+<% if item.image.attached? %>
+  <%= image_tag item.image.variant(:card), alt: item.name, loading: "lazy", class: "#{classes} object-cover" %>
+<% else %>
+  <div role="img" aria-label="<%= item.name %>, no photo" class="<%= classes %> flex items-center justify-center bg-line text-3xl font-medium text-muted">
+    <span aria-hidden="true"><%= item.name.first.upcase %></span>
+  </div>
+<% end %>

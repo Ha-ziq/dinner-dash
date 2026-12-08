@@ -38,6 +38,19 @@ RSpec.describe Category do
     expect(described_class.ordered).to eq([ first, second, later ])
   end
 
+  it "finds categories that have at least one visible item" do
+    with_available = create(:category)
+    create(:item, category: with_available)
+    with_sold_out = create(:category)
+    create(:item, :unavailable, category: with_sold_out)
+    only_retired = create(:category)
+    create(:item, :retired, category: only_retired)
+    empty = create(:category)
+
+    expect(described_class.with_visible_items).to contain_exactly(with_available, with_sold_out)
+    expect(described_class.with_visible_items).not_to include(only_retired, empty)
+  end
+
   it "prevents destroying a category that contains items" do
     create(:item, category:)
 

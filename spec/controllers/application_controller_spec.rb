@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe HomeController, type: :controller do
+RSpec.describe MenuController, type: :controller do
   include Devise::Test::ControllerHelpers
 
   before do
@@ -27,7 +27,7 @@ RSpec.describe HomeController, type: :controller do
     expect(flash[:alert]).to eq("Please log in to continue.")
   end
 
-  it "sends signed-in users back or to the home page when authorization fails" do
+  it "sends signed-in users back or to the menu page when authorization fails" do
     sign_in create(:user)
     allow(controller).to receive(:index).and_raise(Pundit::NotAuthorizedError)
 

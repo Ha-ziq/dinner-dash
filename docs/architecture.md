@@ -3,7 +3,7 @@
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
 Last updated: 2026-12-08
-Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation)
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend)
 
 ---
 
@@ -67,13 +67,16 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 | `Category` | `categories` | Required name (2–40), generated unique slug, optional description, nonnegative position, and active flag; name uniqueness is case-insensitive; deletion is restricted while items exist |
 | `Item` | `items` | Belongs to a category; name is unique within category without regard to case; optional description (max 500); price stored as positive `price_cents` up to 1,000,000; integer status enum `available`, `unavailable`, or `retired`; no delete route |
 
+Storefront scopes: `Item.on_menu` (not retired and in an active category), `Item.sorted_for_menu(key)` (keys `name`, `price_asc`, `price_desc`, unknown keys fall back to name), and `Category.with_visible_items` (has at least one non-retired item).
+
 Categories and items have database indexes and check constraints for uniqueness, positive prices, valid statuses, and nonnegative positions. Items attach one Active Storage image; the model allows PNG, JPEG, and WebP up to 5 MB and defines 200px and 600px variants. The Active Storage tables hold blobs, attachments, and tracked variants.
 
 ## 4. Routes
 
 | Area | Verb | Path | Controller and action |
 |---|---|---|---|
-| Storefront placeholder | GET | `/` | `home#index` |
+| Storefront menu | GET | `/` | `menu#index` (params `category`, `q`, `sort`, `page`) |
+| Storefront item | GET | `/items/:id` | `items#show` (`:id` is `id-name-slug`) |
 | Admin dashboard | GET | `/admin` | `admin/dashboard#show` |
 | Admin categories | GET, POST | `/admin/categories` | `admin/categories#index`, `create` |
 | Admin categories | GET | `/admin/categories/new`, `/admin/categories/:id/edit` | `admin/categories#new`, `edit` |
@@ -94,7 +97,7 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
+The menu and item pages are public and need no login or Pundit check. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
 ## 5. Services
 
@@ -111,8 +114,9 @@ None. Menu management uses model validations and controller actions; no multi-mo
 | `dropdown_controller.js` | Opens and closes the mobile navigation menu; closes it on Escape or an outside click |
 | `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
 | `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
+| `search_controller.js` | Submits the menu filter form into the `menu_results` Turbo Frame, after a 300ms pause when typing or at once for chips and sort |
 
-The dropdown controller is reused for the signed-in account menu and the admin sidebar. Item lists use Pagy at 20 records per page and retain filters in pagination links. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files are attached when present.
+The dropdown controller is reused for the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and retain filters in pagination links. The storefront menu uses Pagy at 12 per page with the shared `shared/_pagination` partial. Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files are attached when present.
 
 ## 8. Mailers
 
@@ -166,3 +170,5 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-08 | 04 | Generate category slugs from names and enforce case-insensitive uniqueness in PostgreSQL | Prevents duplicate menu names and keeps category URLs stable and readable |
 | 2026-12-08 | 04 | Store prices in cents and retire items instead of deleting them | Avoids float rounding and preserves menu records for future order history |
 | 2026-12-08 | 04 | Use Active Storage with named variants and validate uploads on the model | Reuses the Rails attachment system and rejects unsupported or oversized images |
+| 2026-12-08 | 05 | Put category chips (radio buttons), search and sort in one GET form that targets a Turbo Frame with `advance` | Filters always stay in sync and URLs stay shareable; separate chip links outside the frame would show a stale active chip |
+| 2026-12-08 | 05 | Replace the placeholder `HomeController` with `MenuController` at the root | The requirement makes the menu the home page |

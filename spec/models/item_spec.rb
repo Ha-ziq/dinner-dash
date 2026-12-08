@@ -94,6 +94,36 @@ RSpec.describe Item do
     expect(described_class.in_category(item.category.id)).to include(available, unavailable, retired)
   end
 
+  it "treats the underscore wildcard literally in searches" do
+    underscored = create(:item, name: "Soup_of_day")
+    plain = create(:item, name: "Soup of day")
+
+    expect(described_class.search("soup_of")).to contain_exactly(underscored)
+    expect(described_class.search("soup_of")).not_to include(plain)
+  end
+
+  it "shows only visible items from active categories on the menu" do
+    inactive_category = create(:category, active: false)
+    available = create(:item, category: item.category)
+    unavailable = create(:item, :unavailable, category: item.category)
+    retired = create(:item, :retired, category: item.category)
+    hidden_by_category = create(:item, category: inactive_category)
+
+    expect(described_class.on_menu).to include(available, unavailable)
+    expect(described_class.on_menu).not_to include(retired, hidden_by_category)
+  end
+
+  it "sorts menu items by name or price and falls back to name" do
+    category = create(:category)
+    cheap = create(:item, category:, name: "Zucchini Fries", price: "3.00")
+    pricey = create(:item, category:, name: "Apple Pie", price: "9.00")
+
+    expect(described_class.sorted_for_menu("name")).to eq([ pricey, cheap ])
+    expect(described_class.sorted_for_menu("price_asc")).to eq([ cheap, pricey ])
+    expect(described_class.sorted_for_menu("price_desc")).to eq([ pricey, cheap ])
+    expect(described_class.sorted_for_menu("DROP TABLE")).to eq([ pricey, cheap ])
+  end
+
   it "uses a readable slug in its URL parameter" do
     item.id = 42
     item.name = "Crispy Calamari"

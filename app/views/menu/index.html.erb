@@ -1,0 +1,70 @@
+<% content_for :title, "Menu | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+<% chip_classes = "inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-bg has-checked:border-primary has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2" %>
+<% field_classes = "mt-1 min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+
+<section class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-ink">Menu</h1>
+    <p class="mt-1 text-sm text-muted">Browse what we cook. Online ordering opens soon.</p>
+  </div>
+
+  <%= form_with url: root_path, method: :get, class: "space-y-4",
+    data: { controller: "search", turbo_frame: "menu_results", turbo_action: "advance" } do |form| %>
+    <fieldset>
+      <legend class="sr-only">Category</legend>
+      <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+        <label class="<%= chip_classes %>">
+          <%= form.radio_button :category, "", checked: @category_slug.nil?, class: "sr-only",
+            data: { action: "change->search#submitNow" } %>
+          All
+        </label>
+        <% @categories.each do |category| %>
+          <label class="<%= chip_classes %>">
+            <%= form.radio_button :category, category.slug, checked: @category_slug == category.slug, class: "sr-only",
+              data: { action: "change->search#submitNow" } %>
+            <%= category.name %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="grid gap-3 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
+      <div>
+        <%= form.label :q, "Search", class: "block text-sm font-medium text-ink" %>
+        <%= form.search_field :q, value: @query, maxlength: MenuController::SEARCH_MAX_LENGTH, autocomplete: "off",
+          class: field_classes, data: { action: "input->search#submitLater" } %>
+      </div>
+      <div>
+        <%= form.label :sort, "Sort by", class: "block text-sm font-medium text-ink" %>
+        <%= form.select :sort,
+          options_for_select([ [ "Name", "name" ], [ "Price: low to high", "price_asc" ], [ "Price: high to low", "price_desc" ] ], @sort),
+          {}, class: field_classes, data: { action: "change->search#submitNow" } %>
+      </div>
+      <%= form.submit "Search", name: nil,
+        class: "min-h-10 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "menu_results", class: "block space-y-5", data: { turbo_action: "advance" } do %>
+    <% if @query.present? %>
+      <p class="text-sm text-muted" role="status"><%= pluralize(@pagy.count, "item") %> for '<%= @query %>'</p>
+    <% end %>
+
+    <% if @items.any? %>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <%= render partial: "items/card", collection: @items, as: :item %>
+      </div>
+      <%= render "shared/pagination", pagy: @pagy, label: "Menu pages" %>
+    <% elsif @query.present? || @category_slug %>
+      <div class="rounded-md border border-line bg-surface px-5 py-6">
+        <p class="text-sm text-ink">No items match your search.</p>
+        <%= link_to "Clear filters", root_path, data: { turbo_frame: "_top" },
+          class: "mt-3 inline-flex min-h-10 items-center rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      </div>
+    <% else %>
+      <div class="rounded-md border border-line bg-surface px-5 py-6">
+        <p class="text-sm text-ink">The menu is empty right now. Please check back soon.</p>
+      </div>
+    <% end %>
+  <% end %>
+</section>

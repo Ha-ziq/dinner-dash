@@ -2,6 +2,11 @@ class Item < ApplicationRecord
   PRICE_LIMIT_CENTS = 1_000_000
   ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/webp].freeze
   MAX_IMAGE_SIZE = 5.megabytes
+  MENU_SORT_ORDERS = {
+    "name" => { name: :asc },
+    "price_asc" => { price_cents: :asc, name: :asc },
+    "price_desc" => { price_cents: :desc, name: :asc }
+  }.freeze
 
   belongs_to :category
   has_one_attached :image do |attachable|
@@ -34,6 +39,9 @@ class Item < ApplicationRecord
     end
   }
   scope :in_category, ->(category_id) { category_id.present? ? where(category_id:) : all }
+  scope :on_menu, -> { visible.joins(:category).merge(Category.active) }
+  # Unknown sort keys fall back to name so bad URL input never reaches SQL.
+  scope :sorted_for_menu, ->(key) { order(MENU_SORT_ORDERS.fetch(key.to_s, MENU_SORT_ORDERS["name"])) }
 
   def price=(value)
     @price = value

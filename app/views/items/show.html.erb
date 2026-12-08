@@ -1,0 +1,63 @@
+<% content_for :title, "#{@item.name} | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+<% category_link_classes = "rounded-sm text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+
+<nav aria-label="Breadcrumb" class="text-sm text-muted">
+  <ol class="flex flex-wrap items-center gap-2">
+    <li><%= link_to "Menu", root_path, class: category_link_classes %></li>
+    <li aria-hidden="true">/</li>
+    <li><%= link_to @item.category.name, root_path(category: @item.category.slug), class: category_link_classes %></li>
+    <li aria-hidden="true">/</li>
+    <li aria-current="page" class="text-ink"><%= @item.name %></li>
+  </ol>
+</nav>
+
+<article class="mt-5 grid gap-6 md:grid-cols-2 md:gap-8">
+  <div class="overflow-hidden rounded-lg border border-line">
+    <%= render "items/image", item: @item, faded: @item.unavailable? %>
+  </div>
+
+  <div class="space-y-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold text-ink"><%= @item.name %></h1>
+        <% if @item.unavailable? %>
+          <%= render "items/sold_out_badge" %>
+        <% end %>
+      </div>
+      <p class="mt-1 text-sm"><%= link_to @item.category.name, root_path(category: @item.category.slug), class: category_link_classes %></p>
+    </div>
+
+    <p class="text-base font-semibold text-ink"><%= format_price(@item.price_cents) %></p>
+
+    <% if @item.description.present? %>
+      <p class="max-w-prose text-ink"><%= @item.description %></p>
+    <% end %>
+
+    <%# Quantity and Add to cart are wired in feature 06. %>
+    <div class="flex items-end gap-3 border-t border-line pt-4">
+      <div>
+        <label for="quantity" class="block text-sm font-medium text-ink">Quantity</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1"
+          max="<%= Rails.configuration.x.dinner_dash.max_quantity_per_line %>" inputmode="numeric" disabled
+          aria-describedby="ordering-note"
+          class="mt-1 min-h-10 w-20 cursor-not-allowed rounded-md border border-line bg-bg px-3 py-2 text-base text-muted">
+      </div>
+      <button type="button" disabled aria-describedby="ordering-note"
+        class="min-h-10 cursor-not-allowed rounded-md bg-primary px-4 py-2 text-sm font-medium text-white opacity-50">
+        Add to cart
+      </button>
+    </div>
+    <p id="ordering-note" class="text-sm text-muted">
+      <%= @item.unavailable? ? "This item is sold out right now. Please check back later." : "Online ordering opens soon." %>
+    </p>
+  </div>
+</article>
+
+<% if @related_items.any? %>
+  <section class="mt-10 space-y-4" aria-labelledby="related-items-heading">
+    <h2 id="related-items-heading" class="text-lg font-semibold text-ink">More from <%= @item.category.name %></h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <%= render partial: "items/card", collection: @related_items, as: :item, locals: { heading: :h3 } %>
+    </div>
+  </section>
+<% end %>

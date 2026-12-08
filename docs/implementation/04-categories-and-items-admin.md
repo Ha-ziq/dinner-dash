@@ -59,4 +59,4 @@ New Rails concepts: virtual `price` converts decimal input to cents; Pundit poli
 Categories organize the menu, and each item belongs to one category. Admin routes use the shared admin guard and model policies. Prices are entered as decimals but stored as cents. Active Storage validates and stores images, while Stimulus previews a selected file. Items are retired instead of deleted, and the full RSpec suite currently passes.
 
 ## Later changes
-None.
+2026-12-08: Added 16 seed photos in `db/seeds/images/` (Unsplash, sources in `SOURCES.md`). Downloaded once with the developer's approval; the seed still only attaches local files.

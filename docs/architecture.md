@@ -116,7 +116,7 @@ None. Menu management uses model validations and controller actions; no multi-mo
 | `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
 | `search_controller.js` | Submits the menu filter form into the `menu_results` Turbo Frame, after a 300ms pause when typing or at once for chips and sort |
 
-The dropdown controller is reused for the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and retain filters in pagination links. The storefront menu uses Pagy at 12 per page with the shared `shared/_pagination` partial. Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files are attached when present.
+The dropdown controller is reused for the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and retain filters in pagination links. The storefront menu uses Pagy at 12 per page with the shared `shared/_pagination` partial. Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
 
 ## 8. Mailers
 
@@ -172,3 +172,4 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-08 | 04 | Use Active Storage with named variants and validate uploads on the model | Reuses the Rails attachment system and rejects unsupported or oversized images |
 | 2026-12-08 | 05 | Put category chips (radio buttons), search and sort in one GET form that targets a Turbo Frame with `advance` | Filters always stay in sync and URLs stay shareable; separate chip links outside the frame would show a stale active chip |
 | 2026-12-08 | 05 | Replace the placeholder `HomeController` with `MenuController` at the root | The requirement makes the menu the home page |
+| 2026-12-08 | 04 | Commit 16 seed photos (Unsplash License, 1200x900, about 2.4 MB) in `db/seeds/images/` | Every clone and `db:reset` gets the same demo photos; uploads in `storage/` are git ignored. The seed itself never downloads |

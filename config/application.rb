@@ -33,7 +33,9 @@ module DinnerDash
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # The restaurant's local time (Pakistan, UTC+5). The database keeps storing UTC;
+    # Rails converts to this zone when it shows times and builds dates such as the order number.
+    config.time_zone = "Karachi"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

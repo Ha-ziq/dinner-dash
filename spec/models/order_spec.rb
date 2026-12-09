@@ -89,6 +89,12 @@ RSpec.describe Order do
       end
     end
 
+    it "uses the restaurant's local date, not the UTC date" do
+      travel_to Time.utc(2026, 12, 9, 19, 30) do
+        expect(create(:order, :with_items).order_number).to start_with("DD-261210-")
+      end
+    end
+
     it "never changes after it is set" do
       order = create(:order, :with_items)
 

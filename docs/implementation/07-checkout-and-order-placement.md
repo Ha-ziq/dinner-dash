@@ -57,3 +57,4 @@ Checkout is a form that calls one service, `Orders::PlaceOrder`. Everything runs
 
 ## Later changes
 2026-12-09: The phone hint now sits under the field (`hint_below` in `checkouts/_field`), so Name and Phone line up. The developer confirmed the rest of the UI works.
+2026-12-09: Order times showed UTC (12:41 instead of 17:41). `config/application.rb` now sets `config.time_zone = "Karachi"`. The database still stores UTC; Rails converts for display ("Placed ...") and for the date in the order number, so an order at 00:30 local gets that day's date. Specs added in `spec/requests/orders_spec.rb` and `spec/models/order_spec.rb`. The server must be restarted to pick up the change.

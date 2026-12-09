@@ -23,6 +23,15 @@ RSpec.describe "Orders", type: :request do
       expect(response.body).to include("$25.00", "$3.00", "$28.00")
     end
 
+    it "shows the placed time in the restaurant's time zone" do
+      sign_in user
+      late_order = create(:order, :with_items, user:, placed_at: Time.utc(2026, 12, 9, 19, 30))
+
+      get order_path(late_order)
+
+      expect(response.body).to include("Placed December 10, 2026 00:30")
+    end
+
     it "shows pickup orders without an address" do
       sign_in user
       pickup = create(:order, :with_items, :pickup, user:)

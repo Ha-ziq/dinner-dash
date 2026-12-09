@@ -15,7 +15,7 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 | Rails | 8.1.4.1 |
 | PostgreSQL | 19.0 |
 | Node needed? | No; JavaScript uses importmap and Tailwind builds with tailwindcss-rails |
-| Time zone setting | UTC until the developer decides |
+| Time zone setting | `config.time_zone = "Karachi"` (Pakistan Standard Time, UTC+5) in `config/application.rb`; the database stores UTC |
 
 ## 2. Gems in use (and why)
 
@@ -210,3 +210,4 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-09 | 07 | Random `DD-YYMMDD-XXXXX` order numbers backed by a unique index | Ids would reveal order volume; the index guards against a collision race |
 | 2026-12-09 | 07 | Delivery is the default choice and admins may also check out | The requirement does not decide either; both are listed as assumptions in the 07 doc |
 | 2026-12-09 | 04 | Retire and restore redirect back to the page they came from (`redirect_back_or_to`), falling back to `/admin/items` | The admin keeps their search, filters and page. Passing every filter as hidden fields was rejected as more code for the same result |
+| 2026-12-09 | 07 | Set the app time zone to `Karachi` (the developer's and restaurant's zone) | Order times showed UTC, 5 hours behind. Times stay UTC in the database; display and the order number date use local time. Feature 11 (dashboard) relies on this zone |

@@ -31,6 +31,15 @@ RSpec.describe UiHelper, type: :helper do
     end
   end
 
+  describe '#order_status_badge' do
+    it 'maps each order status to a tone' do
+      expect(helper.order_status_badge(build_stubbed(:order, status: :ordered))).to include('badge-warning', 'Ordered')
+      expect(helper.order_status_badge(build_stubbed(:order, status: :preparing))).to include('badge-primary', 'Preparing')
+      expect(helper.order_status_badge(build_stubbed(:order, status: :completed))).to include('badge-success', 'Completed')
+      expect(helper.order_status_badge(build_stubbed(:order, status: :cancelled))).to include('badge-neutral', 'Cancelled')
+    end
+  end
+
   describe '#item_status_badge' do
     it 'maps each item status to a tone' do
       expect(helper.item_status_badge(build_stubbed(:item, status: :available))).to include('badge-success', 'Available')

@@ -43,14 +43,25 @@ RSpec.describe "Cart page", type: :request do
     expect(response).to redirect_to(cart_path)
   end
 
-  it "shows a disabled checkout button to a logged in customer until checkout exists" do
+  it "links a logged in customer to checkout" do
     sign_in create(:user)
     add_to_cart(soup)
 
     get cart_path
 
-    assert_select "#cart_summary button[disabled]", text: "Checkout"
+    assert_select "#cart_summary a[href='#{new_checkout_path}']", text: "Checkout"
     expect(response.body).not_to include("Log in to check out")
+  end
+
+  it "disables checkout for a logged in customer while a line cannot be ordered" do
+    sign_in create(:user)
+    add_to_cart(soup)
+    soup.update!(status: :unavailable)
+
+    get cart_path
+
+    assert_select "#cart_summary button[disabled]", text: "Checkout"
+    assert_select "#cart_summary a[href='#{new_checkout_path}']", count: 0
   end
 
   it "marks problem lines, leaves them out of the subtotal and blocks checkout" do

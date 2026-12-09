@@ -56,4 +56,4 @@ Run: `bundle exec rspec`. Result: `184 examples, 0 failures` (agent run, Bullet 
 Carts are stored in the database: one per user, or one per guest found by a random token in the session. Nothing is created until the first add. Every change goes through model methods with validations and database constraints. Turbo Streams update only the badge, totals and toast. When a guest logs in, a service merges the guest cart in a locked transaction. Customers can only reach their own lines because every lookup goes through `current_cart`.
 
 ## Later changes
-None yet.
+2026-12-09: Feature 07 turned the disabled "Checkout" button into a link to `/checkout/new` (still disabled while a line is blocked), added `Cart#checkout_problem`, `reload_lines` and `clear!`, and hid the mobile bar with `content_for :hide_mobile_cart_bar` instead of `current_page?(cart_path)`.

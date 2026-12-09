@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,6 +92,53 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100001) do
     t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "items_status_valid"
   end
 
+  create_table "order_items", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "item_id", null: false
+    t.string "item_name", null: false
+    t.integer "unit_price_cents", null: false
+    t.integer "quantity", null: false
+    t.integer "line_total_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_order_items_on_item_id"
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.check_constraint "line_total_cents = (unit_price_cents * quantity)", name: "order_items_line_total_consistent"
+    t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
+    t.check_constraint "unit_price_cents > 0", name: "order_items_unit_price_positive"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "order_number", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "fulfillment_type", null: false
+    t.string "customer_name", null: false
+    t.string "phone", null: false
+    t.string "address_line1"
+    t.string "address_line2"
+    t.string "city"
+    t.string "postal_code"
+    t.text "notes"
+    t.integer "subtotal_cents", null: false
+    t.integer "delivery_fee_cents", null: false
+    t.integer "total_cents", null: false
+    t.datetime "placed_at", null: false
+    t.datetime "preparing_at"
+    t.datetime "completed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_number"], name: "index_orders_on_order_number", unique: true
+    t.index ["placed_at"], name: "index_orders_on_placed_at"
+    t.index ["status"], name: "index_orders_on_status"
+    t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "fulfillment_type = ANY (ARRAY[0, 1])", name: "orders_fulfillment_type_valid"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "orders_status_valid"
+    t.check_constraint "subtotal_cents >= 0 AND delivery_fee_cents >= 0", name: "orders_amounts_nonnegative"
+    t.check_constraint "total_cents = (subtotal_cents + delivery_fee_cents)", name: "orders_total_consistent"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -114,4 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100001) do
   add_foreign_key "cart_items", "items"
   add_foreign_key "carts", "users"
   add_foreign_key "items", "categories"
+  add_foreign_key "order_items", "items", on_delete: :restrict
+  add_foreign_key "order_items", "orders"
+  add_foreign_key "orders", "users"
 end

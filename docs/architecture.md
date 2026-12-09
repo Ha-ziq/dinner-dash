@@ -2,8 +2,8 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: 2026-12-09 (feature 06 - Cart)
-Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend); 06 - Cart (done; migrations applied; 184 RSpec examples pass)
+Last updated: 2026-12-09 (feature 07 - Checkout and order placement)
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend); 06 - Cart (done; migrations applied; 184 RSpec examples pass); 07 - Checkout and order placement (done; migrations applied; 257 RSpec examples pass; developer confirms frontend)
 
 ---
 
@@ -59,19 +59,23 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 
 ## 3. Data model
 
-`db/schema.rb` reflects the applied user, Active Storage, category, item, cart and cart item migrations. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
+`db/schema.rb` reflects the applied user, Active Storage, category, item, cart, cart item, order and order item migrations. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
 
 | Model | Table | Important fields and rules |
 |---|---|---|
-| `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer |
+| `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer; `has_many :orders, dependent: :restrict_with_error` (order history is never destroyed) |
 | `Category` | `categories` | Required name (2–40), generated unique slug, optional description, nonnegative position, and active flag; name uniqueness is case-insensitive; deletion is restricted while items exist |
 | `Item` | `items` | Belongs to a category; name is unique within category without regard to case; optional description (max 500); price stored as positive `price_cents` up to 1,000,000; integer status enum `available`, `unavailable`, or `retired`; no delete route |
 | `Cart` | `carts` | Belongs to a user (optional) or has a guest `token`; DB check `carts_owner_present` needs one of them; unique `user_id` (one cart per user) and unique `token`; index on `updated_at` for the purge; `has_many :cart_items, dependent: :destroy`; `User has_one :cart, dependent: :destroy` |
+| `Order` | `orders` | Belongs to a user; unique `order_number` `DD-YYMMDD-XXXXX` (random, made in `before_validation` on create, retried while taken); `status` enum `ordered/preparing/completed/cancelled` (default ordered) and `fulfillment_type` enum `delivery/pickup`, both `validate: true` and DB-checked; `customer_name` 2–60; `phone` format `/\A[0-9+\-\s()]{7,20}\z/`; `address_line1` and `city` required for delivery and cleared for pickup; notes max 300; `subtotal_cents`, `delivery_fee_cents`, `total_cents` >= 0 with `total = subtotal + fee` checked in Rails and PostgreSQL; `placed_at` required; `preparing_at`, `completed_at`, `cancelled_at` unused until 08/09; at least one order item; `has_many :order_items, dependent: :destroy` (the app never destroys orders); indexes on `user_id`, `status`, `placed_at` |
+| `OrderItem` | `order_items` | Belongs to an order and an item (FK `on_delete: :restrict`); snapshots `item_name` and `unit_price_cents` (> 0) at ordering time; `quantity` > 0; `line_total_cents = unit_price_cents * quantity` checked in Rails and PostgreSQL |
 | `CartItem` | `cart_items` | Belongs to a cart (`touch: true`) and an item; `quantity` 1 to `max_quantity_per_line` (DB check `> 0`); unique `[cart_id, item_id]`; item must be purchasable when saved; at most `max_cart_lines` lines per cart; `line_total_cents` uses the current price |
 
 Storefront scopes: `Item.on_menu` (not retired and in an active category) with the matching `Item#on_menu?`, `Item.purchasable` (available and in an active category) with the matching `Item#purchasable?`, `Item.sorted_for_menu(key)` (keys `name`, `price_asc`, `price_desc`, unknown keys fall back to name), and `Category.with_visible_items` (has at least one non-retired item).
 
-Cart methods: `add_item`, `update_quantity`, `remove_item`, `lines` (lines with items and categories, loaded once), `lines_with_images` (cart page), `total_quantity`, `subtotal_cents` (purchasable lines only), `empty?`, `purchasable_lines`, `problem_lines`, and `Cart.purge_stale_guest_carts`.
+Cart methods: `add_item`, `update_quantity`, `remove_item`, `lines` (lines with items and categories, loaded once), `lines_with_images` (cart page), `total_quantity`, `subtotal_cents` (purchasable lines only), `empty?`, `purchasable_lines`, `problem_lines`, `checkout_problem` (alert text for an empty or blocked cart, or nil), `reload_lines`, `clear!` (deletes the lines, keeps the cart), and `Cart.purge_stale_guest_carts`.
+
+Order scopes and methods: `Order.recent` (newest `placed_at` first), `Order.with_status(status)` (unknown statuses return all), `Order.delivery_fee_cents_for(fulfillment_type)`, `Order.generate_order_number`, `Order::CHECKOUT_FIELDS` (the only fields a customer may send), and `OrderItem.snapshot_of(cart_line)`.
 
 Categories and items have database indexes and check constraints for uniqueness, positive prices, valid statuses, and nonnegative positions. Items attach one Active Storage image; the model allows PNG, JPEG, and WebP up to 5 MB and defines 200px and 600px variants. The Active Storage tables hold blobs, attachments, and tracked variants.
 
@@ -84,6 +88,9 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Cart | GET | `/cart` | `carts#show` |
 | Cart lines | POST | `/cart_items` | `cart_items#create` (`cart_item[item_id]`, optional `cart_item[quantity]`) |
 | Cart lines | PATCH, PUT, DELETE | `/cart_items/:id` | `cart_items#update`, `destroy` (Turbo Stream, HTML fallback) |
+| Checkout | GET | `/checkout/new` | `checkouts#new` (login required) |
+| Checkout | POST | `/checkout` | `checkouts#create` (`order[...]` with `Order::CHECKOUT_FIELDS`) |
+| Order | GET | `/orders/:id` | `orders#show` (login required, own orders only) |
 | Admin dashboard | GET | `/admin` | `admin/dashboard#show` |
 | Admin categories | GET, POST | `/admin/categories` | `admin/categories#index`, `create` |
 | Admin categories | GET | `/admin/categories/new`, `/admin/categories/:id/edit` | `admin/categories#new`, `edit` |
@@ -104,20 +111,21 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-The menu, item and cart pages are public and need no login or Pundit check. Cart lines are always loaded through `current_cart`, so another person's line gives a 404. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
+The menu, item and cart pages are public and need no login or Pundit check. Cart lines are always loaded through `current_cart`, so another person's line gives a 404. Checkout and order pages need login (Devise `authenticate_user!`); orders are loaded through `current_user.orders`, so another customer's order gives a 404. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
 ## 5. Services and concerns
 
 | Name | What it does |
 |---|---|
 | `Carts::MergeGuestCart.call(user:, token:)` | Locks the guest cart, adds its purchasable lines to the user's cart (quantities summed and capped), deletes the guest cart, all in one transaction. Returns a result with `success?`, `cart`, `errors` |
+| `Orders::PlaceOrder.call(user:, cart:, params:)` | In one transaction: locks the cart row, reloads its lines, fails if the cart is empty or blocked, builds the order with item snapshots and server-computed totals (delivery fee from settings for delivery, 0 for pickup), saves it and clears the cart. Uses only `Order::CHECKOUT_FIELDS` from params. Returns `success?`, `order` (nil when the cart was the problem, the invalid order on validation errors), `errors` |
 | `CurrentCart` (controller concern in `ApplicationController`) | `current_cart` helper (user cart, guest cart from `session[:cart_token]`, or an unsaved cart); `before_action` that runs the merge when a signed-in user still has a guest token |
 
 Rake task: `ruby bin/rails carts:purge_stale` deletes guest carts not updated for `guest_cart_expiry_days` and logs the count. Scheduling it is not set up yet.
 
 ## 6. Policies and roles
 
-`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. `ApplicationPolicy` denies standard actions by default. `AdminPolicy#access?` permits only admins; `CategoryPolicy` and `ItemPolicy` permit admin CRUD and item retire/restore actions. The admin base controller authorizes every admin action and verifies that authorization ran. Pundit errors redirect guests to sign-in and signed-in users to the previous page or storefront. Missing records render the custom 404 page.
+`User` has `customer` and `admin` roles. New registrations always use the customer default, and role is not permitted from request parameters. `ApplicationPolicy` denies standard actions by default. `AdminPolicy#access?` permits only admins; `CategoryPolicy` and `ItemPolicy` permit admin CRUD and item retire/restore actions. The admin base controller authorizes every admin action and verifies that authorization ran. There is no `OrderPolicy` yet (feature 08); order access is scoped through `current_user.orders`. Pundit errors redirect guests to sign-in and signed-in users to the previous page or storefront. Missing records render the custom 404 page.
 
 ## 7. Stimulus controllers
 
@@ -128,10 +136,12 @@ Rake task: `ruby bin/rails carts:purge_stale` deletes guest carts not updated fo
 | `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
 | `search_controller.js` | Submits the menu filter form into the `menu_results` Turbo Frame, after a 300ms pause when typing or at once for chips and sort |
 | `quantity_controller.js` | Cart line stepper: minus and plus keep the value between min and max, and the form submits after a 400ms pause |
+| `fulfillment_toggle_controller.js` | Checkout: hides and disables the address fieldset for pickup and swaps the fee and total in the summary using server-formatted values |
+| `character_counter_controller.js` | Shows "N / max" for a text field with a `maxlength` (checkout notes) |
 
 The dropdown controller is reused for the mobile nav, the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and the storefront menu uses Pagy at 12 per page; both render `shared/_pagination`, which keeps filters in its links.
 
-**UI system** (details in `docs/ui-guidelines.md`): theme tokens and component classes (`btn`, `field`, `card`, `badge`, `chip`, `table`, `page-title`...) live in `app/assets/tailwind/application.css`. `UiHelper` provides `format_price`, `icon` (inline SVG from `ICON_PATHS`), `brand_mark`, `status_badge` and `item_status_badge`; `AdminHelper#admin_nav_link` builds sidebar links. Shared partials: `_header`, `_footer`, `_flash` (floating toasts), `_page_header`, `_empty_state`, `_pagination`, `_error_summary`, `_model_field_errors`, and `_auth_card` (a partial layout for the Devise pages). The storefront layout has a `:banner` slot inside `main` for full-width bands (used by the menu). Item cards (`items/_card`) are shared by the menu and the item page; their "Add" button posts to `/cart_items` and is disabled for sold out items. Cart partials live in `app/views/carts/` (`_contents`, `_line`, `_summary`, `_header_link` with id `cart_link`, `_mobile_bar` with id `cart_mobile_bar`); Turbo Streams in `app/views/cart_items/` target those ids and append `shared/_toast` to `#flash_messages`. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
+**UI system** (details in `docs/ui-guidelines.md`): theme tokens and component classes (`btn`, `field`, `card`, `badge`, `chip`, `table`, `page-title`...) live in `app/assets/tailwind/application.css`. `UiHelper` provides `format_price`, `icon` (inline SVG from `ICON_PATHS`), `brand_mark`, `status_badge`, `item_status_badge` and `order_status_badge` (`ORDER_STATUS_TONES`: ordered warning, preparing primary, completed success, cancelled neutral); `CheckoutsHelper#checkout_amounts` gives the formatted fee and total per fulfillment choice; `AdminHelper#admin_nav_link` builds sidebar links. Shared partials: `_header`, `_footer`, `_flash` (floating toasts), `_page_header`, `_empty_state`, `_pagination`, `_error_summary`, `_model_field_errors`, and `_auth_card` (a partial layout for the Devise pages). The storefront layout has a `:banner` slot inside `main` for full-width bands (used by the menu). Item cards (`items/_card`) are shared by the menu and the item page; their "Add" button posts to `/cart_items` and is disabled for sold out items. Cart partials live in `app/views/carts/` (`_contents`, `_line`, `_summary`, `_header_link` with id `cart_link`, `_mobile_bar` with id `cart_mobile_bar`); Turbo Streams in `app/views/cart_items/` target those ids and append `shared/_toast` to `#flash_messages`. Pages that show their own summary (cart, checkout) set `content_for :hide_mobile_cart_bar` so the layout skips the mobile bar. Checkout views live in `app/views/checkouts/` (`new`, `_summary` as a `<details>` that collapses on mobile, `_field` for a labelled field with hint and errors); `orders/_totals` renders the subtotal, fee and total rows for both checkout and the order page. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
 
 ## 8. Mailers
 
@@ -143,7 +153,7 @@ The dropdown controller is reused for the mobile nav, the signed-in account menu
 |---|---|---|
 | `restaurant_name` | `Dinner Dash` | Page title, header, home page, and footer |
 | `currency_symbol` | `$` | `UiHelper#format_price` |
-| `delivery_fee_cents` | `300` | Future delivery totals |
+| `delivery_fee_cents` | `300` | `Order.delivery_fee_cents_for(:delivery)`, checkout totals |
 | `max_quantity_per_line` | `20` | `CartItem::MAX_QUANTITY`, quantity validation and steppers |
 | `max_cart_lines` | `30` | `Cart::MAX_LINES`, lines allowed per cart |
 | `guest_cart_expiry_days` | `30` | `carts:purge_stale` deletes guest carts older than this |
@@ -194,4 +204,8 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-09 | 06 | Carts live in the database: one per user, or one per guest found by a random session token; nothing is saved until the first add | Survives page reloads and login, and page views never create rows. A cookie-only cart was rejected because it cannot be merged or checked on the server |
 | 2026-12-09 | 06 | Access to cart lines is scoped through `current_cart` instead of a Pundit policy | The requirement asks for scoping; a policy would repeat the same check |
 | 2026-12-09 | 06 | Turbo Stream replies update only the badge, line total, summary and toast | The quantity stepper keeps focus while the customer keeps clicking |
-| 2026-12-09 | 06 | The checkout button is shown disabled to customers until feature 07 | Feature 07 builds checkout; feature 06 must not build ahead |
+| 2026-12-09 | 06 | The checkout button is shown disabled to customers until feature 07 | Feature 07 builds checkout; feature 06 must not build ahead (replaced by a real link in 07) |
+| 2026-12-09 | 07 | Place orders in one service transaction that locks the cart row and re-reads its lines | Prevents partial orders and duplicate orders from double submits; a client-side guard alone was rejected |
+| 2026-12-09 | 07 | Order items snapshot name and price; totals are computed only on the server from `Order::CHECKOUT_FIELDS` input | Old orders never change with the menu, and tampered totals in params are ignored |
+| 2026-12-09 | 07 | Random `DD-YYMMDD-XXXXX` order numbers backed by a unique index | Ids would reveal order volume; the index guards against a collision race |
+| 2026-12-09 | 07 | Delivery is the default choice and admins may also check out | The requirement does not decide either; both are listed as assumptions in the 07 doc |

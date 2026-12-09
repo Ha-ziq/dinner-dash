@@ -30,8 +30,8 @@
         <%= yield %>
       </div>
     </main>
-    <%# The cart page has its own summary, so the bar would only repeat it there. %>
-    <%= render "carts/mobile_bar", cart: current_cart unless current_page?(cart_path) %>
+    <%# The cart and checkout pages show their own summary, so they hide the bar with content_for. %>
+    <%= render "carts/mobile_bar", cart: current_cart unless content_for?(:hide_mobile_cart_bar) %>
     <%= render "shared/footer" %>
   </body>
 </html>

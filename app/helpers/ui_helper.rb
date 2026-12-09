@@ -35,6 +35,9 @@ module UiHelper
   }.freeze
 
   ITEM_STATUS_TONES = { "available" => "success", "unavailable" => "warning", "retired" => "neutral" }.freeze
+  ORDER_STATUS_TONES = {
+    "ordered" => "warning", "preparing" => "primary", "completed" => "success", "cancelled" => "neutral"
+  }.freeze
 
   def format_price(cents)
     number_to_currency(
@@ -70,5 +73,9 @@ module UiHelper
 
   def item_status_badge(item)
     status_badge(item.status.humanize, ITEM_STATUS_TONES.fetch(item.status))
+  end
+
+  def order_status_badge(order)
+    status_badge(order.status.humanize, ORDER_STATUS_TONES.fetch(order.status))
   end
 end

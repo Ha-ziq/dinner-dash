@@ -95,9 +95,9 @@ Shows order number, status badge, placed time, fulfillment details, items, total
 
 ## Acceptance criteria
 
-- [ ] A logged in customer can place a delivery or pickup order and sees the confirmation page.
-- [ ] Order items keep name and price snapshots, totals are computed on the server.
-- [ ] No partial or duplicate orders can be created.
-- [ ] Customers cannot open other people's orders.
-- [ ] Checkout UI follows the guidelines and works on mobile.
-- [ ] Documentation step done: `docs/implementation/07-checkout-and-order-placement.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] A logged in customer can place a delivery or pickup order and sees the confirmation page.
+- [x] Order items keep name and price snapshots, totals are computed on the server.
+- [x] No partial or duplicate orders can be created.
+- [x] Customers cannot open other people's orders.
+- [x] Checkout UI follows the guidelines and works on mobile.
+- [x] Documentation step done: `docs/implementation/07-checkout-and-order-placement.md`, `INDEX.md`, `architecture.md`, end-of-task report.

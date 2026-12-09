@@ -1,0 +1,26 @@
+<%# locals: (cart:, amounts:) %>
+<%# Small screens: first on the page and collapsible. Large screens: the right column, always open. %>
+<%# fulfillment_toggle swaps the fee and the totals when the customer picks delivery or pickup. %>
+<details open class="group card lg:sticky lg:top-24 lg:col-start-3 lg:row-start-1">
+  <summary class="focus-ring flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl p-5 lg:hidden [&::-webkit-details-marker]:hidden">
+    <h2 class="font-display text-lg font-semibold text-ink">Order summary</h2>
+    <span class="flex items-center gap-2 font-semibold tabular-nums text-ink">
+      <span data-fulfillment-toggle-target="total"><%= amounts[:total] %></span>
+      <%= icon(:chevron_down, classes: "size-5 text-muted transition-transform group-open:rotate-180") %>
+    </span>
+  </summary>
+
+  <div id="checkout_summary" class="space-y-4 border-t border-line p-5 lg:border-t-0">
+    <h2 class="hidden font-display text-lg font-semibold text-ink lg:block">Order summary</h2>
+    <ul class="divide-y divide-line" role="list">
+      <% cart.lines.each do |line| %>
+        <li class="flex items-start justify-between gap-4 py-2.5 text-sm first:pt-0">
+          <span class="text-ink"><span class="tabular-nums text-muted"><%= line.quantity %> &times;</span> <%= line.item.name %></span>
+          <span class="tabular-nums text-ink"><%= format_price(line.line_total_cents) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <%= render "orders/totals", subtotal: format_price(cart.subtotal_cents), fee: amounts[:fee], total: amounts[:total],
+      fee_data: { fulfillment_toggle_target: "fee" }, total_data: { fulfillment_toggle_target: "total" } %>
+  </div>
+</details>

@@ -1,0 +1,16 @@
+<%# locals: (subtotal:, fee:, total:, fee_data: {}, total_data: {}) %>
+<%# Subtotal, delivery fee and total rows. Amounts arrive already formatted. %>
+<dl class="space-y-2 text-base text-ink">
+  <div class="flex items-center justify-between">
+    <dt class="text-muted">Subtotal</dt>
+    <dd class="tabular-nums"><%= subtotal %></dd>
+  </div>
+  <div class="flex items-center justify-between">
+    <dt class="text-muted">Delivery fee</dt>
+    <%= tag.dd fee, class: "tabular-nums", data: fee_data %>
+  </div>
+  <div class="flex items-center justify-between border-t border-line pt-3 text-lg font-semibold">
+    <dt>Total</dt>
+    <%= tag.dd total, class: "tabular-nums", data: total_data %>
+  </div>
+</dl>

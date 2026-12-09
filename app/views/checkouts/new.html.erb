@@ -1,0 +1,84 @@
+<% content_for :title, "Checkout | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+<% content_for :hide_mobile_cart_bar, "true" %>
+<% delivery = checkout_amounts(current_cart, :delivery) %>
+<% pickup = checkout_amounts(current_cart, :pickup) %>
+<% legend_classes = "float-left mb-4 w-full font-display text-lg font-semibold text-ink" %>
+
+<div class="space-y-8">
+  <%= render "shared/page_header", title: "Checkout", back_path: cart_path, back_label: "Back to cart" %>
+
+  <%= tag.div class: "grid items-start gap-6 lg:grid-cols-3 lg:gap-8",
+    data: { controller: "fulfillment-toggle",
+            fulfillment_toggle_delivery_fee_value: delivery[:fee], fulfillment_toggle_delivery_total_value: delivery[:total],
+            fulfillment_toggle_pickup_fee_value: pickup[:fee], fulfillment_toggle_pickup_total_value: pickup[:total] } do %>
+    <%= render "checkouts/summary", cart: current_cart, amounts: @order.pickup? ? pickup : delivery %>
+
+    <%= form_with model: @order, url: checkout_path, class: "space-y-6 lg:col-span-2 lg:col-start-1 lg:row-start-1" do |form| %>
+      <% if @order.errors.count > 3 %>
+        <%= render "shared/error_summary", errors: @order.errors %>
+      <% end %>
+
+      <fieldset class="card min-w-0 p-6">
+        <legend class="<%= legend_classes %>">How would you like your order?</legend>
+        <div class="clear-left grid gap-3 sm:grid-cols-2">
+          <% [ [ "delivery", "Delivery", "#{delivery[:fee]} delivery fee" ],
+               [ "pickup", "Pickup", "Free. Collect it at the restaurant." ] ].each do |value, title, detail| %>
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-ink/30 has-checked:border-primary has-checked:bg-primary-soft/40 has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2">
+              <%= form.radio_button :fulfillment_type, value, class: "mt-1 size-4 shrink-0 accent-primary focus-visible:outline-none",
+                data: { fulfillment_toggle_target: "choice", action: "fulfillment-toggle#update" } %>
+              <span>
+                <span class="block font-semibold text-ink"><%= title %></span>
+                <span class="block text-sm text-muted tabular-nums"><%= detail %></span>
+              </span>
+            </label>
+          <% end %>
+        </div>
+        <%= render "shared/model_field_errors", resource: @order, attribute: :fulfillment_type %>
+      </fieldset>
+
+      <section class="card space-y-5 p-6" aria-labelledby="checkout-details-heading">
+        <h2 id="checkout-details-heading" class="font-display text-lg font-semibold text-ink">Your details</h2>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <%= render "checkouts/field", form:, attribute: :customer_name, label: "Name",
+            field_options: { autocomplete: "name", required: true, minlength: 2, maxlength: 60 } %>
+          <%= render "checkouts/field", form:, attribute: :phone, label: "Phone",
+            hint: "Only used if there is a question about your order.", hint_below: true, field_type: :telephone_field,
+            field_options: { autocomplete: "tel", inputmode: "tel", required: true, maxlength: 20 } %>
+        </div>
+      </section>
+
+      <%# Hidden and disabled for pickup, so the browser neither shows nor sends the address. %>
+      <%= tag.fieldset class: "card min-w-0 p-6", hidden: @order.pickup?, disabled: @order.pickup?,
+        data: { fulfillment_toggle_target: "address" } do %>
+        <legend class="<%= legend_classes %>">Delivery address</legend>
+        <div class="clear-left space-y-5">
+          <%= render "checkouts/field", form:, attribute: :address_line1, label: "Address line 1",
+            field_options: { autocomplete: "address-line1", required: true, maxlength: 100 } %>
+          <%= render "checkouts/field", form:, attribute: :address_line2, label: "Address line 2 (optional)",
+            field_options: { autocomplete: "address-line2", maxlength: 100 } %>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <%= render "checkouts/field", form:, attribute: :city, label: "City",
+              field_options: { autocomplete: "address-level2", required: true, maxlength: 100 } %>
+            <%= render "checkouts/field", form:, attribute: :postal_code, label: "Postal code (optional)",
+              field_options: { autocomplete: "postal-code", maxlength: 20 } %>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="card p-6" data-controller="character-counter">
+        <%= render "checkouts/field", form:, attribute: :notes, label: "Notes (optional)", field_type: :text_area,
+          hint: "For example allergies or where to leave the order.",
+          field_options: { rows: 3, maxlength: Order::NOTES_MAX_LENGTH,
+                           data: { character_counter_target: "input", action: "character-counter#update" } } %>
+        <p class="mt-1.5 text-right text-xs text-muted tabular-nums" data-character-counter-target="output">
+          <%= @order.notes.to_s.length %> / <%= Order::NOTES_MAX_LENGTH %>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <%= form.submit "Place order", class: "btn btn-primary btn-lg", data: { turbo_submits_with: "Placing order..." } %>
+        <%= link_to "Back to cart", cart_path, class: "btn btn-ghost" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

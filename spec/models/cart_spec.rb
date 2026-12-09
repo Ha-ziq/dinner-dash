@@ -165,6 +165,38 @@ RSpec.describe Cart do
     end
   end
 
+  describe "#checkout_problem" do
+    it "explains why an empty cart cannot be ordered" do
+      expect(described_class.new(token: "unsaved").checkout_problem).to eq("Your cart is empty. Add something from the menu first.")
+    end
+
+    it "explains that a problem line blocks checkout, and is nil when the cart can be ordered" do
+      cart.add_item(soup)
+      expect(cart.checkout_problem).to be_nil
+
+      soup.update!(status: :unavailable)
+      expect(described_class.find(cart.id).checkout_problem).to start_with("Some items in your cart can't be ordered")
+    end
+  end
+
+  it "reads its lines again from the database with reload_lines" do
+    cart.add_item(soup)
+    expect(cart.lines.size).to eq(1)
+    create(:cart_item, cart:, item: burger)
+
+    expect(cart.reload_lines.map(&:item)).to eq([ soup, burger ])
+  end
+
+  it "removes every line with clear! and keeps the cart" do
+    cart.add_item(soup)
+    cart.add_item(burger)
+
+    cart.clear!
+
+    expect(cart).to be_empty
+    expect(described_class.exists?(cart.id)).to be(true)
+  end
+
   it "is empty when it has no lines, including an unsaved cart" do
     expect(described_class.new(token: "unsaved")).to be_empty
     expect(described_class.new(token: "unsaved").total_quantity).to eq(0)

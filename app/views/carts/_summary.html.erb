@@ -16,13 +16,12 @@
     </p>
   <% end %>
 
-  <% if user_signed_in? %>
-    <%# Checkout is built in feature 07. %>
-    <button type="button" disabled class="btn btn-primary btn-lg w-full"
-      aria-describedby="<%= token_list('checkout-blocked-note' => blocked, 'checkout-note' => true) %>">
+  <% if user_signed_in? && blocked %>
+    <button type="button" disabled class="btn btn-primary btn-lg w-full" aria-describedby="checkout-blocked-note">
       Checkout
     </button>
-    <p id="checkout-note" class="text-sm text-muted">Online checkout opens soon.</p>
+  <% elsif user_signed_in? %>
+    <%= link_to "Checkout", new_checkout_path, class: "btn btn-primary btn-lg w-full" %>
   <% elsif blocked %>
     <button type="button" disabled class="btn btn-primary btn-lg w-full" aria-describedby="checkout-blocked-note">
       Log in to check out

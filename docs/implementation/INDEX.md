@@ -10,7 +10,7 @@ One row per feature. The agent updates this file after finishing each feature. R
 | 04 | Categories and items (admin) | done | [04-categories-and-items-admin.md](04-categories-and-items-admin.md) | 2026-12-08 |
 | 05 | Storefront menu | done | [05-storefront-menu.md](05-storefront-menu.md) | 2026-12-08 |
 | 06 | Cart | done | [06-cart.md](06-cart.md) | 2026-12-09 |
-| 07 | Checkout and order placement | not started | | |
+| 07 | Checkout and order placement | done | [07-checkout-and-order-placement.md](07-checkout-and-order-placement.md) | 2026-12-09 |
 | 08 | Customer orders | not started | | |
 | 09 | Admin order management | not started | | |
 | 10 | Order emails | not started | | |

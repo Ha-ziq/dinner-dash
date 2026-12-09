@@ -37,7 +37,7 @@ You are not done until all of these are true. Do them automatically. Never wait 
 3. You wrote the implementation doc for this feature (section 2).
 4. You updated `docs/implementation/INDEX.md` and `docs/architecture.md` (section 2.3).
 5. You updated `README.md` if setup steps, commands, or the feature list changed.
-6. You posted the end-of-task report in chat (section 3).
+6. You posted the end-of-task report and the full walkthrough in chat (sections 3 and 3.1).
 
 ---
 
@@ -88,6 +88,22 @@ Rules for the report:
 - Be honest. If something is partly done, failing, or skipped, say so at the top, not at the bottom.
 - Never write "all tests pass" unless you ran the suite in this task and saw it pass.
 - The developer handles all Git actions. Never run Git commands or create/switch branches, stage, commit, push, pull, merge, stash, rebase, or amend. You may only suggest a commit message.
+
+### 3.1 Feature walkthrough (after every feature, without being asked)
+
+When a feature is marked done in `INDEX.md`, post a walkthrough of that feature in chat right after the end-of-task report. The developer must understand the feature well enough to explain it to his lead. This is a chat message, not a file. It has no line limit, but every part must earn its place.
+
+Scope: only the feature just finished. Do not re-explain the whole app or earlier features. Mention earlier code only where this feature uses or changes it, in a line or two. Cover:
+
+1. The big idea: what the feature stores and how it works, in a few plain sentences.
+2. Gems and Rails tools used, and why each one is needed here (say so when no gem was added).
+3. Database changes: tables, columns, indexes, foreign keys and constraints, and why each exists.
+4. Every model, controller, concern, service, policy, view, Stimulus controller and rake task created or changed: what it does, with short code excerpts for the important parts, and links to the files.
+5. The request flows step by step, from the browser to the database and back, including edge cases.
+6. Security (who can reach what, and how it is enforced) and performance (N+1, preloading, indexes).
+7. The tests: which spec covers what.
+8. Every issue hit during the feature and how it was solved. Say honestly whether it came from a failing run or was caught in review.
+9. The list of files created and changed.
 
 ---
 
@@ -315,7 +331,7 @@ bundle exec brakeman -q      # security scan
 - [ ] Implementation doc written from the template, no empty sections.
 - [ ] `INDEX.md` and `architecture.md` updated.
 - [ ] README updated if needed.
-- [ ] End-of-task report posted.
+- [ ] End-of-task report and full walkthrough posted.
 
 ---
 

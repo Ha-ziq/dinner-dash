@@ -71,6 +71,27 @@ class Cart < ApplicationRecord
     lines.empty?
   end
 
+  # Called after an order is placed. The cart row stays so the customer keeps the same cart.
+  def clear!
+    cart_items.destroy_all
+    forget_lines
+  end
+
+  # Reads the lines again from the database, for example after locking the cart row.
+  def reload_lines
+    forget_lines
+    lines
+  end
+
+  # Why this cart cannot be ordered right now, or nil when it can.
+  def checkout_problem
+    if empty?
+      "Your cart is empty. Add something from the menu first."
+    elsif problem_lines.any?
+      "Some items in your cart can't be ordered right now. Remove them to check out."
+    end
+  end
+
   def purchasable_lines
     lines.select(&:purchasable?)
   end

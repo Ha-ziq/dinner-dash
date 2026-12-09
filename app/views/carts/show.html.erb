@@ -1,4 +1,5 @@
 <% content_for :title, "Cart | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+<% content_for :hide_mobile_cart_bar, "true" %>
 
 <div class="space-y-8">
   <%= render "shared/page_header", title: "Your cart", back_path: root_path, back_label: "Back to menu" %>

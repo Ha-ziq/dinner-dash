@@ -1,0 +1,75 @@
+class Order < ApplicationRecord
+  # The fields a customer fills in at checkout. Totals, status and the order number are set by the app.
+  CHECKOUT_FIELDS = %i[fulfillment_type customer_name phone address_line1 address_line2 city postal_code notes].freeze
+  ADDRESS_FIELDS = %i[address_line1 address_line2 city postal_code].freeze
+  ORDER_NUMBER_CHARACTERS = [ *"A".."Z", *"0".."9" ].freeze
+  PHONE_FORMAT = /\A[0-9+\-\s()]{7,20}\z/
+  NOTES_MAX_LENGTH = 300
+
+  belongs_to :user
+  # The app never destroys orders. This only cleans up if one is removed by hand in the console.
+  has_many :order_items, -> { order(:id) }, dependent: :destroy, inverse_of: :order
+
+  enum :status, { ordered: 0, preparing: 1, completed: 2, cancelled: 3 }, default: :ordered, validate: true
+  enum :fulfillment_type, { delivery: 0, pickup: 1 }, validate: true
+
+  # Browsers send line breaks in a textarea as \r\n, which would count twice against the notes limit.
+  normalizes :notes, with: ->(notes) { notes.gsub("\r\n", "\n").strip.presence }
+  normalizes :customer_name, :phone, *ADDRESS_FIELDS, with: ->(value) { value.strip.presence }
+
+  before_validation :assign_order_number, on: :create
+  before_validation :clear_address, if: :pickup?
+
+  validates :order_number, presence: true, uniqueness: true
+  validates :customer_name, presence: true, length: { in: 2..60 }
+  validates :phone, presence: true,
+    format: { with: PHONE_FORMAT, allow_blank: true, message: "must be 7 to 20 digits, spaces or + - ( )" }
+  validates :address_line1, :city, presence: true, if: :delivery?
+  validates :address_line1, :address_line2, :city, length: { maximum: 100 }
+  validates :postal_code, length: { maximum: 20 }
+  validates :notes, length: { maximum: NOTES_MAX_LENGTH }
+  validates :subtotal_cents, :delivery_fee_cents, :total_cents,
+    numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :placed_at, presence: true
+  validate :total_matches_parts
+  validate :has_order_items
+
+  scope :recent, -> { order(placed_at: :desc, id: :desc) }
+  # Unknown statuses fall back to all orders so bad filter input never raises.
+  scope :with_status, ->(status) { statuses.key?(status.to_s) ? where(status:) : all }
+
+  def self.delivery_fee_cents_for(fulfillment_type)
+    fulfillment_type.to_s == "delivery" ? Rails.configuration.x.dinner_dash.delivery_fee_cents : 0
+  end
+
+  # DD-YYMMDD-XXXXX with five random letters and digits. It is never based on the id,
+  # so order numbers do not reveal how many orders the restaurant gets.
+  def self.generate_order_number(time = Time.current)
+    loop do
+      candidate = "DD-#{time.strftime('%y%m%d')}-#{SecureRandom.alphanumeric(5, chars: ORDER_NUMBER_CHARACTERS)}"
+      break candidate unless exists?(order_number: candidate)
+    end
+  end
+
+  private
+
+  def assign_order_number
+    self.order_number ||= self.class.generate_order_number(placed_at || Time.current)
+  end
+
+  # A pickup order has no address, even if one was typed before switching to pickup.
+  def clear_address
+    ADDRESS_FIELDS.each { |field| self[field] = nil }
+  end
+
+  def total_matches_parts
+    return if [ subtotal_cents, delivery_fee_cents, total_cents ].any?(&:nil?)
+    return if total_cents == subtotal_cents + delivery_fee_cents
+
+    errors.add(:total_cents, "must equal the subtotal plus the delivery fee")
+  end
+
+  def has_order_items
+    errors.add(:base, "An order needs at least one item.") if order_items.empty?
+  end
+end

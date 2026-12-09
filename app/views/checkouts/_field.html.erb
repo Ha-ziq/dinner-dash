@@ -1,0 +1,15 @@
+<%# locals: (form:, attribute:, label:, field_type: :text_field, hint: nil, hint_below: false, field_options: {}) %>
+<%# One labelled checkout field with an optional hint and its errors, linked with aria-describedby. %>
+<%# hint_below puts the hint under the input, so fields side by side in a grid stay level. %>
+<% has_errors = form.object.errors[attribute].any? %>
+<% hint_id = "order_#{attribute}_hint" %>
+<% hint_tag = tag.p(hint, id: hint_id, class: "hint") if hint %>
+<div>
+  <%= form.label attribute, label, class: "label" %>
+  <%= hint_tag unless hint_below %>
+  <%= form.public_send(field_type, attribute, field_options.merge(
+    aria: { invalid: has_errors, describedby: token_list(hint_id => hint.present?, "order_#{attribute}_errors" => has_errors).presence },
+    class: class_names("field", "field-error" => has_errors))) %>
+  <%= hint_tag if hint_below %>
+  <%= render "shared/model_field_errors", resource: form.object, attribute: %>
+</div>

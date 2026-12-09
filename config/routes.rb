@@ -33,6 +33,8 @@ Rails.application.routes.draw do
   resources :items, only: [ :show ]
   resource :cart, only: [ :show ]
   resources :cart_items, only: [ :create, :update, :destroy ]
+  resource :checkout, only: [ :new, :create ]
+  resources :orders, only: [ :show ]
 
   root "menu#index"
 end

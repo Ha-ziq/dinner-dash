@@ -63,6 +63,19 @@ RSpec.describe "Admin categories", type: :request do
       expect(response).to redirect_to(admin_categories_path)
     end
 
+    it "shows the number of items in each category, including zero for an empty one" do
+      full_category = create(:category, name: "Mains")
+      create_list(:item, 2, category: full_category)
+      create(:category, name: "Empty Shelf")
+
+      get admin_categories_path
+
+      rows = Nokogiri::HTML(response.body).css("tbody tr")
+      item_count_for = ->(name) { rows.find { |row| row.at_css("th").text.include?(name) }.css("td").first.text.strip }
+      expect(item_count_for.call("Mains")).to eq("2")
+      expect(item_count_for.call("Empty Shelf")).to eq("0")
+    end
+
     it "renders invalid category submissions with status 422" do
       post admin_categories_path, params: { category: attributes.merge(name: "A") }
 

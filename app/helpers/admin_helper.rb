@@ -12,4 +12,10 @@ module AdminHelper
       safe_join([ icon(icon_name, classes: "size-5 shrink-0"), label ])
     end
   end
+
+  # The price field value with two decimals ("4.00", not "4.0"). Input that is not a number is shown as typed.
+  def price_field_value(item)
+    price = item.price
+    price.is_a?(BigDecimal) ? format("%.2f", price) : price
+  end
 end

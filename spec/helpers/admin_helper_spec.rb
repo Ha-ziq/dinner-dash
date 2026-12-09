@@ -18,4 +18,26 @@ RSpec.describe AdminHelper, type: :helper do
       expect(html).not_to include('aria-current')
     end
   end
+
+  describe '#price_field_value' do
+    it 'shows a converted price with two decimals' do
+      %w[4 7.5].zip(%w[4.00 7.50]).each do |typed, shown|
+        item = build(:item, price: typed)
+        item.valid?
+
+        expect(helper.price_field_value(item)).to eq(shown)
+      end
+    end
+
+    it 'shows input that is not a number as it was typed' do
+      item = build(:item, price: 'not money')
+      item.valid?
+
+      expect(helper.price_field_value(item)).to eq('not money')
+    end
+
+    it 'is blank for a new item without a price' do
+      expect(helper.price_field_value(Item.new)).to be_nil
+    end
+  end
 end

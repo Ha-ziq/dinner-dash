@@ -76,6 +76,25 @@ RSpec.describe "Admin items", type: :request do
       expect(item.reload).to be_available
     end
 
+    it "returns to the filtered list after retiring or restoring an item" do
+      item = create(:item, category:)
+      filtered_list = admin_items_url(search: "Soup", category_id: category.id, status: "all", page: 2)
+
+      patch retire_admin_item_path(item), headers: { "Referer" => filtered_list }
+      expect(response).to redirect_to(filtered_list)
+
+      patch restore_admin_item_path(item), headers: { "Referer" => filtered_list }
+      expect(response).to redirect_to(filtered_list)
+    end
+
+    it "shows the saved price with two decimals in the edit form" do
+      item = create(:item, category:, price: "4")
+
+      get edit_admin_item_path(item)
+
+      expect(response.body).to include('value="4.00"')
+    end
+
     it "renders invalid item submissions with status 422" do
       post admin_items_path, params: { item: attributes.merge(price: "not money") }
 

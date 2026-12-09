@@ -54,13 +54,14 @@ module Admin
     def retire
       authorize @item
       @item.update!(status: :retired)
-      redirect_to admin_items_path, notice: "Item retired.", status: :see_other
+      # Back to the list the admin came from, so search, filters and page stay as they were.
+      redirect_back_or_to admin_items_path, notice: "Item retired.", status: :see_other
     end
 
     def restore
       authorize @item
       @item.update!(status: :available)
-      redirect_to admin_items_path, notice: "Item restored.", status: :see_other
+      redirect_back_or_to admin_items_path, notice: "Item restored.", status: :see_other
     end
 
     private

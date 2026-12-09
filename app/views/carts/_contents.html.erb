@@ -1,0 +1,15 @@
+<%# locals: (cart:) %>
+<% if cart.empty? %>
+  <%= render "shared/empty_state", message: "Your cart is empty.",
+    action: link_to("Browse the menu", root_path, class: "btn btn-primary") %>
+<% else %>
+  <div class="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
+    <section class="lg:col-span-2" aria-labelledby="cart-lines-heading">
+      <h2 id="cart-lines-heading" class="sr-only">Items in your cart</h2>
+      <ul class="card divide-y divide-line" role="list">
+        <%= render partial: "carts/line", collection: cart.lines, as: :line %>
+      </ul>
+    </section>
+    <%= render "carts/summary", cart: %>
+  </div>
+<% end %>

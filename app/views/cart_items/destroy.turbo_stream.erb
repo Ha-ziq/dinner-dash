@@ -1,0 +1,8 @@
+<% if current_cart.empty? %>
+  <%= turbo_stream.update "cart_contents", partial: "carts/contents", locals: { cart: current_cart } %>
+<% else %>
+  <%= turbo_stream.remove @cart_item %>
+  <%= turbo_stream.replace "cart_summary", partial: "carts/summary", locals: { cart: current_cart } %>
+<% end %>
+<%= turbo_stream.replace "cart_link", partial: "carts/header_link", locals: { cart: current_cart } %>
+<%= turbo_stream.append "flash_messages", partial: "shared/toast", locals: { type: "notice", message: "Removed from cart." } %>

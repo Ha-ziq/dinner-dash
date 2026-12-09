@@ -1,0 +1,12 @@
+<%# locals: (cart:) %>
+<%# Sticky at the bottom of small screens while the cart has items. The empty wrapper stays so Turbo Streams can fill it later. %>
+<div id="cart_mobile_bar" class="sticky bottom-0 z-20 md:hidden">
+  <% unless cart.empty? %>
+    <div class="border-t border-line bg-surface px-4 py-3 shadow-lg shadow-ink/10">
+      <%= link_to cart_path, class: "btn btn-dark w-full tabular-nums" do %>
+        <%= icon(:bag, classes: "size-5") %>
+        View cart (<%= cart.total_quantity %>) - <%= format_price(cart.subtotal_cents) %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

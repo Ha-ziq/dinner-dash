@@ -1,6 +1,6 @@
 # Dinner Dash
 
-Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app includes the storefront shell, customer authentication, an admin area, admin management for menu categories and items, and a public menu with category filters, search, sorting, and item pages.
+Dinner Dash is a single-restaurant ordering app built with Ruby on Rails. It is being developed one feature at a time; the current app includes the storefront shell, customer authentication, an admin area, admin management for menu categories and items, a public menu with category filters, search, sorting, and item pages, and a cart for guests and customers that merges on login.
 
 ## Requirements
 
@@ -42,6 +42,14 @@ After preparing the database, run `ruby bin/rails db:seed` to create the local a
 These are public local-development credentials. Never use them in production. Production seeds require `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
 Password reset emails are delivered to Letter Opener in development.
+
+## Maintenance tasks
+
+```powershell
+ruby bin/rails carts:purge_stale
+```
+
+Deletes guest carts that have not changed for 30 days (`guest_cart_expiry_days` in `config/initializers/dinner_dash.rb`). The number deleted is written to the Rails log. Scheduling the task is not set up yet.
 
 ## Tests and checks
 

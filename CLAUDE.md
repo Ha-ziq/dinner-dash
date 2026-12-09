@@ -17,4 +17,6 @@ Rules you must never skip:
 ## Environment notes
 
 - Windows machine. Run Rails commands through Ruby (`ruby bin/rails ...`); start the app with `bin/dev` from Git Bash.
-- The PostgreSQL password lives only in the developer's PowerShell session. If the agent shell cannot connect to the database, ask the developer to run the migration or the test suite and paste the output.
+- Database access: the developer stored the local PostgreSQL credentials outside the repo (the `PGUSER` user environment variable and `%APPDATA%\postgresql\pgpass.conf`), so the agent shell can run migrations and tests itself. Never print, copy or commit those credentials.
+- After running a migration, run `ruby bin/rails db:test:prepare` before `bundle exec rspec`. The test database is not refreshed automatically and the suite aborts with "Migrations are pending".
+- If the agent shell still cannot connect, ask the developer to run the command and paste the output.

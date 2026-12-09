@@ -83,12 +83,6 @@
       <% end %>
     </nav>
 
-    <%# The cart is wired in feature 06. %>
-    <a href="#cart" aria-label="Cart, 0 items"
-      class="focus-ring ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30 md:ml-0">
-      <%= icon(:bag, classes: "size-5") %>
-      <span class="hidden sm:inline">Cart</span>
-      <span class="flex h-7 min-w-7 items-center justify-center rounded-full bg-sunken px-2 text-xs font-semibold tabular-nums text-ink">0</span>
-    </a>
+    <%= render "carts/header_link", cart: current_cart %>
   </div>
 </header>

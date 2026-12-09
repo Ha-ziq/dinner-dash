@@ -1,0 +1,4 @@
+<%# Only the total is redrawn, so the stepper keeps focus while the customer keeps clicking. %>
+<%= turbo_stream.update dom_id(@cart_item, :total), format_price(@cart_item.line_total_cents) %>
+<%= turbo_stream.replace "cart_summary", partial: "carts/summary", locals: { cart: current_cart } %>
+<%= turbo_stream.replace "cart_link", partial: "carts/header_link", locals: { cart: current_cart } %>

@@ -1,0 +1,9 @@
+<%# locals: (cart:) %>
+<%# Cart Turbo Stream responses replace this link by its id to keep the count current. %>
+<% count = cart.total_quantity %>
+<%= link_to cart_path, id: "cart_link", aria: { label: "Cart, #{pluralize(count, 'item')}" },
+  class: "focus-ring ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30 md:ml-0" do %>
+  <%= icon(:bag, classes: "size-5") %>
+  <span class="hidden sm:inline">Cart</span>
+  <span class="<%= class_names('flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums', count.positive? ? 'bg-ink text-white' : 'bg-sunken text-ink') %>"><%= count %></span>
+<% end %>

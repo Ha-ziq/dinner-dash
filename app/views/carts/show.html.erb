@@ -1,0 +1,10 @@
+<% content_for :title, "Cart | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+
+<div class="space-y-8">
+  <%= render "shared/page_header", title: "Your cart", back_path: root_path, back_label: "Back to menu" %>
+
+  <%# Removing the last line replaces everything in here with the empty state. %>
+  <div id="cart_contents">
+    <%= render "carts/contents", cart: current_cart %>
+  </div>
+</div>

@@ -23,10 +23,12 @@
 
     <div class="mt-auto flex items-center justify-between gap-3 pt-4">
       <span class="text-base font-semibold tabular-nums text-ink"><%= format_price(item.price_cents) %></span>
-      <%# Add to cart is wired in feature 06. %>
-      <button type="button" disabled aria-label="Add <%= item.name %> to cart" class="btn btn-secondary btn-sm rounded-full pl-2">
+      <%# Cards only list items on the menu, so a sold out item is the only one that cannot be added. %>
+      <%= button_to cart_items_path, params: { cart_item: { item_id: item.id } }, disabled: item.unavailable?,
+        aria: { label: "Add #{item.name} to cart" }, data: { turbo_submits_with: "Adding..." },
+        class: "btn btn-secondary btn-sm rounded-full pl-2" do %>
         <%= icon(:plus, classes: "size-4") %> Add
-      </button>
+      <% end %>
     </div>
   </div>
 </article>

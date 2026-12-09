@@ -94,6 +94,24 @@ RSpec.describe Item do
     expect(described_class.in_category(item.category.id)).to include(available, unavailable, retired)
   end
 
+  it "treats only available items in active categories as purchasable" do
+    inactive_category = create(:category, active: false)
+    available = create(:item, category: item.category)
+    unavailable = create(:item, :unavailable, category: item.category)
+    retired = create(:item, :retired, category: item.category)
+    hidden_by_category = create(:item, category: inactive_category)
+
+    expect(described_class.purchasable).to contain_exactly(available)
+    expect(available).to be_purchasable
+    expect([ unavailable, retired, hidden_by_category ]).to all(satisfy { |record| !record.purchasable? })
+  end
+
+  it "knows whether the item has its own menu page" do
+    expect(create(:item, :unavailable)).to be_on_menu
+    expect(create(:item, :retired)).not_to be_on_menu
+    expect(create(:item, category: create(:category, active: false))).not_to be_on_menu
+  end
+
   it "treats the underscore wildcard literally in searches" do
     underscored = create(:item, name: "Soup_of_day")
     plain = create(:item, name: "Soup of day")

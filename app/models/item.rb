@@ -29,7 +29,7 @@ class Item < ApplicationRecord
   before_validation :set_price_cents_from_input
 
   scope :visible, -> { where.not(status: statuses[:retired]) }
-  scope :purchasable, -> { where(status: statuses[:available]) }
+  scope :purchasable, -> { available.joins(:category).merge(Category.active) }
   scope :search, lambda { |term|
     if term.present?
       escaped_term = sanitize_sql_like(term.to_s)
@@ -57,6 +57,17 @@ class Item < ApplicationRecord
 
   def to_param
     "#{id}-#{name.parameterize}"
+  end
+
+  # Matches the on_menu scope: the item has its own page.
+  def on_menu?
+    category.active? && !retired?
+  end
+
+  # Matches the purchasable scope: the item can go in a cart.
+  # The category is checked first so it is always read once it has been preloaded.
+  def purchasable?
+    category.active? && available?
   end
 
   private

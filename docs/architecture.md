@@ -2,8 +2,8 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: 2026-12-08 (UI redesign)
-Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend)
+Last updated: 2026-12-09 (feature 06 - Cart)
+Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend); 06 - Cart (done; migrations applied; 184 RSpec examples pass)
 
 ---
 
@@ -59,15 +59,19 @@ Features: 01 - Project setup (done with follow ups); 02 - Authentication (done; 
 
 ## 3. Data model
 
-`db/schema.rb` reflects the applied user, Active Storage, category, and item migrations. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
+`db/schema.rb` reflects the applied user, Active Storage, category, item, cart and cart item migrations. Rails also has separate cache, queue, and cable schemas for its Solid adapters.
 
 | Model | Table | Important fields and rules |
 |---|---|---|
 | `User` | `users` | `name` is required and 2–60 characters; `email` is required and unique; Devise stores `encrypted_password`, reset-token and rememberable fields; `role` is an integer enum (`customer: 0`, `admin: 1`) defaulting to customer |
 | `Category` | `categories` | Required name (2–40), generated unique slug, optional description, nonnegative position, and active flag; name uniqueness is case-insensitive; deletion is restricted while items exist |
 | `Item` | `items` | Belongs to a category; name is unique within category without regard to case; optional description (max 500); price stored as positive `price_cents` up to 1,000,000; integer status enum `available`, `unavailable`, or `retired`; no delete route |
+| `Cart` | `carts` | Belongs to a user (optional) or has a guest `token`; DB check `carts_owner_present` needs one of them; unique `user_id` (one cart per user) and unique `token`; index on `updated_at` for the purge; `has_many :cart_items, dependent: :destroy`; `User has_one :cart, dependent: :destroy` |
+| `CartItem` | `cart_items` | Belongs to a cart (`touch: true`) and an item; `quantity` 1 to `max_quantity_per_line` (DB check `> 0`); unique `[cart_id, item_id]`; item must be purchasable when saved; at most `max_cart_lines` lines per cart; `line_total_cents` uses the current price |
 
-Storefront scopes: `Item.on_menu` (not retired and in an active category), `Item.sorted_for_menu(key)` (keys `name`, `price_asc`, `price_desc`, unknown keys fall back to name), and `Category.with_visible_items` (has at least one non-retired item).
+Storefront scopes: `Item.on_menu` (not retired and in an active category) with the matching `Item#on_menu?`, `Item.purchasable` (available and in an active category) with the matching `Item#purchasable?`, `Item.sorted_for_menu(key)` (keys `name`, `price_asc`, `price_desc`, unknown keys fall back to name), and `Category.with_visible_items` (has at least one non-retired item).
+
+Cart methods: `add_item`, `update_quantity`, `remove_item`, `lines` (lines with items and categories, loaded once), `lines_with_images` (cart page), `total_quantity`, `subtotal_cents` (purchasable lines only), `empty?`, `purchasable_lines`, `problem_lines`, and `Cart.purge_stale_guest_carts`.
 
 Categories and items have database indexes and check constraints for uniqueness, positive prices, valid statuses, and nonnegative positions. Items attach one Active Storage image; the model allows PNG, JPEG, and WebP up to 5 MB and defines 200px and 600px variants. The Active Storage tables hold blobs, attachments, and tracked variants.
 
@@ -77,6 +81,9 @@ Categories and items have database indexes and check constraints for uniqueness,
 |---|---|---|---|
 | Storefront menu | GET | `/` | `menu#index` (params `category`, `q`, `sort`, `page`) |
 | Storefront item | GET | `/items/:id` | `items#show` (`:id` is `id-name-slug`) |
+| Cart | GET | `/cart` | `carts#show` |
+| Cart lines | POST | `/cart_items` | `cart_items#create` (`cart_item[item_id]`, optional `cart_item[quantity]`) |
+| Cart lines | PATCH, PUT, DELETE | `/cart_items/:id` | `cart_items#update`, `destroy` (Turbo Stream, HTML fallback) |
 | Admin dashboard | GET | `/admin` | `admin/dashboard#show` |
 | Admin categories | GET, POST | `/admin/categories` | `admin/categories#index`, `create` |
 | Admin categories | GET | `/admin/categories/new`, `/admin/categories/:id/edit` | `admin/categories#new`, `edit` |
@@ -97,11 +104,16 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-The menu and item pages are public and need no login or Pundit check. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
+The menu, item and cart pages are public and need no login or Pundit check. Cart lines are always loaded through `current_cart`, so another person's line gives a 404. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
-## 5. Services
+## 5. Services and concerns
 
-None. Menu management uses model validations and controller actions; no multi-model service is needed.
+| Name | What it does |
+|---|---|
+| `Carts::MergeGuestCart.call(user:, token:)` | Locks the guest cart, adds its purchasable lines to the user's cart (quantities summed and capped), deletes the guest cart, all in one transaction. Returns a result with `success?`, `cart`, `errors` |
+| `CurrentCart` (controller concern in `ApplicationController`) | `current_cart` helper (user cart, guest cart from `session[:cart_token]`, or an unsaved cart); `before_action` that runs the merge when a signed-in user still has a guest token |
+
+Rake task: `ruby bin/rails carts:purge_stale` deletes guest carts not updated for `guest_cart_expiry_days` and logs the count. Scheduling it is not set up yet.
 
 ## 6. Policies and roles
 
@@ -115,10 +127,11 @@ None. Menu management uses model validations and controller actions; no multi-mo
 | `flash_controller.js` | Dismisses notices after five seconds and lets the user close any message |
 | `image_preview_controller.js` | Previews an item image selected in the admin form and revokes its temporary object URL |
 | `search_controller.js` | Submits the menu filter form into the `menu_results` Turbo Frame, after a 300ms pause when typing or at once for chips and sort |
+| `quantity_controller.js` | Cart line stepper: minus and plus keep the value between min and max, and the form submits after a 400ms pause |
 
 The dropdown controller is reused for the mobile nav, the signed-in account menu and the admin sidebar. Admin item lists use Pagy at 20 records per page and the storefront menu uses Pagy at 12 per page; both render `shared/_pagination`, which keeps filters in its links.
 
-**UI system** (details in `docs/ui-guidelines.md`): theme tokens and component classes (`btn`, `field`, `card`, `badge`, `chip`, `table`, `page-title`...) live in `app/assets/tailwind/application.css`. `UiHelper` provides `format_price`, `icon` (inline SVG from `ICON_PATHS`), `brand_mark`, `status_badge` and `item_status_badge`; `AdminHelper#admin_nav_link` builds sidebar links. Shared partials: `_header`, `_footer`, `_flash` (floating toasts), `_page_header`, `_empty_state`, `_pagination`, `_error_summary`, `_model_field_errors`, and `_auth_card` (a partial layout for the Devise pages). The storefront layout has a `:banner` slot inside `main` for full-width bands (used by the menu). Item cards (`items/_card`) are shared by the menu and the item page; "Add" controls are disabled until feature 06. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
+**UI system** (details in `docs/ui-guidelines.md`): theme tokens and component classes (`btn`, `field`, `card`, `badge`, `chip`, `table`, `page-title`...) live in `app/assets/tailwind/application.css`. `UiHelper` provides `format_price`, `icon` (inline SVG from `ICON_PATHS`), `brand_mark`, `status_badge` and `item_status_badge`; `AdminHelper#admin_nav_link` builds sidebar links. Shared partials: `_header`, `_footer`, `_flash` (floating toasts), `_page_header`, `_empty_state`, `_pagination`, `_error_summary`, `_model_field_errors`, and `_auth_card` (a partial layout for the Devise pages). The storefront layout has a `:banner` slot inside `main` for full-width bands (used by the menu). Item cards (`items/_card`) are shared by the menu and the item page; their "Add" button posts to `/cart_items` and is disabled for sold out items. Cart partials live in `app/views/carts/` (`_contents`, `_line`, `_summary`, `_header_link` with id `cart_link`, `_mobile_bar` with id `cart_mobile_bar`); Turbo Streams in `app/views/cart_items/` target those ids and append `shared/_toast` to `#flash_messages`. `db/seeds/menu.rb` creates four categories and sixteen items idempotently; matching local JPG files in `db/seeds/images/` (all 16 are now included) are attached when present.
 
 ## 8. Mailers
 
@@ -131,8 +144,9 @@ The dropdown controller is reused for the mobile nav, the signed-in account menu
 | `restaurant_name` | `Dinner Dash` | Page title, header, home page, and footer |
 | `currency_symbol` | `$` | `UiHelper#format_price` |
 | `delivery_fee_cents` | `300` | Future delivery totals |
-| `max_quantity_per_line` | `20` | Future cart validation |
-| `max_cart_lines` | `30` | Future cart validation |
+| `max_quantity_per_line` | `20` | `CartItem::MAX_QUANTITY`, quantity validation and steppers |
+| `max_cart_lines` | `30` | `Cart::MAX_LINES`, lines allowed per cart |
+| `guest_cart_expiry_days` | `30` | `carts:purge_stale` deletes guest carts older than this |
 | `mailer_from` | `orders@dinnerdash.example` | Default `ApplicationMailer` sender |
 
 ## 10. Environment variables and credentials
@@ -140,7 +154,7 @@ The dropdown controller is reused for the mobile nav, the signed-in account menu
 | Name | Use | Safe example |
 |---|---|---|
 | `DATABASE_URL` | Optional Rails database connection override | `postgresql://<role>:<password>@localhost:5432/dinner_dash_development` |
-| `PGUSER`, `PGPASSWORD` | Local PostgreSQL connection settings read by libpq | Set in the local shell; never commit values |
+| `PGUSER`, `PGPASSWORD` | Local PostgreSQL connection settings read by libpq | `PGUSER` is a Windows user variable; the password is in `%APPDATA%\postgresql\pgpass.conf` outside the repo; never commit values |
 | `PGHOST`, `PGPORT` | Optional local PostgreSQL host and port | `127.0.0.1`, `5432` |
 | `DINNER_DASH_DATABASE_PASSWORD` | Production database password from generated `database.yml` | Supply through the deployment environment |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Required seed values outside development | Set securely in the deployment environment |
@@ -177,3 +191,7 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-08 | 04 | Commit 16 seed photos (Unsplash License, 1200x900, about 2.4 MB) in `db/seeds/images/` | Every clone and `db:reset` gets the same demo photos; uploads in `storage/` are git ignored. The seed itself never downloads |
 | 2026-12-08 | UI | Redesign as a "bistro menu card": cream background, forest brand surfaces, tomato main action, system serif headings | The first UI was plain and repetitive. System fonts keep it fast with no extra requests; web fonts and UI libraries were rejected |
 | 2026-12-08 | UI | Move repeated Tailwind class strings into `@layer components` classes and an `icon` helper | One vocabulary for every view, shorter templates, and future features look the same without copying classes |
+| 2026-12-09 | 06 | Carts live in the database: one per user, or one per guest found by a random session token; nothing is saved until the first add | Survives page reloads and login, and page views never create rows. A cookie-only cart was rejected because it cannot be merged or checked on the server |
+| 2026-12-09 | 06 | Access to cart lines is scoped through `current_cart` instead of a Pundit policy | The requirement asks for scoping; a policy would repeat the same check |
+| 2026-12-09 | 06 | Turbo Stream replies update only the badge, line total, summary and toast | The quantity stepper keeps focus while the customer keeps clicking |
+| 2026-12-09 | 06 | The checkout button is shown disabled to customers until feature 07 | Feature 07 builds checkout; feature 06 must not build ahead |

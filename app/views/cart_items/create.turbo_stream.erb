@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "cart_link", partial: "carts/header_link", locals: { cart: current_cart } %>
+<%= turbo_stream.replace "cart_mobile_bar", partial: "carts/mobile_bar", locals: { cart: current_cart } %>
+<%= turbo_stream.append "flash_messages", partial: "shared/toast", locals: { type: "notice", message: "Added to cart." } %>

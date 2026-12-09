@@ -1,0 +1,6 @@
+<%= turbo_stream.append "flash_messages", partial: "shared/toast", locals: { type: "alert", message: @message } %>
+<%# After a failed quantity change, show the saved quantity again and refresh the summary. %>
+<% if @line %>
+  <%= turbo_stream.replace @line, partial: "carts/line", locals: { line: @line } %>
+  <%= turbo_stream.replace "cart_summary", partial: "carts/summary", locals: { cart: current_cart } %>
+<% end %>

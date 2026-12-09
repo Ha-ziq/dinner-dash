@@ -30,6 +30,8 @@
         <%= yield %>
       </div>
     </main>
+    <%# The cart page has its own summary, so the bar would only repeat it there. %>
+    <%= render "carts/mobile_bar", cart: current_cart unless current_page?(cart_path) %>
     <%= render "shared/footer" %>
   </body>
 </html>

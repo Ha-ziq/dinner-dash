@@ -1,0 +1,59 @@
+<%# locals: (line:) %>
+<% item = line.item %>
+<% problem = !line.purchasable? %>
+<li id="<%= dom_id(line) %>" class="flex gap-4 p-4">
+  <%# The photo repeats the name next to it, so it is hidden from screen readers. %>
+  <div class="w-20 shrink-0 self-start overflow-hidden rounded-lg bg-sunken sm:w-24" aria-hidden="true">
+    <%= render "items/image", item:, variant: :thumbnail, faded: problem, letter_classes: "text-2xl" %>
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <h3 class="font-display text-lg leading-snug font-semibold text-ink">
+        <%# Retired items and items in hidden categories have no page to link to. %>
+        <%= link_to_if item.on_menu?, item.name, item_path(item), class: "focus-ring rounded-sm transition-colors hover:text-primary" %>
+      </h3>
+      <p class="text-sm text-muted tabular-nums"><%= format_price(item.price_cents) %> each</p>
+      <% if problem %>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <%= status_badge(item.unavailable? ? "Sold out" : "No longer available", "warning") %>
+          <span class="text-sm text-muted">Remove it to check out.</span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex items-center justify-between gap-4 sm:justify-end">
+      <% unless problem %>
+        <%= form_with model: line, url: cart_item_path(line), method: :patch, namespace: dom_id(line),
+          class: "inline-flex items-center rounded-lg border border-line bg-surface",
+          data: { controller: "quantity" } do |form| %>
+          <button type="button" class="focus-ring flex size-10 items-center justify-center rounded-l-lg text-ink transition-colors hover:bg-sunken"
+            aria-label="Decrease quantity of <%= item.name %>" data-action="quantity#decrement">
+            <%= icon(:minus, classes: "size-4") %>
+          </button>
+          <%= form.label :quantity, "Quantity of #{item.name}", class: "sr-only" %>
+          <%= form.number_field :quantity, min: 1, max: CartItem::MAX_QUANTITY, required: true, inputmode: "numeric",
+            class: "h-10 w-12 border-x border-line bg-surface text-center text-base tabular-nums text-ink [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+            data: { quantity_target: "input", action: "input->quantity#submitLater" } %>
+          <button type="button" class="focus-ring flex size-10 items-center justify-center rounded-r-lg text-ink transition-colors hover:bg-sunken"
+            aria-label="Increase quantity of <%= item.name %>" data-action="quantity#increment">
+            <%= icon(:plus, classes: "size-4") %>
+          </button>
+        <% end %>
+      <% end %>
+
+      <p id="<%= dom_id(line, :total) %>" class="w-20 text-right font-semibold tabular-nums text-ink">
+        <% if problem %>
+          <span class="text-sm font-normal text-muted">Not included</span>
+        <% else %>
+          <%= format_price(line.line_total_cents) %>
+        <% end %>
+      </p>
+
+      <%= button_to cart_item_path(line), method: :delete, class: "btn btn-ghost btn-sm",
+        aria: { label: "Remove #{item.name} from cart" }, data: { turbo_submits_with: "Removing..." } do %>
+        Remove
+      <% end %>
+    </div>
+  </div>
+</li>

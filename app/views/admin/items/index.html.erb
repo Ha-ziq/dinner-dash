@@ -69,7 +69,8 @@
                     <% else %>
                       <%= button_to "Retire", retire_admin_item_path(item), method: :patch,
                         form: { class: "inline" },
-                        data: { turbo_confirm: "Retire this item? Customers will no longer see it. Old orders are not affected." },
+                        data: { turbo_confirm: "Retire this item? Customers will no longer see it. Old orders are not affected.",
+                                confirm_button: "Retire item" },
                         class: "btn btn-danger btn-sm" %>
                     <% end %>
                   </div>

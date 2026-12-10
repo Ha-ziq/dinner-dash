@@ -50,6 +50,14 @@ RSpec.describe "Admin items", type: :request do
   context "when signed in as an admin" do
     before { sign_in create(:user, :admin) }
 
+    it "asks for confirmation in the app's dialog before retiring" do
+      create(:item)
+
+      get admin_items_path
+
+      expect(response.body).to include('data-confirm-button="Retire item"', 'data-controller="confirm-dialog"')
+    end
+
     it "lists, creates, edits, retires, and restores items" do
       get admin_items_path
       expect(response).to have_http_status(:ok)

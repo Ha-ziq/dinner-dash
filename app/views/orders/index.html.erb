@@ -1,0 +1,15 @@
+<% content_for :title, "My orders | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+
+<div class="space-y-8">
+  <%= render "shared/page_header", title: "My orders", description: "Your orders, newest first." %>
+
+  <% if @orders.present? %>
+    <ul class="card divide-y divide-line" role="list">
+      <%= render partial: "orders/row", collection: @orders, as: :order %>
+    </ul>
+    <%= render "shared/pagination", pagy: @pagy, label: "Order pages" %>
+  <% else %>
+    <%= render "shared/empty_state", message: "You have no orders yet.",
+      action: link_to("Browse the menu", root_path, class: "btn btn-primary") %>
+  <% end %>
+</div>

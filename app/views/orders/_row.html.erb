@@ -1,0 +1,12 @@
+<%# locals: (order:) %>
+<li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
+  <div class="min-w-0">
+    <%= link_to order.order_number, order_path(order), class: "link font-display text-lg font-semibold tabular-nums" %>
+    <p class="mt-0.5 text-sm text-muted"><%= l(order.placed_at, format: :long) %></p>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+    <span class="text-muted tabular-nums"><%= pluralize(order.item_count, "item") %></span>
+    <span class="font-semibold tabular-nums text-ink"><%= format_price(order.total_cents) %></span>
+    <%= order_status_badge(order) %>
+  </div>
+</li>

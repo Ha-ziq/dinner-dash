@@ -1,0 +1,26 @@
+<%# The confirm box for every data-turbo-confirm in the app (confirm_dialog_controller.js fills and opens it).
+    A native <dialog> traps focus, closes on Escape and hides the page behind it from screen readers. %>
+<dialog
+  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-0 text-ink shadow-lg shadow-ink/10 backdrop:bg-ink/40"
+  aria-labelledby="confirm-dialog-title"
+  aria-describedby="confirm-dialog-message"
+  data-controller="confirm-dialog"
+  data-action="click->confirm-dialog#closeOnBackdrop"
+>
+  <div class="space-y-6 p-6">
+    <div class="flex items-start gap-4">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
+        <%= icon(:alert_circle, classes: "size-6") %>
+      </span>
+      <div class="space-y-1">
+        <h2 id="confirm-dialog-title" class="font-display text-lg font-semibold">Please confirm</h2>
+        <p id="confirm-dialog-message" class="text-sm text-muted" data-confirm-dialog-target="message"></p>
+      </div>
+    </div>
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <%# Focus starts on the safe choice, so pressing Enter by accident does nothing harmful. %>
+      <button type="button" class="btn btn-ghost" autofocus data-action="confirm-dialog#dismiss">Go back</button>
+      <button type="button" class="btn btn-danger" data-confirm-dialog-target="confirmButton" data-action="confirm-dialog#confirm">Confirm</button>
+    </div>
+  </div>
+</dialog>

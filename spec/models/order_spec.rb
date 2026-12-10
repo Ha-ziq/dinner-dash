@@ -135,6 +135,43 @@ RSpec.describe Order do
     end
   end
 
+  describe "status transitions" do
+    allowed = {
+      "ordered" => %w[preparing cancelled],
+      "preparing" => %w[completed cancelled],
+      "completed" => [],
+      "cancelled" => []
+    }
+
+    allowed.each_key do |from|
+      described_class.statuses.each_key do |to|
+        expected = allowed[from].include?(to)
+
+        it "#{expected ? 'allows' : 'denies'} #{from} -> #{to}" do
+          order = build(:order, status: from)
+
+          expect(order.can_transition_to?(to)).to be(expected)
+          expect(order.can_transition_to?(to.to_sym)).to be(expected)
+        end
+      end
+
+      it "lists the next statuses of #{from}" do
+        expect(build(:order, status: from).next_statuses).to eq(allowed[from])
+      end
+    end
+
+    it "denies an unknown status" do
+      expect(build(:order).can_transition_to?("shipped")).to be(false)
+    end
+  end
+
+  it "counts the total quantity of its lines" do
+    order = build(:order)
+    order.order_items = [ build(:order_item, order:, quantity: 2), build(:order_item, order:, quantity: 3) ]
+
+    expect(order.item_count).to eq(5)
+  end
+
   it "charges the delivery fee only for delivery" do
     expect(described_class.delivery_fee_cents_for(:delivery)).to eq(300)
     expect(described_class.delivery_fee_cents_for("pickup")).to eq(0)

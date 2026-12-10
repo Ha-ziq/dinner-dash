@@ -80,7 +80,7 @@ Defined in `@layer components`. Add utilities next to them for one-off tweaks, f
 | `btn` + `btn-dark` | Strong secondary (Search, Filter, Sign up) |
 | `btn` + `btn-secondary` | Bordered white button (Edit, Clear filters, pagination) |
 | `btn` + `btn-ghost` | Text-like button (Cancel, Log out) |
-| `btn` + `btn-danger` | Outlined destructive action (Retire, Delete). Always with `data-turbo-confirm` |
+| `btn` + `btn-danger` | Outlined destructive action (Retire, Delete). Always with `data-turbo-confirm` and `data-confirm-button` |
 | `btn-sm` / `btn-lg` | Table row actions / form submit buttons on auth pages and the item page |
 | `link` | Inline text link with a soft underline |
 | `label`, `hint`, `field`, `field-error` | Form label, helper text, input/select/textarea, error state |
@@ -152,7 +152,7 @@ Design for 360px first. Grids: 1 column on mobile, 2 at `sm`, 3 at `lg`, 4 at `x
 - Turbo for everything that can avoid a full reload: menu search and filters (Turbo Frame), and later cart actions and admin status changes.
 - Menu search: 300ms debounce, URL stays in sync, back button works.
 - Toasts (`shared/_flash`): float top right (top center on mobile) under the header, white card with a success or alert icon and a close button. Notices dismiss after 5 seconds; errors stay. A 200ms fade-in is the only entrance animation in the app.
-- Destructive actions use `btn-danger` and a plain-sentence `data-turbo-confirm`.
+- Destructive actions use `btn-danger` and a plain-sentence `data-turbo-confirm`. It opens the app's confirm dialog (`shared/_confirm_dialog`), never the browser alert. Name its button with `data-confirm-button` ("Cancel order", "Delete category"); the default is "Confirm".
 - Buttons that submit forms set `data-turbo-submits-with` ("Saving...").
 - Motion: 150ms color transitions, 300ms image zoom on card hover. `prefers-reduced-motion` turns all of it off (handled globally in the CSS).
 - Future cart (feature 06): the header count bubble updates, a toast says "Added to cart.", and a sticky bottom bar on mobile shows "View cart (3) - $24.00".

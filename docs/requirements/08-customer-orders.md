@@ -64,7 +64,7 @@ end
 
 ## Acceptance criteria
 
-- [ ] Customers see only their own orders and can cancel only while `ordered`.
-- [ ] All status changes go through `Orders::ChangeStatus` and the transition table.
-- [ ] Timeline and badges are clear and accessible.
-- [ ] Documentation step done: `docs/implementation/08-customer-orders.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] Customers see only their own orders and can cancel only while `ordered`.
+- [x] All status changes go through `Orders::ChangeStatus` and the transition table.
+- [x] Timeline and badges are clear and accessible.
+- [x] Documentation step done: `docs/implementation/08-customer-orders.md`, `INDEX.md`, `architecture.md`, end-of-task report.

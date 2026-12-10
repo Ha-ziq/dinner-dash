@@ -63,6 +63,15 @@ RSpec.describe "Admin categories", type: :request do
       expect(response).to redirect_to(admin_categories_path)
     end
 
+    it "asks for confirmation in the app's dialog before deleting" do
+      create(:category)
+
+      get admin_categories_path
+
+      expect(response.body).to include('data-turbo-confirm="Delete this category?"',
+        'data-confirm-button="Delete category"', 'data-controller="confirm-dialog"')
+    end
+
     it "shows the number of items in each category, including zero for an empty one" do
       full_category = create(:category, name: "Mains")
       create_list(:item, 2, category: full_category)

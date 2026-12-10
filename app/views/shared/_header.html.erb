@@ -64,6 +64,10 @@
               <p class="truncate text-xs text-muted"><%= current_user.email %></p>
             </div>
             <div class="pt-1.5">
+              <%= link_to orders_path, class: "focus-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink hover:bg-sunken" do %>
+                <%= icon(:receipt, classes: "size-5 text-muted") %>
+                My orders
+              <% end %>
               <%= link_to edit_user_registration_path, class: "focus-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink hover:bg-sunken" do %>
                 <%= icon(:user, classes: "size-5 text-muted") %>
                 Account settings

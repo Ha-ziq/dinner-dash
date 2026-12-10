@@ -5,6 +5,17 @@ class Order < ApplicationRecord
   ORDER_NUMBER_CHARACTERS = [ *"A".."Z", *"0".."9" ].freeze
   PHONE_FORMAT = /\A[0-9+\-\s()]{7,20}\z/
   NOTES_MAX_LENGTH = 300
+  # The only allowed status changes. Every status change in the app checks this table.
+  STATUS_TRANSITIONS = {
+    "ordered" => %w[preparing cancelled],
+    "preparing" => %w[completed cancelled],
+    "completed" => [],
+    "cancelled" => []
+  }.freeze
+  # The column that records when an order reached each status.
+  STATUS_TIMESTAMPS = {
+    "ordered" => :placed_at, "preparing" => :preparing_at, "completed" => :completed_at, "cancelled" => :cancelled_at
+  }.freeze
 
   belongs_to :user
   # The app never destroys orders. This only cleans up if one is removed by hand in the console.
@@ -49,6 +60,19 @@ class Order < ApplicationRecord
       candidate = "DD-#{time.strftime('%y%m%d')}-#{SecureRandom.alphanumeric(5, chars: ORDER_NUMBER_CHARACTERS)}"
       break candidate unless exists?(order_number: candidate)
     end
+  end
+
+  def next_statuses
+    STATUS_TRANSITIONS.fetch(status)
+  end
+
+  def can_transition_to?(new_status)
+    next_statuses.include?(new_status.to_s)
+  end
+
+  # Total quantity of all lines. Uses the loaded lines when the list page preloads them.
+  def item_count
+    order_items.sum(&:quantity)
   end
 
   private

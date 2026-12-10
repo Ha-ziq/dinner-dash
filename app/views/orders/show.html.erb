@@ -3,7 +3,7 @@
 <div class="space-y-8">
   <%= render "shared/page_header", title: "Order #{@order.order_number}",
     description: "Placed #{l(@order.placed_at, format: :long)}",
-    action: order_status_badge(@order), back_path: root_path, back_label: "Back to menu" %>
+    action: order_status_badge(@order), back_path: orders_path, back_label: "My orders" %>
 
   <div class="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
     <section class="card space-y-4 p-6 lg:col-span-2" aria-labelledby="order-items-heading">
@@ -26,36 +26,40 @@
       </div>
     </section>
 
-    <section class="card space-y-4 p-6" aria-labelledby="order-fulfillment-heading">
-      <h2 id="order-fulfillment-heading" class="font-display text-lg font-semibold text-ink"><%= @order.fulfillment_type.humanize %></h2>
-      <dl class="space-y-3 text-sm">
-        <div>
-          <dt class="text-muted">Name</dt>
-          <dd class="text-ink"><%= @order.customer_name %></dd>
-        </div>
-        <div>
-          <dt class="text-muted">Phone</dt>
-          <dd class="text-ink"><%= @order.phone %></dd>
-        </div>
-        <div>
-          <% if @order.delivery? %>
-            <dt class="text-muted">Address</dt>
-            <dd class="text-ink">
-              <%= safe_join([ @order.address_line1, @order.address_line2,
-                              [ @order.city, @order.postal_code ].compact.join(" ") ].compact_blank, tag.br) %>
-            </dd>
-          <% else %>
-            <dt class="text-muted">Collect from</dt>
-            <dd class="text-ink"><%= Rails.configuration.x.dinner_dash.restaurant_name %></dd>
-          <% end %>
-        </div>
-        <% if @order.notes.present? %>
+    <div class="space-y-6">
+      <%= render "orders/timeline", order: @order %>
+
+      <section class="card space-y-4 p-6" aria-labelledby="order-fulfillment-heading">
+        <h2 id="order-fulfillment-heading" class="font-display text-lg font-semibold text-ink"><%= @order.fulfillment_type.humanize %></h2>
+        <dl class="space-y-3 text-sm">
           <div>
-            <dt class="text-muted">Notes</dt>
-            <dd class="whitespace-pre-line text-ink"><%= @order.notes %></dd>
+            <dt class="text-muted">Name</dt>
+            <dd class="text-ink"><%= @order.customer_name %></dd>
           </div>
-        <% end %>
-      </dl>
-    </section>
+          <div>
+            <dt class="text-muted">Phone</dt>
+            <dd class="text-ink"><%= @order.phone %></dd>
+          </div>
+          <div>
+            <% if @order.delivery? %>
+              <dt class="text-muted">Address</dt>
+              <dd class="text-ink">
+                <%= safe_join([ @order.address_line1, @order.address_line2,
+                                [ @order.city, @order.postal_code ].compact.join(" ") ].compact_blank, tag.br) %>
+              </dd>
+            <% else %>
+              <dt class="text-muted">Collect from</dt>
+              <dd class="text-ink"><%= Rails.configuration.x.dinner_dash.restaurant_name %></dd>
+            <% end %>
+          </div>
+          <% if @order.notes.present? %>
+            <div>
+              <dt class="text-muted">Notes</dt>
+              <dd class="whitespace-pre-line text-ink"><%= @order.notes %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </section>
+    </div>
   </div>
 </div>

@@ -33,5 +33,6 @@
     <%# The cart and checkout pages show their own summary, so they hide the bar with content_for. %>
     <%= render "carts/mobile_bar", cart: current_cart unless content_for?(:hide_mobile_cart_bar) %>
     <%= render "shared/footer" %>
+    <%= render "shared/confirm_dialog" %>
   </body>
 </html>

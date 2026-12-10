@@ -34,7 +34,9 @@ Rails.application.routes.draw do
   resource :cart, only: [ :show ]
   resources :cart_items, only: [ :create, :update, :destroy ]
   resource :checkout, only: [ :new, :create ]
-  resources :orders, only: [ :show ]
+  resources :orders, only: [ :index, :show ] do
+    member { patch :cancel }
+  end
 
   root "menu#index"
 end

@@ -13,8 +13,8 @@ One row per feature. The agent updates this file after finishing each feature. R
 | 07 | Checkout and order placement | done | [07-checkout-and-order-placement.md](07-checkout-and-order-placement.md) | 2026-12-09 |
 | 08 | Customer orders | done | [08-customer-orders.md](08-customer-orders.md) | 2026-12-10 |
 | 09 | Admin order management | done | [09-admin-order-management.md](09-admin-order-management.md) | 2026-12-10 |
-| 10 | Order emails | not started | | |
-| 11 | Admin dashboard | not started | | |
+| 10 | Order emails | not started (skipped for now by the developer) | | |
+| 11 | Admin dashboard | done | [11-admin-dashboard.md](11-admin-dashboard.md) | 2026-12-10 |
 | 12 | Polish and hardening | not started | | |
 | 13 | Payments (future) | not started | | |
 

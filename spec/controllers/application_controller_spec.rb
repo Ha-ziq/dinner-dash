@@ -37,4 +37,39 @@ RSpec.describe MenuController, type: :controller do
     expect(response).to redirect_to(root_path)
     expect(flash[:alert]).to eq("You are not allowed to do that.")
   end
+
+  it "sends signed-in users back to the page they came from" do
+    sign_in create(:user)
+    allow(controller).to receive(:index).and_raise(Pundit::NotAuthorizedError)
+    request.env["HTTP_REFERER"] = "http://test.host/orders"
+
+    get :index
+
+    expect(response).to redirect_to("http://test.host/orders")
+    expect(flash[:alert]).to eq("You are not allowed to do that.")
+  end
+
+  it "sends signed-in users to the menu, not back to the login or sign up form" do
+    sign_in create(:user)
+    allow(controller).to receive(:index).and_raise(Pundit::NotAuthorizedError)
+
+    [ "http://test.host/users/sign_in", "http://test.host/users/sign_up" ].each do |referer|
+      request.env["HTTP_REFERER"] = referer
+      get :index
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You are not allowed to do that.")
+    end
+  end
+
+  it "ignores a referer that is not a valid URL" do
+    sign_in create(:user)
+    allow(controller).to receive(:index).and_raise(Pundit::NotAuthorizedError)
+    request.env["HTTP_REFERER"] = "http://bad host/<>"
+
+    get :index
+
+    expect(response).to have_http_status(:see_other)
+    expect(flash[:alert]).to eq("You are not allowed to do that.")
+  end
 end

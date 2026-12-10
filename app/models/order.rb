@@ -46,6 +46,8 @@ class Order < ApplicationRecord
   validate :has_order_items
 
   scope :recent, -> { order(placed_at: :desc, id: :desc) }
+  scope :placed_between, ->(period) { where(placed_at: period) }
+  scope :completed_between, ->(period) { where(completed_at: period) }
   # Unknown statuses fall back to all orders so bad filter input never raises.
   scope :with_status, ->(status) { statuses.key?(status.to_s) ? where(status:) : all }
   # Admin search on order number, customer name and the account email. Wildcards typed by the

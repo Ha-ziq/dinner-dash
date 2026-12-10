@@ -72,3 +72,4 @@ Pundit policies keep authorization rules on the server. The admin area uses one 
 
 2026-12-08: Replaced unrouted anonymous controller specs with routed `HomeController#index`; developer then ran the full suite with 38 examples and no failures.
 2026-12-08: UI redesign. Admin layout has a forest sidebar with icons (`AdminHelper#admin_nav_link`, sticky on desktop) and a top bar with an avatar; the dashboard uses `shared/_page_header` and links to items and categories.
+2026-12-10: A guest who opened `/admin`, then logged in as a customer, saw "You are already signed in." The not-allowed redirect went back to the referer, which was the login form. `user_not_authorized` now sends signed-in users to the menu when the referer is a `/users` page; other cases still go back. Covered by `spec/controllers/application_controller_spec.rb` and `spec/system/authentication_spec.rb`.

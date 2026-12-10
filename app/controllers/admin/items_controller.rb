@@ -7,7 +7,7 @@ module Admin
     def index
       authorize Item
       @categories = policy_scope(Category).ordered
-      items = policy_scope(Item).includes(:category).with_attached_image.order(:name)
+      items = policy_scope(Item).includes(:category).with_image.order(:name)
       items = items.search(params[:search])
       items = items.in_category(params[:category_id])
       items = filter_status(items)

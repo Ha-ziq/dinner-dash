@@ -27,12 +27,22 @@ class ApplicationController < ActionController::Base
   private
 
   def user_not_authorized
-    if user_signed_in?
-      redirect_back_or_to root_path, alert: "You are not allowed to do that.", status: :see_other,
-        allow_other_host: false
-    else
+    alert = "You are not allowed to do that."
+    if !user_signed_in?
       redirect_to new_user_session_path, alert: "Please log in to continue.", status: :see_other
+    elsif came_from_account_page?
+      redirect_to root_path, alert:, status: :see_other
+    else
+      redirect_back_or_to root_path, alert:, status: :see_other, allow_other_host: false
     end
+  end
+
+  # Right after logging in or signing up, the previous page is the login or sign up form. Sending a
+  # signed-in user back there only shows Devise's "You are already signed in." and hides the real reason.
+  def came_from_account_page?
+    URI.parse(request.referer.to_s).path.to_s.start_with?("/users")
+  rescue URI::InvalidURIError
+    false
   end
 
   def record_not_found

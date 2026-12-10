@@ -41,6 +41,9 @@ class Item < ApplicationRecord
   scope :in_category, ->(category_id) { category_id.present? ? where(category_id:) : all }
   scope :on_menu, -> { visible.joins(:category).merge(Category.active) }
   # Unknown sort keys fall back to name so bad URL input never reaches SQL.
+  # Preloads only what a page needs to build image links. Rails' with_attached_image also loads the
+  # stored variant records, but only the separate image request reads those, so Bullet flags them as unused.
+  scope :with_image, -> { includes(image_attachment: :blob) }
   scope :sorted_for_menu, ->(key) { order(MENU_SORT_ORDERS.fetch(key.to_s, MENU_SORT_ORDERS["name"])) }
 
   def price=(value)

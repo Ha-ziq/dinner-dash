@@ -11,7 +11,7 @@ Sold out items are shown and marked. Retired items and inactive categories are h
 ## 2. How it works
 1. Browser sends `GET /?category=mains&q=soup&sort=price_asc`. `config/routes.rb` sends it to `MenuController#index`.
 2. The controller trims the search to 60 characters, accepts only known sort keys, and finds the category by slug.
-3. It builds the list with scopes: `Item.on_menu` (not retired, active category), `in_category`, `search` (`ILIKE` with `sanitize_sql_like`), `sorted_for_menu`, plus `with_attached_image` to avoid N+1. Pagy returns 12 per page.
+3. It builds the list with scopes: `Item.on_menu` (not retired, active category), `in_category`, `search` (`ILIKE` with `sanitize_sql_like`), `sorted_for_menu`, plus `with_image` (preloads the image attachment and blob) to avoid N+1. Pagy returns 12 per page.
 4. `app/views/menu/index.html.erb` renders the filter form and the results inside a Turbo Frame named `menu_results`.
    Turbo Frame: a part of the page that Turbo replaces on its own, without reloading the whole page.
 5. `search_controller.js` (Stimulus) submits the form after a 300ms pause in typing, or right away when a chip or sort changes. `data-turbo-action="advance"` updates the URL, so the back button and shared links work.
@@ -59,3 +59,4 @@ The menu is the home page and is built from model scopes, so only visible items 
 2026-12-08: Fixed two spec expectations (plain quotes in the result count, Turbo Frame attribute order); then the full suite passed.
 2026-12-08: UI redesign. The menu h1 moved into a forest `:banner` band; the search field has an icon and joins the Search button; chips use `.chip`; results get a heading row (category or "All dishes", description, count), so cards use h3; card, item page and empty states restyled.
 2026-12-09: Menu banner text "Online ordering opens soon." replaced with "Order for delivery or pickup.", since feature 07 made ordering live. Changed `app/views/menu/index.html.erb`.
+2026-12-10: The browser console showed Bullet "AVOID eager loading" hints on the menu. `with_attached_image` also preloads the stored variant records, which only the separate image request reads. The menu and item page now use the new `Item.with_image` scope (`includes(image_attachment: :blob)`, the same preload the cart already used), and the test Bullet safelist that hid this was removed.

@@ -19,6 +19,6 @@ class MenuController < ApplicationController
     # An unknown or hidden category shows the empty state instead of the full menu.
     return Item.none if @category_slug && @category.nil?
 
-    Item.on_menu.in_category(@category&.id).search(@query).sorted_for_menu(@sort).with_attached_image
+    Item.on_menu.in_category(@category&.id).search(@query).sorted_for_menu(@sort).with_image
   end
 end

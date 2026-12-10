@@ -134,6 +134,26 @@ RSpec.describe Order do
       expect(described_class.with_status("unknown")).to contain_exactly(ordered, preparing)
     end
 
+    it "finds orders placed inside a time period, both ends included" do
+      period = Time.zone.local(2026, 12, 9)..Time.zone.local(2026, 12, 9).end_of_day
+      first = create(:order, :with_items, placed_at: period.begin)
+      last = create(:order, :with_items, placed_at: period.end)
+      create(:order, :with_items, placed_at: period.begin - 1.second)
+      create(:order, :with_items, placed_at: period.end + 1.second)
+
+      expect(described_class.placed_between(period)).to contain_exactly(first, last)
+    end
+
+    it "finds orders completed inside a time period, both ends included" do
+      period = Time.zone.local(2026, 12, 9)..Time.zone.local(2026, 12, 9).end_of_day
+      first = create(:order, :with_items, :completed, completed_at: period.begin)
+      last = create(:order, :with_items, :completed, completed_at: period.end)
+      create(:order, :with_items, :completed, completed_at: period.end + 1.second)
+      create(:order, :with_items)
+
+      expect(described_class.completed_between(period)).to contain_exactly(first, last)
+    end
+
     describe ".search" do
       let!(:robin) do
         create(:order, :with_items, customer_name: "Robin Buyer", user: create(:user, email: "robin@example.test"))

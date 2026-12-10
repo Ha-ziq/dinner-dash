@@ -1,18 +1,159 @@
 <% content_for :title, "Admin dashboard" %>
+<% range_phrase = dashboard_range_phrase(@stats.range) %>
+<% placed = "Placed #{range_phrase}" %>
 
 <section class="space-y-8">
-  <%= render "shared/page_header", title: "Dashboard", description: "Welcome back, #{current_user.name.split.first}." %>
+  <%= render "shared/page_header", title: "Dashboard", description: dashboard_period_text(@stats),
+    action: tag.nav(safe_join(Dashboard::Stats::RANGE_DAYS.keys.map { |range| dashboard_range_link(range, @stats.range) }),
+      class: "-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:px-0", aria: { label: "Date range" }) %>
 
-  <div class="card p-6 md:p-8">
-    <p class="font-display text-lg font-semibold text-ink">Dashboard coming soon.</p>
-    <p class="mt-1 text-sm text-muted">Order numbers and sales will show here. For now, keep the menu up to date.</p>
-    <div class="mt-5 flex flex-wrap gap-3">
-      <%= link_to admin_items_path, class: "btn btn-secondary" do %>
-        <%= icon(:bowl, classes: "size-4") %> Manage items
-      <% end %>
-      <%= link_to admin_categories_path, class: "btn btn-secondary" do %>
-        <%= icon(:tag, classes: "size-4") %> Manage categories
-      <% end %>
-    </div>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <%= render "admin/dashboard/stat", label: "Waiting orders", value: @stats.waiting_orders_count,
+      hint: "Not started yet, from any day. Click to open them.", path: admin_orders_path(status: "ordered"),
+      highlight: @stats.waiting_orders_count.positive? %>
+    <%= render "admin/dashboard/stat", label: "Orders", value: @stats.orders_count,
+      hint: "#{placed}, any status except cancelled." %>
+    <%= render "admin/dashboard/stat", label: "Sales", value: format_price(@stats.sales_cents),
+      hint: "Completed #{range_phrase}. No payments are taken yet." %>
+    <%= render "admin/dashboard/stat", label: "Average order", value: format_price(@stats.average_order_cents),
+      hint: "Sales divided by #{pluralize(@stats.completed_orders_count, 'completed order')}." %>
   </div>
+
+  <p class="text-sm text-muted">
+    <% if @stats.orders_count.zero? && @stats.completed_orders_count.zero? %>
+      No orders placed or completed <%= range_phrase %>, so the numbers are zero.
+    <% end %>
+    Orders count on the day they were placed. Sales count only completed orders, on the day they were completed.
+  </p>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="card overflow-hidden" aria-labelledby="top_items_title">
+      <div class="px-5 pt-5 pb-3">
+        <h2 id="top_items_title" class="font-display text-lg font-semibold text-ink">Top items</h2>
+        <p class="mt-0.5 text-xs text-muted">From orders completed <%= range_phrase %>.</p>
+      </div>
+      <% if @stats.top_items.any? %>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col" class="text-right">Sold</th>
+                <th scope="col" class="text-right">Sales</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @stats.top_items.each do |top_item| %>
+                <tr>
+                  <th scope="row" class="font-medium text-ink"><%= top_item.name %></th>
+                  <td class="text-right tabular-nums"><%= top_item.quantity %></td>
+                  <td class="text-right tabular-nums"><%= format_price(top_item.sales_cents) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="px-5 pb-5 text-sm text-muted">No orders completed <%= range_phrase %>.</p>
+      <% end %>
+    </section>
+
+    <section class="card p-5" aria-labelledby="status_title">
+      <h2 id="status_title" class="font-display text-lg font-semibold text-ink">Orders by status</h2>
+      <p class="mt-0.5 text-xs text-muted"><%= placed %>, cancelled included.</p>
+      <dl class="mt-3 divide-y divide-line">
+        <% Order.statuses.each_key do |status| %>
+          <div class="flex items-center justify-between py-2">
+            <dt><%= dashboard_status_badge(status) %></dt>
+            <dd class="text-sm font-semibold tabular-nums"><%= @stats.status_counts.fetch(status) %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <h3 class="mt-5 font-display text-base font-semibold text-ink">Pickup and delivery</h3>
+      <p class="mt-0.5 text-xs text-muted"><%= placed %>, cancelled left out.</p>
+      <dl class="mt-3 divide-y divide-line">
+        <% @stats.fulfillment_counts.each do |type, count| %>
+          <div class="flex items-center justify-between py-2 text-sm">
+            <dt class="text-ink"><%= type.humanize %></dt>
+            <dd class="font-semibold tabular-nums"><%= count %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+  </div>
+
+  <% if @stats.daily? %>
+    <section class="card overflow-hidden" aria-labelledby="daily_title">
+      <h2 id="daily_title" class="px-5 pt-5 pb-3 font-display text-lg font-semibold text-ink">Day by day</h2>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col" class="text-right">Orders placed</th>
+              <th scope="col" class="text-right">Sales completed</th>
+              <th scope="col" class="hidden w-2/5 sm:table-cell"><span class="sr-only">Sales compared with the best day</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% best_day_sales = @stats.best_day_sales_cents %>
+            <% @stats.days.reverse_each do |day| %>
+              <tr>
+                <th scope="row" class="font-normal whitespace-nowrap tabular-nums"><%= l(day.date, format: Admin::DashboardHelper::DAY_FORMAT) %></th>
+                <td class="text-right tabular-nums"><%= day.orders_count %></td>
+                <td class="text-right tabular-nums"><%= format_price(day.sales_cents) %></td>
+                <%# Hidden on phones, where it would squeeze the numbers. %>
+                <td class="hidden sm:table-cell">
+                  <%# The numbers are in the row already, so the bar is only decoration for sighted users. %>
+                  <div class="h-2 rounded-full bg-sunken" aria-hidden="true">
+                    <div class="h-2 rounded-full bg-primary" style="width: <%= dashboard_bar_percent(day.sales_cents, best_day_sales) %>%"></div>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="space-y-3" aria-labelledby="recent_title">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="recent_title" class="section-title">Recent orders</h2>
+      <%= link_to "All orders", admin_orders_path, class: "link text-sm" %>
+    </div>
+    <% if @stats.recent_orders.any? %>
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table min-w-140">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Placed</th>
+                <th scope="col" class="text-right">Total</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @stats.recent_orders.each do |order| %>
+                <tr>
+                  <th scope="row" class="font-normal whitespace-nowrap">
+                    <%= link_to order.order_number, admin_order_path(order), class: "link font-semibold tabular-nums" %>
+                  </th>
+                  <td class="whitespace-nowrap"><%= order.customer_name %></td>
+                  <td class="whitespace-nowrap tabular-nums text-muted"><%= l(order.placed_at, format: :short) %></td>
+                  <td class="text-right font-medium tabular-nums"><%= format_price(order.total_cents) %></td>
+                  <td><%= order_status_badge(order) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% else %>
+      <%= render "shared/empty_state", message: "No orders yet.", hint: "New orders will show here as customers check out." %>
+    <% end %>
+  </section>
 </section>

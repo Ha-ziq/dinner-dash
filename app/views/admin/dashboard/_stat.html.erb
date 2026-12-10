@@ -1,0 +1,14 @@
+<%# locals: (label:, value:, hint:, path: nil, highlight: false) %>
+<%# One number block in the top row. With a path the whole block is a link (used by "Waiting orders"). %>
+<% classes = class_names("card block p-5", "border-warning/40 bg-warning-soft/40" => highlight,
+  "focus-ring transition-colors hover:border-ink/30" => path) %>
+<% content = capture do %>
+  <p class="text-sm font-medium text-muted"><%= label %></p>
+  <p class="mt-1 font-display text-3xl font-semibold text-ink tabular-nums"><%= value %></p>
+  <p class="mt-1 text-xs text-muted"><%= hint %></p>
+<% end %>
+<% if path %>
+  <%= link_to content, path, class: classes %>
+<% else %>
+  <%= tag.div content, class: classes %>
+<% end %>

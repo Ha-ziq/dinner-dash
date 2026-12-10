@@ -1,0 +1,75 @@
+<% content_for :title, "Orders" %>
+<% content_for :full_width, true %>
+
+<section class="space-y-6">
+  <%= render "shared/page_header", title: "Orders", description: "Find an order and move it through the kitchen." %>
+
+  <%# One GET form for search and tabs, so both stay in sync. Results load into the frame below. %>
+  <%= form_with url: admin_orders_path, method: :get, class: "space-y-4",
+    data: { controller: "search", turbo_frame: "orders_results", turbo_action: "advance" } do |form| %>
+    <div class="flex">
+      <%= form.label :q, "Search orders", class: "sr-only" %>
+      <div class="relative flex-1">
+        <%= icon(:search, classes: "pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted") %>
+        <%= form.search_field :q, value: @query, maxlength: Admin::OrdersController::SEARCH_MAX_LENGTH, autocomplete: "off",
+          placeholder: "Order number, customer name or email",
+          class: "field mt-0 rounded-r-none pl-11", data: { action: "input->search#submitLater" } %>
+      </div>
+      <%= form.submit "Search", name: nil, class: "btn btn-dark min-h-11 rounded-l-none" %>
+    </div>
+
+    <%# min-w-0: a fieldset is as wide as its content by default, which would stop the chips scrolling on mobile. %>
+    <fieldset class="min-w-0">
+      <legend class="sr-only">Status</legend>
+      <div class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+        <% [ [ "All", "", "all" ], *Order.statuses.keys.map { |status| [ status.humanize, status, status ] } ].each do |label, value, count_key| %>
+          <label class="chip gap-2">
+            <%= form.radio_button :status, value, checked: @status.to_s == value, class: "sr-only",
+              data: { action: "change->search#submitNow" } %>
+            <%= label %>
+            <span id="status_count_<%= count_key %>" class="tabular-nums opacity-75"><%= @status_counts.fetch(count_key) %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <%# target _top: order links and quick actions inside the frame act on the whole page. %>
+  <%= turbo_frame_tag "orders_results", target: "_top", class: "block space-y-4", data: { turbo_action: "advance" } do %>
+    <% if @orders.any? %>
+      <p class="text-sm text-muted tabular-nums" role="status">
+        <%= pluralize(@pagy.count, "order") %><%= " for '#{@query}'" if @query.present? %>
+      </p>
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="table min-w-180">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Fulfillment</th>
+                <th scope="col" class="text-right">Items</th>
+                <th scope="col" class="text-right">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-right">Next step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @orders.each do |order| %>
+                <%= render "admin/orders/row", order:, item_count: @item_counts.fetch(order.id, 0) %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%= render "shared/pagination", pagy: @pagy, label: "Order pages" %>
+    <% elsif @query.present? %>
+      <%= render "shared/empty_state", message: "No orders match '#{@query}'.",
+        hint: "Search by order number, customer name or email.",
+        action: link_to("Clear search", admin_orders_path(status: @status), class: "btn btn-secondary") %>
+    <% else %>
+      <%= render "shared/empty_state", message: admin_orders_empty_message(@status) %>
+    <% end %>
+  <% end %>
+</section>

@@ -1,0 +1,3 @@
+<%# locals: (order:) %>
+<%# The badge in the order page header. Replaced by Turbo Stream after a status change. %>
+<%= tag.span order_status_badge(order), id: dom_id(order, :status_badge) %>

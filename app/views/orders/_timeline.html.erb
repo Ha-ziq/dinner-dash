@@ -1,35 +1,8 @@
 <%# locals: (order:) %>
-<%# Each step says its state in words ("Now", a time, "Not yet"), so the timeline never relies on color alone. %>
 <section class="card space-y-5 p-6" aria-labelledby="order-status-heading">
   <h2 id="order-status-heading" class="font-display text-lg font-semibold text-ink">Status</h2>
 
-  <% steps = order_timeline_steps(order) %>
-  <ol role="list">
-    <% steps.each do |step| %>
-      <%= tag.li class: "relative flex gap-3 pb-5 last:pb-0", aria: { current: ("step" if step.state == :current) } do %>
-        <% unless step == steps.last %>
-          <span class="absolute bottom-0 left-2.5 top-6 w-px bg-line" aria-hidden="true"></span>
-        <% end %>
-        <% case step.state %>
-        <% when :done %>
-          <%= icon(:check_circle, classes: "relative size-5 shrink-0 text-success") %>
-        <% when :current %>
-          <span class="relative mt-0.5 size-5 shrink-0 rounded-full border-[5px] border-primary bg-surface" aria-hidden="true"></span>
-        <% else %>
-          <span class="relative mt-0.5 size-5 shrink-0 rounded-full border-2 border-line bg-surface" aria-hidden="true"></span>
-        <% end %>
-        <div class="text-sm">
-          <p class="<%= step.state == :upcoming ? 'text-muted' : 'font-semibold text-ink' %>">
-            <%= step.label %>
-            <% if step.state == :current %>
-              <span class="ml-1 text-xs font-medium text-primary-hover">Now</span>
-            <% end %>
-          </p>
-          <p class="text-muted tabular-nums"><%= step.time ? l(step.time, format: :long) : "Not yet" %></p>
-        </div>
-      <% end %>
-    <% end %>
-  </ol>
+  <%= render "orders/status_steps", order: %>
 
   <% if policy(order).cancel? %>
     <div class="border-t border-line pt-4">

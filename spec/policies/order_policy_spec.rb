@@ -49,6 +49,19 @@ RSpec.describe OrderPolicy do
     end
   end
 
+  describe "#update_status?" do
+    %i[ordered preparing completed cancelled].each do |status|
+      it "allows only admins for a #{status} order (the service checks the move itself)" do
+        order = order_with_status(status)
+
+        expect(described_class.new(admin, order).update_status?).to be(true)
+        expect(described_class.new(owner, order).update_status?).to be(false)
+        expect(described_class.new(other_customer, order).update_status?).to be(false)
+        expect(described_class.new(nil, order).update_status?).to be(false)
+      end
+    end
+  end
+
   describe "Scope" do
     let!(:own_order) { order_with_status(:ordered) }
     let!(:other_order) { create(:order, :with_items, user: other_customer) }

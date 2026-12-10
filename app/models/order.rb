@@ -48,6 +48,30 @@ class Order < ApplicationRecord
   scope :recent, -> { order(placed_at: :desc, id: :desc) }
   # Unknown statuses fall back to all orders so bad filter input never raises.
   scope :with_status, ->(status) { statuses.key?(status.to_s) ? where(status:) : all }
+  # Admin search on order number, customer name and the account email. Wildcards typed by the
+  # admin (% and _) are escaped, so they match themselves.
+  scope :search, lambda { |term|
+    if term.present?
+      pattern = "%#{sanitize_sql_like(term.to_s)}%"
+      joins(:user).where(
+        "orders.order_number ILIKE :pattern OR orders.customer_name ILIKE :pattern OR users.email ILIKE :pattern",
+        pattern:
+      )
+    else
+      all
+    end
+  }
+
+  # Orders per status plus "all", from one GROUP BY query. Statuses with no orders count 0.
+  def self.count_by_status
+    counts = group(:status).count
+    statuses.keys.index_with { |status| counts.fetch(status, 0) }.merge("all" => counts.values.sum)
+  end
+
+  # { order_id => total quantity } for a page of orders, in one grouped query instead of one per row.
+  def self.item_counts_for(orders)
+    OrderItem.where(order_id: orders.map(&:id)).group(:order_id).sum(:quantity)
+  end
 
   def self.delivery_fee_cents_for(fulfillment_type)
     fulfillment_type.to_s == "delivery" ? Rails.configuration.x.dinner_dash.delivery_fee_cents : 0

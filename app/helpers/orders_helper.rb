@@ -22,6 +22,12 @@ module OrdersHelper
     CANCEL_BLOCKED_REASONS[order.status]
   end
 
+  # The delivery address on separate lines. safe_join escapes every part.
+  def order_address(order)
+    city_line = [ order.city, order.postal_code ].compact.join(" ")
+    safe_join([ order.address_line1, order.address_line2, city_line ].compact_blank, tag.br)
+  end
+
   private
 
   def timeline_state(order, status, time)

@@ -1,0 +1,89 @@
+<% content_for :title, "Order #{@order.order_number}" %>
+
+<div class="space-y-6">
+  <%= render "shared/page_header", title: "Order #{@order.order_number}",
+    description: "Placed #{l(@order.placed_at, format: :long)}",
+    action: render("admin/orders/status_badge", order: @order),
+    back_path: admin_orders_path(order_list_filters), back_label: "Back to orders" %>
+
+  <% if @order.notes.present? %>
+    <section class="rounded-xl border border-warning/30 bg-warning-soft p-4" aria-labelledby="order-notes-heading">
+      <h2 id="order-notes-heading" class="text-sm font-semibold text-warning">Customer notes</h2>
+      <p class="mt-1 whitespace-pre-line text-ink"><%= @order.notes %></p>
+    </section>
+  <% end %>
+
+  <div class="grid items-start gap-6 lg:grid-cols-3">
+    <section class="card overflow-hidden lg:col-span-2" aria-labelledby="order-items-heading">
+      <h2 id="order-items-heading" class="px-6 pt-6 pb-4 font-display text-lg font-semibold text-ink">Items</h2>
+      <div class="overflow-x-auto">
+        <table class="table min-w-120">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col" class="text-right">Qty</th>
+              <th scope="col" class="text-right">Unit price</th>
+              <th scope="col" class="text-right">Line total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @order.order_items.each do |order_item| %>
+              <tr>
+                <th scope="row" class="font-medium text-ink"><%= order_item.item_name %></th>
+                <td class="text-right tabular-nums"><%= order_item.quantity %></td>
+                <td class="text-right tabular-nums"><%= format_price(order_item.unit_price_cents) %></td>
+                <td class="text-right font-semibold tabular-nums"><%= format_price(order_item.line_total_cents) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="border-t border-line p-6">
+        <%= render "orders/totals", subtotal: format_price(@order.subtotal_cents),
+          fee: @order.delivery_fee_cents.zero? ? "Free" : format_price(@order.delivery_fee_cents),
+          total: format_price(@order.total_cents) %>
+      </div>
+    </section>
+
+    <div class="space-y-6">
+      <%= render "admin/orders/status_card", order: @order %>
+
+      <section class="card space-y-4 p-6" aria-labelledby="order-customer-heading">
+        <h2 id="order-customer-heading" class="font-display text-lg font-semibold text-ink">Customer</h2>
+        <dl class="space-y-3 text-sm">
+          <div>
+            <dt class="text-muted">Name</dt>
+            <dd class="text-ink"><%= @order.customer_name %></dd>
+          </div>
+          <div>
+            <dt class="text-muted">Email</dt>
+            <dd class="break-all text-ink"><%= mail_to @order.user.email, class: "link" %></dd>
+          </div>
+          <div>
+            <dt class="text-muted">Phone</dt>
+            <dd class="text-ink tabular-nums"><%= @order.phone %></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card space-y-4 p-6" aria-labelledby="order-fulfillment-heading">
+        <h2 id="order-fulfillment-heading" class="font-display text-lg font-semibold text-ink">Fulfillment</h2>
+        <dl class="space-y-3 text-sm">
+          <div>
+            <dt class="text-muted">Type</dt>
+            <dd class="text-ink"><%= @order.fulfillment_type.humanize %></dd>
+          </div>
+          <div>
+            <% if @order.delivery? %>
+              <dt class="text-muted">Deliver to</dt>
+              <dd class="text-ink"><%= order_address(@order) %></dd>
+            <% else %>
+              <dt class="text-muted">Pickup</dt>
+              <dd class="text-ink">The customer collects the order from the restaurant.</dd>
+            <% end %>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </div>
+</div>

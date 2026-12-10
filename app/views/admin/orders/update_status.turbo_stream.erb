@@ -1,0 +1,10 @@
+<%# Sent after every status change, good or bad. The service reloaded the order, so every part shows the saved status. %>
+<%# Targets that are not on the current page (list or order page) are skipped by Turbo. %>
+<%= turbo_stream.append "flash_messages", partial: "shared/toast", locals: { type: @message_type, message: @message } %>
+<%= turbo_stream.replace dom_id(@order, :status_badge), partial: "admin/orders/status_badge", locals: { order: @order } %>
+<%= turbo_stream.replace dom_id(@order, :status_card), partial: "admin/orders/status_card", locals: { order: @order } %>
+<%= turbo_stream.replace dom_id(@order, :list_status), partial: "admin/orders/list_status", locals: { order: @order } %>
+<%= turbo_stream.replace dom_id(@order, :quick_action), partial: "admin/orders/quick_action", locals: { order: @order } %>
+<% @status_counts.each do |status, count| %>
+  <%= turbo_stream.update "status_count_#{status}", count.to_s %>
+<% end %>

@@ -13,6 +13,12 @@ class OrderPolicy < ApplicationPolicy
     owner? && record.ordered?
   end
 
+  # Only admins move orders through the kitchen. Whether the move itself is allowed
+  # is checked by Orders::ChangeStatus, so a bad move gets a clear message instead of "not allowed".
+  def update_status?
+    admin?
+  end
+
   private
 
   def admin?

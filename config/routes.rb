@@ -18,6 +18,9 @@ Rails.application.routes.draw do
         patch :restore
       end
     end
+    resources :orders, only: [ :index, :show ] do
+      member { patch :update_status }
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

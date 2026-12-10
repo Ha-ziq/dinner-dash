@@ -1,0 +1,9 @@
+<%# locals: (order:) %>
+<%# Replaced by Turbo Stream after a status change. Completed and cancelled orders have no next step. %>
+<%= tag.td id: dom_id(order, :quick_action), class: "text-right" do %>
+  <% if (next_status = quick_action_status(order)) %>
+    <%= button_to order_status_action_label(next_status), update_status_admin_order_path(order),
+      method: :patch, params: { status: next_status }, form: { class: "inline" },
+      class: "btn btn-secondary btn-sm whitespace-nowrap", data: { turbo_submits_with: "Saving..." } %>
+  <% end %>
+<% end %>

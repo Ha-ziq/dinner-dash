@@ -1,0 +1,16 @@
+<%# locals: (order:, item_count:) %>
+<tr>
+  <th scope="row" class="font-normal whitespace-nowrap">
+    <%= link_to order.order_number, admin_order_path(order, order_list_filters), class: "link font-semibold tabular-nums" %>
+    <span class="mt-0.5 block text-xs text-muted tabular-nums">Placed <%= l(order.placed_at, format: :short) %></span>
+  </th>
+  <td>
+    <span class="block font-medium text-ink"><%= order.customer_name %></span>
+    <span class="block text-xs text-muted"><%= order.user.email %></span>
+  </td>
+  <td><%= order.fulfillment_type.humanize %></td>
+  <td class="text-right tabular-nums"><%= item_count %></td>
+  <td class="text-right font-medium tabular-nums"><%= format_price(order.total_cents) %></td>
+  <%= render "admin/orders/list_status", order: %>
+  <%= render "admin/orders/quick_action", order: %>
+</tr>

@@ -126,7 +126,7 @@ Defined in `@layer components`. Add utilities next to them for one-off tweaks, f
 
 - Left sidebar in forest, 256px, sticky on desktop: brand + "Admin" tag, a "Manage" label, nav links with icons, "View storefront" pinned to the bottom. Links not built yet show greyed out with a "soon" pill.
 - Top bar: white, avatar, admin name, "Log out" ghost button.
-- Content: `max-w-6xl`. Every page starts with `shared/_page_header`. Lists are tables; forms are cards.
+- Content: `max-w-6xl`. A page with a wide data table (the orders list) sets `content_for :full_width, true` to use the whole width instead. Every page starts with `shared/_page_header`. Lists are tables; forms are cards.
 - Admin forms with many fields use a 3-column grid on large screens: main details card spanning 2 columns, side cards (Photo, Availability) in the third. Submit and Cancel go below, left aligned.
 
 ### 4.3 Responsive

@@ -1,0 +1,28 @@
+<%# locals: (order:) %>
+<%# Timeline plus one button per allowed next status. Replaced by Turbo Stream after a status change. %>
+<%= tag.section id: dom_id(order, :status_card), class: "card space-y-5 p-6", aria: { labelledby: "order-status-heading" } do %>
+  <h2 id="order-status-heading" class="font-display text-lg font-semibold text-ink">Status</h2>
+
+  <%= render "orders/status_steps", order: %>
+
+  <div class="border-t border-line pt-4">
+    <% if order.next_statuses.any? %>
+      <div class="flex flex-col gap-2">
+        <% order.next_statuses.each do |status| %>
+          <% if status == "cancelled" %>
+            <%= button_to order_status_action_label(status), update_status_admin_order_path(order),
+              method: :patch, params: { status: }, class: "btn btn-danger w-full",
+              form: { data: { turbo_confirm: "Cancel this order? The customer will be notified.", confirm_button: "Cancel order" } },
+              data: { turbo_submits_with: "Cancelling..." } %>
+          <% else %>
+            <%= button_to order_status_action_label(status), update_status_admin_order_path(order),
+              method: :patch, params: { status: }, class: "btn btn-primary w-full",
+              data: { turbo_submits_with: "Saving..." } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-muted">This order is <%= order.status.humanize.downcase %>. Its status can no longer change.</p>
+    <% end %>
+  </div>
+<% end %>

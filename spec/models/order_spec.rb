@@ -133,6 +133,48 @@ RSpec.describe Order do
       expect(described_class.with_status("preparing")).to eq([ preparing ])
       expect(described_class.with_status("unknown")).to contain_exactly(ordered, preparing)
     end
+
+    describe ".search" do
+      let!(:robin) do
+        create(:order, :with_items, customer_name: "Robin Buyer", user: create(:user, email: "robin@example.test"))
+      end
+      let!(:kim) { create(:order, :with_items, customer_name: "Kim_Lee 100%", user: create(:user, email: "kim@example.test")) }
+
+      it "matches order number, customer name or email, ignoring case" do
+        expect(described_class.search(robin.order_number.downcase)).to eq([ robin ])
+        expect(described_class.search("robin b")).to eq([ robin ])
+        expect(described_class.search("KIM@EXAMPLE")).to eq([ kim ])
+      end
+
+      it "treats % and _ as plain characters" do
+        expect(described_class.search("100%")).to eq([ kim ])
+        expect(described_class.search("m_L")).to eq([ kim ])
+        expect(described_class.search("n_B")).to be_empty
+      end
+
+      it "returns every order for a blank term" do
+        expect(described_class.search(" ")).to contain_exactly(robin, kim)
+        expect(described_class.search(nil)).to contain_exactly(robin, kim)
+      end
+    end
+
+    it "counts orders per status plus all, with 0 for empty statuses" do
+      create_list(:order, 2, :with_items)
+      create(:order, :with_items, :cancelled)
+
+      expect(described_class.count_by_status)
+        .to eq("ordered" => 2, "preparing" => 0, "completed" => 0, "cancelled" => 1, "all" => 3)
+      expect(described_class.where(status: :cancelled).count_by_status["all"]).to eq(1)
+    end
+
+    it "sums item quantities per order" do
+      first = create(:order, :with_items, items_count: 3)
+      second = create(:order, :with_items, items_count: 1)
+      line = second.order_items.first
+      line.update_columns(quantity: 4, line_total_cents: line.unit_price_cents * 4)
+
+      expect(described_class.item_counts_for([ first, second ])).to eq(first.id => 3, second.id => 4)
+    end
   end
 
   describe "status transitions" do

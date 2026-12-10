@@ -49,11 +49,7 @@
         >
           <p class="px-3 pb-1 pt-2 text-[11px] font-semibold tracking-[0.14em] text-cream/50 uppercase md:pt-0">Manage</p>
           <%= admin_nav_link "Dashboard", admin_root_path, icon_name: :dashboard, section: "admin/dashboard" %>
-          <span class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-cream/45">
-            <%= icon(:receipt, classes: "size-5 shrink-0") %>
-            Orders
-            <span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[11px]">soon</span>
-          </span>
+          <%= admin_nav_link "Orders", admin_orders_path, icon_name: :receipt, section: "admin/orders" %>
           <%= admin_nav_link "Items", admin_items_path, icon_name: :bowl, section: "admin/items" %>
           <%= admin_nav_link "Categories", admin_categories_path, icon_name: :tag, section: "admin/categories" %>
 
@@ -76,7 +72,8 @@
           <% end %>
         </header>
         <%= render "shared/flash" %>
-        <main id="main-content" class="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-10">
+        <%# Pages with wide tables set content_for :full_width to use the whole screen instead of max-w-6xl. %>
+        <main id="main-content" class="<%= class_names('mx-auto px-4 py-8 md:px-8 md:py-10', 'max-w-6xl' => !content_for?(:full_width)) %>">
           <%= yield %>
         </main>
       </div>

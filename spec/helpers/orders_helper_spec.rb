@@ -42,4 +42,12 @@ RSpec.describe OrdersHelper, type: :helper do
       expect(helper.cancel_blocked_reason(build(:order, :cancelled))).to be_nil
     end
   end
+
+  describe "#order_address" do
+    it "puts the address on separate lines and escapes it" do
+      order = build(:order, address_line1: "1 <b>Main</b> St", address_line2: nil, city: "Lahore", postal_code: "54000")
+
+      expect(helper.order_address(order)).to eq("1 &lt;b&gt;Main&lt;/b&gt; St<br>Lahore 54000")
+    end
+  end
 end

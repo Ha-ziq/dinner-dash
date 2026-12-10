@@ -13,3 +13,7 @@ production:
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
+  # Every night at 4am restaurant time (the server clock may be UTC, so the zone is explicit).
+  purge_stale_guest_carts:
+    class: PurgeStaleCartsJob
+    schedule: "0 4 * * * Asia/Karachi"

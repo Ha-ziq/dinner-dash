@@ -37,8 +37,7 @@ The header shows a live item count and small screens get a sticky "View cart (N)
 ## 5. Decisions and assumptions
 - No Pundit policy for carts: every line is loaded through `current_cart`, which is the access check (as the requirement says).
 - The guest cart page stores itself as the return path (`store_location_for`), so logging in from the cart comes back to it.
-- The "Checkout" button is shown disabled for logged in customers until feature 07 builds checkout.
-- Removing a line has no confirm step: it is easy to undo by adding the item again.
+- The "Checkout" button is shown disabled for logged in customers until feature 07 builds checkout. Removing a line has no confirm step: it is easy to undo by adding the item again.
 - The mobile bar is hidden on the cart page (the summary shows the same numbers). `carts:purge_stale` logs its count instead of using `puts`.
 
 ## 6. Tests
@@ -58,3 +57,4 @@ Carts are stored in the database: one per user, or one per guest found by a rand
 ## Later changes
 2026-12-09: Feature 07 turned the disabled "Checkout" button into a link to `/checkout/new` (still disabled while a line is blocked), added `Cart#checkout_problem`, `reload_lines` and `clear!`, and hid the mobile bar with `content_for :hide_mobile_cart_bar` instead of `current_page?(cart_path)`.
 2026-12-10: Feature 12 found a cart line was wider than a 360px screen (stepper, total and Remove in one row). The controls row now wraps on phones and the lines column has `min-w-0`; from `sm` it is one row again.
+2026-12-10: The purge now lives in `PurgeStaleCartsJob`; the rake task runs it with `perform_now`, and Solid Queue runs it every night at 4am Karachi time in production (`config/recurring.yml`). Spec: `spec/jobs/purge_stale_carts_job_spec.rb`.

@@ -186,9 +186,12 @@ None. Feature 01 has no earlier implementation documents to update.
 
 ## 16. Known limitations and follow ups
 
-- Complete the responsive and keyboard UI checklist in the browser.
+All follow ups are closed (2026-12-10); the original list is kept below for history.
+
+- Complete the responsive and keyboard UI checklist in the browser. Done: feature 12 audited every page at 360, 768 and 1280px and with the keyboard.
 - The current Ruby installation emits libvips plugin warnings. Install the full Windows libvips package before using image variants.
-- No authentication, authorization, menu, cart, or order behavior was added.
+- No authentication, authorization, menu, cart, or order behavior was added. Done: features 02 to 12 built them.
+- libvips update: image variants work (confirmed in feature 04; `ruby-vips` added in feature 12). The remaining warnings name optional loaders (HEIF, JPEG XL, ImageMagick, OpenSlide, PDF) that the app never uses: uploads are PNG, JPEG or WebP only. They are harmless and need no action.
 
 ## Change log
 
@@ -197,3 +200,4 @@ None. Feature 01 has no earlier implementation documents to update.
 - 2026-12-08: Feature 05 removed the placeholder `HomeController`, its view, and `spec/requests/home_spec.rb`; the root route now serves the storefront menu.
 - 2026-12-08: UI redesign. New theme tokens (`sunken`, `cream`, `forest`, `blush`, soft status colors; `success` and `warning` darkened for AA contrast), a system serif `font-display`, shared component classes in `app/assets/tailwind/application.css`, `UiHelper#icon`/`brand_mark`, and restyled layout, header, footer, toasts and 404/422/500 pages. See `docs/ui-guidelines.md`.
 - 2026-12-10: Feature 12 removed the unused `jbuilder` gem, the unused PWA views (`app/views/pwa/`) and their commented routes, upgraded `image_processing` to 2.3 (security advisory) and added `ruby-vips`, which 2.x no longer installs itself. `400.html` and `406-unsupported-browser.html` now use the branded error template. `.gitignore` now ignores `/config/*.key`. Page titles are built in the layouts ("Menu | Dinner Dash").
+- 2026-12-10: Closed the follow ups (see section 16) and marked the feature done in INDEX.md.

@@ -1,7 +1,7 @@
 namespace :carts do
   desc "Delete guest carts that have not changed for the number of days in guest_cart_expiry_days"
   task purge_stale: :environment do
-    purged = Cart.purge_stale_guest_carts
-    Rails.logger.info("carts:purge_stale deleted #{purged} stale guest carts")
+    # Same code as the nightly scheduled job, run right now in this process.
+    PurgeStaleCartsJob.perform_now
   end
 end

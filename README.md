@@ -95,7 +95,7 @@ After running a migration, run `ruby bin/rails db:test:prepare` before `bundle e
 ruby bin/rails carts:purge_stale
 ```
 
-Deletes guest carts that have not changed for 30 days (`guest_cart_expiry_days`). Scheduling it is not set up yet.
+Deletes guest carts that have not changed for 30 days (`guest_cart_expiry_days`). In production Solid Queue runs the same cleanup every night at 4am Karachi time (`config/recurring.yml`), as long as the job worker is running.
 
 ## Folder map
 
@@ -121,4 +121,4 @@ Put screenshots for the presentation in `docs/screenshots/`.
 
 ## Project documentation
 
-Start with `docs/PROJECT_WALKTHROUGH.md` for an overview of the whole app. `docs/architecture.md` describes the current code, `docs/implementation/` has one note per feature, and `docs/instructions.md` explains how the project is built.
+`docs/architecture.md` describes the current code, `docs/implementation/` has one note per feature, and `docs/instructions.md` explains how the project is built.

@@ -79,7 +79,7 @@ Create `config/initializers/dinner_dash.rb` using `Rails.configuration.x.dinner_
 - `README.md`: project description, requirements (Ruby, PostgreSQL, libvips), setup steps (`bin/setup`), how to run (`bin/dev`), how to test, folder map for `docs/`.
 - `.gitignore` covers `.env`, `master.key`, `storage/`, `tmp/`.
 - `config/environments/development.rb`: letter_opener delivery method, `action_mailer.default_url_options`. Test env: `:test` delivery.
-- RuboCop config is present and the whole project passes.
+- RuboCop config committed and the whole project passes.
 
 ## Acceptance criteria
 

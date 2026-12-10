@@ -9,6 +9,8 @@
 
 # Ignore all environment files.
 /.env*
+# The template has no secrets, so it is shared.
+!/.env.example
 
 # Ignore the key that decrypts config/credentials.yml.enc. Share it outside Git.
 /config/*.key

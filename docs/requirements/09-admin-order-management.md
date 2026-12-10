@@ -56,8 +56,8 @@ end
 
 ## Acceptance criteria
 
-- [x] Admin can find any order and move it through the allowed statuses only.
-- [x] Customers and guests cannot reach any admin order URL.
-- [x] Turbo updates happen without full reloads and the UI always shows the real status.
-- [x] Passes the UI checklist (dense admin style).
-- [x] Documentation step done: `docs/implementation/09-admin-order-management.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [ ] Admin can find any order and move it through the allowed statuses only.
+- [ ] Customers and guests cannot reach any admin order URL.
+- [ ] Turbo updates happen without full reloads and the UI always shows the real status.
+- [ ] Passes the UI checklist (dense admin style).
+- [ ] Documentation step done: `docs/implementation/09-admin-order-management.md`, `INDEX.md`, `architecture.md`, end-of-task report.

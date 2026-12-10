@@ -67,6 +67,9 @@ end
 group :development do
   gem "letter_opener"
 
+  # Loads local secrets (SMTP login) from the git-ignored .env file into ENV
+  gem "dotenv"
+
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end

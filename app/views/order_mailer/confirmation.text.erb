@@ -1,0 +1,6 @@
+Order <%= @order.order_number %>
+Your order is placed
+
+Thanks, <%= @order.customer_name %>. We will email you when the kitchen starts preparing it.
+
+<%= render "details", order: @order %>

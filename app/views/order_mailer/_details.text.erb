@@ -1,0 +1,18 @@
+<%# locals: (order:) -%>
+<%= fulfillment_email_heading(order) %>:
+<% if order.delivery? -%>
+<%= order_address_lines(order).join("\n") %>
+<% else -%>
+<%= pickup_email_note %>
+<% end -%>
+
+Items:
+<% order.order_items.each do |order_item| -%>
+<%= order_item.quantity %> x <%= order_item.item_name %> (<%= format_price(order_item.unit_price_cents) %> each): <%= format_price(order_item.line_total_cents) %>
+<% end -%>
+
+Subtotal: <%= format_price(order.subtotal_cents) %>
+Delivery fee: <%= format_fee(order.delivery_fee_cents) %>
+Total: <%= format_price(order.total_cents) %>
+
+View your order: <%= order_url(order) %>

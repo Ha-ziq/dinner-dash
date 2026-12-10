@@ -1,0 +1,38 @@
+<%# locals: (order:) %>
+<%# Fulfillment, items, totals and the link to the order page. Shared by both order emails. %>
+<h2 style="<%= email_style(:section) %>"><%= fulfillment_email_heading(order) %></h2>
+<p style="<%= email_style(:text) %>">
+  <%= order.delivery? ? order_address(order) : pickup_email_note %>
+</p>
+
+<h2 style="<%= email_style(:section) %>">Items</h2>
+<table role="presentation" cellpadding="0" cellspacing="0" style="<%= email_style(:table) %>">
+  <% order.order_items.each do |order_item| %>
+    <tr>
+      <td style="<%= email_style(:cell) %>">
+        <%= order_item.item_name %><br>
+        <span style="<%= email_style(:muted) %>"><%= order_item.quantity %> &times; <%= format_price(order_item.unit_price_cents) %></span>
+      </td>
+      <td style="<%= email_style(:amount_cell) %>"><%= format_price(order_item.line_total_cents) %></td>
+    </tr>
+  <% end %>
+</table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" style="<%= email_style(:table) %>margin-top:12px;">
+  <tr>
+    <td style="<%= email_style(:sum_label) %>">Subtotal</td>
+    <td style="<%= email_style(:sum_amount) %>"><%= format_price(order.subtotal_cents) %></td>
+  </tr>
+  <tr>
+    <td style="<%= email_style(:sum_label) %>">Delivery fee</td>
+    <td style="<%= email_style(:sum_amount) %>"><%= format_fee(order.delivery_fee_cents) %></td>
+  </tr>
+  <tr>
+    <td style="<%= email_style(:total_label) %>">Total</td>
+    <td style="<%= email_style(:total_amount) %>"><%= format_price(order.total_cents) %></td>
+  </tr>
+</table>
+
+<p style="<%= email_style(:button_row) %>">
+  <%= link_to "View your order", order_url(order), style: email_style(:button) %>
+</p>

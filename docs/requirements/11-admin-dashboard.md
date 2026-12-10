@@ -21,15 +21,13 @@ Create `Dashboard::Stats` (in `app/queries/dashboard/stats.rb`) that takes a `ra
 |---|---|
 | Waiting orders | count of orders with status `ordered` (all time, always shown first, links to the orders list filtered by `ordered`) |
 | Orders in range | count of orders placed in the range (excluding cancelled) |
-| Sales in range | sum of `total_cents` of **completed** orders, counted on the day they were **completed** (`completed_at` in the range). Label it "Sales" (there are no payments yet, so not "revenue") |
-| Average order value | sales divided by the number of orders completed in the range, 0 when none |
+| Sales in range | sum of `total_cents` of non cancelled orders placed in the range. Label it "Sales" (there are no payments yet, so not "revenue") |
+| Average order value | sales divided by orders, 0 when no orders |
 | Status breakdown | count per status in the range |
 | Pickup vs delivery | counts in the range |
-| Top items | top 5 items by quantity sold in the range (from `order_items` of orders completed in the range), with quantity and sales |
+| Top items | top 5 items by quantity sold in the range (from `order_items`, non cancelled orders), with quantity and sales |
 | Recent orders | last 10 orders (any status) with link to each |
-| Daily table | for `7_days` and `30_days`: one row per day with orders placed that day (not cancelled), sales completed that day, and a CSS bar scaled to the best sales day |
-
-Changed 2026-12-10 by the developer: sales, average, top items and daily sales count completed orders on the day they were completed (they first counted non cancelled orders on the day they were placed). Orders, status breakdown and pickup vs delivery still count orders placed in the range.
+| Daily table | for `7_days` and `30_days`: one row per day with orders count, sales, and a CSS bar scaled to the best day |
 
 ## Page
 

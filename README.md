@@ -10,8 +10,9 @@ Dinner Dash is an online ordering app for a single restaurant, built with Ruby o
 - Customer order history with a status timeline and cancellation while an order is still "ordered".
 - Admin area: categories, items with photos (retire instead of delete), order list with search and status tabs, status changes without page reloads, and a dashboard for today, the last 7 days or the last 30 days.
 - Accounts with sign up, log in, remember me, password reset by email and account settings.
+- Order emails: a confirmation when an order is placed and an email when it becomes preparing, completed or cancelled.
 
-Not included: payments (planned, see `docs/requirements/13-future-payments.md`) and order emails (feature 10, skipped for now).
+Not included: payments (planned, see `docs/requirements/13-future-payments.md`).
 
 ## Stack
 
@@ -56,7 +57,7 @@ The demo data has eight categories, 34 items with photos, and 7 orders for the s
 | Admin | `admin@dinnerdash.test` | `DinnerDash-Local-2026!` |
 | Sample customer | `customer@dinnerdash.test` | `DinnerDash-Local-2026!` |
 
-These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset emails open in Letter Opener in development.
+These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset and order emails open in Letter Opener in development. Previews of every order email are at `http://localhost:3000/rails/mailers`.
 
 ## Environment variables
 
@@ -68,6 +69,12 @@ These are public development accounts. Seeds outside development need `ADMIN_EMA
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by the seeds outside development |
 | `RAILS_MASTER_KEY` | Decrypts `config/credentials.yml.enc` when `config/master.key` is not present |
 | `RAILS_MAX_THREADS`, `PORT`, `CI` | Connection pool size, `bin/dev` port, eager loading in CI |
+| `APP_HOST`, `APP_PROTOCOL` | Production host and protocol (default `https`) for links in emails |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP login (Gmail address and App Password). Required in production; in development they switch Letter Opener to real email |
+| `SMTP_ADDRESS`, `SMTP_PORT` | SMTP server, default `smtp.gmail.com` and `587` |
+| `MAILER_FROM` | Sender address, e.g. `Dinner Dash <your.address@gmail.com>` |
+
+In development, put these in a `.env` file (copy `.env.example`; `.env` is git ignored and loaded by the dotenv gem). Leave `SMTP_USERNAME` empty to keep Letter Opener. If real email fails with `Net::OpenTimeout` in `log/development.log`, the network blocks mail ports (25, 465, 587); try another network such as a phone hotspot. Production runs email jobs with Solid Queue: start `bin/jobs` next to the web server, or set `SOLID_QUEUE_IN_PUMA=1`.
 
 App settings (restaurant name, currency, delivery fee, limits) live in `config/initializers/dinner_dash.rb`.
 

@@ -89,11 +89,11 @@ Idempotent seed of 4 categories (Starters, Mains, Desserts, Drinks) and about 16
 
 ## Acceptance criteria
 
-- [x] Admin can fully manage categories and items with images through the UI (request/system specs).
-- [x] Items cannot be deleted, only retired and restored.
-- [x] A category with items cannot be deleted.
-- [x] Prices are stored as cents and typed as decimals in the form.
-- [x] Image validation works, thumbnails render, no N+1 on the index (use `with_attached_image` and `includes(:category)`). Image validation and index checks pass; developer confirms image transformation works.
-- [x] Seeds create a usable demo menu.
-- [x] Admin UI uses the dense admin layout and UI tokens; developer confirms frontend and keyboard navigation work, and table-only horizontal scrolling on small screens is expected.
-- [x] Documentation step done: `docs/implementation/04-categories-and-items-admin.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [ ] Admin can fully manage categories and items with images through the UI.
+- [ ] Items cannot be deleted, only retired and restored.
+- [ ] A category with items cannot be deleted.
+- [ ] Prices are stored as cents and typed as decimals in the form.
+- [ ] Image validation works, thumbnails render, no N+1 on the index (use `with_attached_image` and `includes(:category)`).
+- [ ] Seeds create a usable demo menu.
+- [ ] Admin UI is dense, clear, follows the UI guidelines.
+- [ ] Documentation step done: `docs/implementation/04-categories-and-items-admin.md`, `INDEX.md`, `architecture.md`, end-of-task report.

@@ -110,6 +110,45 @@ RSpec.describe Orders::ChangeStatus do
     expect_unchanged(change(order, :cancelled, nil), order, "ordered")
   end
 
+  describe "status email" do
+    %w[ordered:preparing ordered:cancelled preparing:completed preparing:cancelled].each do |pair|
+      from, to = pair.split(":")
+
+      it "queues exactly one #{to} email when an admin moves an order from #{from}" do
+        order = order_with_status(from)
+
+        expect { change(order, to, admin) }
+          .to have_enqueued_mail(OrderMailer, :status_changed).with(order, to, "restaurant").once
+      end
+    end
+
+    it "queues one cancelled email that says the customer cancelled" do
+      order = order_with_status(:ordered)
+
+      expect { change(order, :cancelled, customer) }
+        .to have_enqueued_mail(OrderMailer, :status_changed).with(order, "cancelled", "customer").once
+    end
+
+    it "queues nothing when the change fails" do
+      expect { change(order_with_status(:completed), "cancelled", admin) }.not_to have_enqueued_mail
+      expect { change(order_with_status(:preparing), :cancelled, customer) }.not_to have_enqueued_mail
+      expect { change(order_with_status(:ordered), "shipped", admin) }.not_to have_enqueued_mail
+      expect { change(order_with_status(:ordered), :cancelled, nil) }.not_to have_enqueued_mail
+    end
+
+    it "still saves the change when the email fails" do
+      order = order_with_status(:ordered)
+      allow(OrderMailer).to receive(:status_changed).and_raise(StandardError, "mail server down")
+      allow(Rails.logger).to receive(:error)
+
+      result = change(order, :preparing, admin)
+
+      expect(result).to be_success
+      expect(order.reload.status).to eq("preparing")
+      expect(Rails.logger).to have_received(:error).with(/status_changed email for order #{order.id} not queued/)
+    end
+  end
+
   it "checks the latest saved status, not a stale copy in memory" do
     order = order_with_status(:ordered)
     Order.find(order.id).update!(status: :preparing, preparing_at: 1.minute.ago)

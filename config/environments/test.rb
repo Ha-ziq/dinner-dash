@@ -39,6 +39,9 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
+  # Jobs (such as deliver_later emails) are only recorded, so specs can check what was queued.
+  config.active_job.queue_adapter = :test
+
   config.after_initialize do
     Bullet.enable = true
     Bullet.raise = true

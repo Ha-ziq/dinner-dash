@@ -53,21 +53,15 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Links in emails point at the live site, e.g. APP_HOST=dinnerdash.com. Use APP_PROTOCOL=http
+  # until the server has an SSL certificate. The example.com fallback only lets tasks such as
+  # assets:precompile boot without the variable; a real server must set it.
+  config.action_mailer.default_url_options = {
+    host: ENV.fetch("APP_HOST", "example.com"), protocol: ENV.fetch("APP_PROTOCOL", "https")
+  }
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
-
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # Real email through the SMTP server in config/application.rb (SMTP_* variables).
+  config.action_mailer.delivery_method = :smtp
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

@@ -103,6 +103,36 @@ RSpec.describe Orders::PlaceOrder do
     expect(cart.cart_items.count).to eq(2)
   end
 
+  describe "confirmation email" do
+    it "queues exactly one confirmation for the new order" do
+      expect { place }.to have_enqueued_mail(OrderMailer, :confirmation)
+        .with(have_attributes(user:, status: "ordered", total_cents: 2_550)).once
+    end
+
+    it "queues nothing when the order is not placed" do
+      expect { place(delivery_params.merge(phone: "abc")) }.not_to have_enqueued_mail
+      expect { place(for_cart: create(:cart, :for_user)) }.not_to have_enqueued_mail
+    end
+
+    it "queues nothing when the transaction is rolled back" do
+      allow(cart).to receive(:clear!).and_raise(ActiveRecord::RecordNotDestroyed)
+
+      expect { expect { place }.to raise_error(ActiveRecord::RecordNotDestroyed) }.not_to have_enqueued_mail
+    end
+
+    it "still places the order when the email fails" do
+      allow(OrderMailer).to receive(:confirmation).and_raise(StandardError, "mail server down")
+      allow(Rails.logger).to receive(:error)
+
+      result = place
+
+      expect(result).to be_success
+      expect(result.order).to be_persisted
+      expect(cart.cart_items.count).to eq(0)
+      expect(Rails.logger).to have_received(:error).with(/confirmation email for order #{result.order.id} not queued/)
+    end
+  end
+
   it "does not create a second order when called twice for the same cart" do
     first = place
     second = place

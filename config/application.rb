@@ -38,6 +38,18 @@ module DinnerDash
     config.time_zone = "Karachi"
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # The email server used when an environment sends real email (production, or development
+    # when SMTP_USERNAME is set). Gmail is the default. The login stays outside the repo in ENV
+    # (in development it can come from the git-ignored .env file, loaded by the dotenv gem).
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"].presence || "smtp.gmail.com",
+      port: (ENV["SMTP_PORT"].presence || "587").to_i,
+      user_name: ENV["SMTP_USERNAME"],
+      password: ENV["SMTP_PASSWORD"],
+      authentication: :plain,
+      enable_starttls_auto: true
+    }
+
     # Don't generate system test files.
     config.generators.system_tests = nil
   end

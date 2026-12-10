@@ -24,6 +24,8 @@ module Orders
 
     def call
       order = ActiveRecord::Base.transaction { place }
+      # Outside the transaction: the email is queued only once the order is really saved.
+      Orders::SendEmail.call(:confirmation, order)
       Result.new(order:, errors: [])
     rescue CartNotReady => error
       Result.new(order: nil, errors: [ error.message ])

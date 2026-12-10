@@ -26,10 +26,17 @@ module Orders
         error = problem
         @order.update!(status: @to, Order::STATUS_TIMESTAMPS.fetch(@to) => Time.current) unless error
       end
+      # After with_lock, so the email is queued only once the change is committed. One email per change.
+      Orders::SendEmail.call(:status_changed, @order, @to, changed_by) unless error
       Result.new(order: @order, error:)
     end
 
     private
+
+    # Words for the email: the customer cancelling their own order, or the restaurant (an admin).
+    def changed_by
+      @actor.admin? ? "restaurant" : "customer"
+    end
 
     def problem
       return "Unknown order status." unless Order.statuses.key?(@to)

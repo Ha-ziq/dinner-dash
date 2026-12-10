@@ -422,6 +422,7 @@ DEPENDENCIES
   capybara
   debug
   devise
+  dotenv
   factory_bot_rails
   faker
   image_processing (~> 2.3)

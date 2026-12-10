@@ -1,0 +1,5 @@
+<p style="<%= email_style(:eyebrow) %>">Order <%= @order.order_number %></p>
+<h1 style="<%= email_style(:heading) %>">Your order is placed</h1>
+<p style="<%= email_style(:text) %>">Thanks, <%= @order.customer_name %>. We will email you when the kitchen starts preparing it.</p>
+
+<%= render "details", order: @order %>

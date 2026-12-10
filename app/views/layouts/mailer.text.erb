@@ -1,1 +1,6 @@
-<%= yield %>
+<%= Rails.configuration.x.dinner_dash.restaurant_name %>
+
+<%= yield.strip %>
+
+--
+You are getting this email because of your <%= Rails.configuration.x.dinner_dash.restaurant_name %> account.

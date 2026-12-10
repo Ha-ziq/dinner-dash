@@ -1,0 +1,6 @@
+Order <%= @order.order_number %>
+Your order is <%= @status_text %>
+
+<%= status_email_message(@status, @changed_by) %>
+
+<%= render "details", order: @order %>

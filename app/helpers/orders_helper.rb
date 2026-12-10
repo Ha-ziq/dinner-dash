@@ -24,8 +24,13 @@ module OrdersHelper
 
   # The delivery address on separate lines. safe_join escapes every part.
   def order_address(order)
+    safe_join(order_address_lines(order), tag.br)
+  end
+
+  # The address as plain lines, also used by the text version of the order emails.
+  def order_address_lines(order)
     city_line = [ order.city, order.postal_code ].compact.join(" ")
-    safe_join([ order.address_line1, order.address_line2, city_line ].compact_blank, tag.br)
+    [ order.address_line1, order.address_line2, city_line ].compact_blank
   end
 
   private

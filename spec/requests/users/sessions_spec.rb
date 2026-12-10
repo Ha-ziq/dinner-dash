@@ -3,6 +3,12 @@ require "rails_helper"
 RSpec.describe "User sessions", type: :request do
   let(:user) { create(:user) }
 
+  it "titles the login page with the page name and the restaurant name" do
+    get new_user_session_path
+
+    expect(response.body).to include("<title>Log in | Dinner Dash</title>")
+  end
+
   it "signs in and supports remember me" do
     post user_session_path, params: {
       user: { email: user.email, password: user.password, remember_me: "1" }

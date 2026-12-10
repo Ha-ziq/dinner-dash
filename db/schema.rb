@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_110702) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -134,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110702) do
     t.index ["placed_at"], name: "index_orders_on_placed_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "fulfillment_type <> 0 OR address_line1 IS NOT NULL AND city IS NOT NULL", name: "orders_delivery_address_present"
     t.check_constraint "fulfillment_type = ANY (ARRAY[0, 1])", name: "orders_fulfillment_type_valid"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "orders_status_valid"
     t.check_constraint "subtotal_cents >= 0 AND delivery_fee_cents >= 0", name: "orders_amounts_nonnegative"

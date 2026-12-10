@@ -42,6 +42,21 @@ RSpec.describe "Admin categories", type: :request do
   context "when signed in as an admin" do
     before { sign_in create(:user, :admin) }
 
+    # One request per example: a request that fails this way does not save the sign-in session.
+    it "answers 400 Bad Request when the category fields are not a hash" do
+      expect { post admin_categories_path, params: { category: "Starters" } }.not_to change(Category, :count)
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "answers 400 Bad Request when the category fields are missing" do
+      category = create(:category)
+
+      patch admin_category_path(category), params: { name: "Starters" }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(category.reload.name).not_to eq("Starters")
+    end
+
     it "lists, creates, edits, and deletes empty categories" do
       get admin_categories_path
       expect(response).to have_http_status(:ok)

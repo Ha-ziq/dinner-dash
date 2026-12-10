@@ -46,6 +46,11 @@ module UiHelper
     )
   end
 
+  # A delivery fee: "Free" when there is none (pickup), otherwise the price.
+  def format_fee(cents)
+    cents.zero? ? "Free" : format_price(cents)
+  end
+
   # Icons are decoration, so they are hidden from screen readers.
   # Always pair one with visible text or an aria-label on its button or link.
   def icon(name, classes: "size-5")

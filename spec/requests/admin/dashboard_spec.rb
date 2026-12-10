@@ -22,6 +22,12 @@ RSpec.describe "Admin dashboard", type: :request do
   context "when signed in as an admin" do
     before { sign_in admin }
 
+    it "titles the page with the page name, Admin and the restaurant name" do
+      get admin_root_path
+
+      expect(response.body).to include("<title>Dashboard | Admin | Dinner Dash</title>")
+    end
+
     it "shows waiting orders first, linked to the filtered orders list" do
       create(:order, :with_items)
       create(:order, :with_items, :preparing)

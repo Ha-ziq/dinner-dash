@@ -41,6 +41,32 @@ RSpec.describe "Checkout", type: :system do
     expect(page).to have_css("#cart_link[aria-label='Cart, 0 items']")
   end
 
+  it "lets a guest create an account from the cart, keep the cart and place an order" do
+    visit root_path
+    within("article", text: "Tomato Soup") { click_button "Add" }
+    find("#cart_link").click
+    within("#cart_summary") { click_link "Create an account" }
+
+    fill_in "Name", with: "Nia Guest"
+    fill_in "Email", with: "nia@example.test"
+    fill_in "Password", with: "password123"
+    fill_in "Password confirmation", with: "password123"
+    click_button "Create account"
+
+    expect(page).to have_current_path(cart_path)
+    expect(page).to have_css("#cart_link[aria-label='Cart, 1 item']")
+    within("#cart_summary") { click_link "Checkout" }
+    expect(page).to have_field("Name", with: "Nia Guest")
+    choose "Pickup"
+    fill_in "Phone", with: "555 010 2030"
+    click_button "Place order"
+
+    expect(page).to have_text("Your order is placed.")
+    customer = User.find_by!(email: "nia@example.test")
+    expect(customer).to be_customer
+    expect(customer.orders.sole.order_items.sole.item_name).to eq("Tomato Soup")
+  end
+
   it "lets a logged in customer place a pickup order and fix a mistake first" do
     visit new_user_session_path
     log_in

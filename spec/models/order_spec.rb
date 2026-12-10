@@ -65,6 +65,22 @@ RSpec.describe Order do
     end
   end
 
+  it "names the address fields like the checkout labels in error messages" do
+    order = build(:order, address_line1: nil)
+    order.valid?
+
+    expect(order.errors.full_messages).to include("Address line 1 can't be blank")
+  end
+
+  it "needs a delivery address in the database too, but not for pickup" do
+    pickup = create(:order, :with_items, :pickup)
+    delivery = create(:order, :with_items)
+
+    expect(pickup.reload).to have_attributes(address_line1: nil, city: nil)
+    expect { delivery.update_column(:city, nil) }
+      .to raise_error(ActiveRecord::StatementInvalid, /orders_delivery_address_present/)
+  end
+
   it "needs at least one order item" do
     order = build(:order)
 

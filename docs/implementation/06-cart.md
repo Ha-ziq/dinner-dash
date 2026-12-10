@@ -57,3 +57,4 @@ Carts are stored in the database: one per user, or one per guest found by a rand
 
 ## Later changes
 2026-12-09: Feature 07 turned the disabled "Checkout" button into a link to `/checkout/new` (still disabled while a line is blocked), added `Cart#checkout_problem`, `reload_lines` and `clear!`, and hid the mobile bar with `content_for :hide_mobile_cart_bar` instead of `current_page?(cart_path)`.
+2026-12-10: Feature 12 found a cart line was wider than a 360px screen (stepper, total and Remove in one row). The controls row now wraps on phones and the lines column has `min-w-0`; from `sm` it is one row again.

@@ -57,3 +57,4 @@ The admin order list is one GET form (search plus status chips) that loads into 
 ## Later changes
 2026-12-10: Developer reported the orders table cut off its last column at 1280px (it scrolled sideways) and left empty space on big screens. The placed time now sits under the order number (one column fewer, table fits from 1280px), and the admin layout lets a page opt out of `max-w-6xl` with `content_for :full_width`; the orders list uses it. Below 1024px the table still scrolls inside its own box.
 2026-12-10: The developer confirmed the status buttons work in the browser (list quick action, order page buttons, Turbo updates).
+2026-12-10: Feature 12 fixed the cancel confirm text. It said "The customer will be notified.", but order emails (feature 10) are not built; it now says "This cannot be undone."

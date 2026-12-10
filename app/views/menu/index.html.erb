@@ -1,4 +1,4 @@
-<% content_for :title, "Menu | #{Rails.configuration.x.dinner_dash.restaurant_name}" %>
+<% content_for :title, "Menu" %>
 
 <% content_for :banner do %>
   <div class="bg-forest text-cream">
@@ -33,7 +33,8 @@
       </div>
     </div>
 
-    <fieldset>
+    <%# min-w-0: a fieldset is as wide as its content by default, which would stop the chips scrolling on mobile. %>
+    <fieldset class="min-w-0">
       <legend class="sr-only">Category</legend>
       <div class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
         <label class="chip">

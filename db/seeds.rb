@@ -1,30 +1,4 @@
-admin_email = ENV["ADMIN_EMAIL"].presence
-admin_password = ENV["ADMIN_PASSWORD"].presence
-
-if Rails.env.development?
-  development_password = "DinnerDash-Local-2026!"
-  admin_email ||= "admin@dinnerdash.test"
-  admin_password ||= development_password
-else
-  if admin_email.blank? || admin_password.blank?
-    abort "Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding users outside development."
-  end
-end
-
-admin = User.find_or_initialize_by(email: admin_email.strip.downcase)
-admin.name = "Dinner Dash Admin" if admin.new_record?
-admin.password = admin_password if admin.new_record?
-admin.role = :admin
-admin.save!
-
-if Rails.env.development?
-  customer = User.find_or_initialize_by(email: "customer@dinnerdash.test")
-  if customer.new_record?
-    customer.name = "Sample Customer"
-    customer.password = development_password
-    customer.role = :customer
-    customer.save!
-  end
-end
-
+# Safe to run many times: every file finds existing records before creating new ones.
+load Rails.root.join("db/seeds/users.rb")
 load Rails.root.join("db/seeds/menu.rb")
+load Rails.root.join("db/seeds/orders.rb")

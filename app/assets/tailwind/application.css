@@ -83,7 +83,7 @@
   .label { @apply block text-sm font-medium text-ink; }
   .hint { @apply mt-1 text-sm text-muted; }
   .field {
-    @apply mt-1.5 block min-h-11 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-base text-ink transition-colors placeholder:text-muted/80 hover:border-ink/30 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-sunken/60 disabled:text-muted;
+    @apply mt-1.5 block min-h-11 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-base text-ink transition-colors placeholder:text-muted hover:border-ink/30 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-sunken/60 disabled:text-muted;
   }
   .field-error { @apply border-danger hover:border-danger focus:border-danger focus:ring-danger/15; }
   .checkbox { @apply size-4 shrink-0 cursor-pointer rounded accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2; }

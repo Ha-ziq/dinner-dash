@@ -15,7 +15,7 @@ One row per feature. The agent updates this file after finishing each feature. R
 | 09 | Admin order management | done | [09-admin-order-management.md](09-admin-order-management.md) | 2026-12-10 |
 | 10 | Order emails | not started (skipped for now by the developer) | | |
 | 11 | Admin dashboard | done | [11-admin-dashboard.md](11-admin-dashboard.md) | 2026-12-10 |
-| 12 | Polish and hardening | not started | | |
+| 12 | Polish and hardening | done | [12-polish-and-hardening.md](12-polish-and-hardening.md) | 2026-12-10 |
 | 13 | Payments (future) | not started | | |
 
 Status values: not started, in progress, done, done with follow ups.

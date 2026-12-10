@@ -60,8 +60,8 @@ Create `docs/PROJECT_WALKTHROUGH.md` written in simple English. It must contain:
 
 ## Acceptance criteria
 
-- [ ] UI audit, accessibility, security, performance, test and code quality passes done and findings fixed or documented.
-- [ ] `bin/rails db:reset` and the README demo logins work.
-- [ ] `docs/PROJECT_WALKTHROUGH.md` exists and matches the real code.
-- [ ] RuboCop, Brakeman and the full suite are clean.
-- [ ] Documentation step done: `docs/implementation/12-polish-and-hardening.md`, `INDEX.md`, `architecture.md`, end-of-task report.
+- [x] UI audit, accessibility, security, performance, test and code quality passes done and findings fixed or documented.
+- [x] `bin/rails db:reset` and the README demo logins work.
+- [x] `docs/PROJECT_WALKTHROUGH.md` exists and matches the real code.
+- [x] RuboCop, Brakeman and the full suite are clean.
+- [x] Documentation step done: `docs/implementation/12-polish-and-hardening.md`, `INDEX.md`, `architecture.md`, end-of-task report.

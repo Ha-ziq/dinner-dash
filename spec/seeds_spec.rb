@@ -20,6 +20,18 @@ RSpec.describe "db/seeds.rb" do
     expect(User.find_by!(email: "customer@dinnerdash.test")).to be_customer
   end
 
+  it "adds demo orders in every status once, with totals that add up" do
+    expect { load seed_file }.to change(Order, :count).by(7)
+    expect { load seed_file }.not_to change(Order, :count)
+
+    orders = User.find_by!(email: "customer@dinnerdash.test").orders
+    expect(orders.distinct.pluck(:status)).to match_array(Order.statuses.keys)
+    expect(orders.pickup).to all(have_attributes(address_line1: nil, delivery_fee_cents: 0))
+    expect(orders.completed).to all(have_attributes(completed_at: be_present, preparing_at: be_present))
+    expect(orders.map { |order| order.order_items.sum(&:line_total_cents) }).to eq(orders.map(&:subtotal_cents))
+    expect(orders.maximum(:placed_at)).to be <= Time.current
+  end
+
   it "requires credentials when running outside development" do
     allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new("production"))
 

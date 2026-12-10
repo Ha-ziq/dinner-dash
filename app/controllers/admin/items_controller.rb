@@ -71,14 +71,14 @@ module Admin
     end
 
     def item_params
-      params.require(:item).permit(:name, :category_id, :description, :price, :status, :image, :remove_image)
+      params.expect(item: [ :name, :category_id, :description, :price, :status, :image, :remove_image ])
     end
 
+    # "all" shows every item, a real status filters by it, and anything else hides retired items.
     def filter_status(items)
-      status = params[:status].presence || "not_retired"
+      status = params[:status].to_s
       return items if status == "all"
       return items.where(status:) if Item.statuses.key?(status)
-      return items.visible if status == "not_retired"
 
       items.visible
     end

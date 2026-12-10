@@ -55,7 +55,7 @@ module Admin
     end
 
     def category_params
-      params.require(:category).permit(:name, :description, :position, :active)
+      params.expect(category: [ :name, :description, :position, :active ])
     end
   end
 end

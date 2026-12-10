@@ -7,6 +7,13 @@ RSpec.describe UiHelper, type: :helper do
     end
   end
 
+  describe '#format_fee' do
+    it 'says Free for no fee and formats any other fee as a price' do
+      expect(helper.format_fee(0)).to eq('Free')
+      expect(helper.format_fee(300)).to eq('$3.00')
+    end
+  end
+
   describe '#icon' do
     it 'renders a decorative inline SVG with the requested classes' do
       html = helper.icon(:plus, classes: 'size-4')

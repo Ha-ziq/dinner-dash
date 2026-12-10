@@ -12,7 +12,7 @@
           <% if status == "cancelled" %>
             <%= button_to order_status_action_label(status), update_status_admin_order_path(order),
               method: :patch, params: { status: }, class: "btn btn-danger w-full",
-              form: { data: { turbo_confirm: "Cancel this order? The customer will be notified.", confirm_button: "Cancel order" } },
+              form: { data: { turbo_confirm: "Cancel this order? This cannot be undone.", confirm_button: "Cancel order" } },
               data: { turbo_submits_with: "Cancelling..." } %>
           <% else %>
             <%= button_to order_status_action_label(status), update_status_admin_order_path(order),

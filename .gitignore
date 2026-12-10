@@ -10,6 +10,9 @@
 # Ignore all environment files.
 /.env*
 
+# Ignore the key that decrypts config/credentials.yml.enc. Share it outside Git.
+/config/*.key
+
 # Ignore all logfiles and tempfiles.
 /log/*
 /tmp/*

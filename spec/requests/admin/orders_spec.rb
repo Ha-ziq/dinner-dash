@@ -62,7 +62,7 @@ RSpec.describe "Admin orders", type: :request do
       get admin_orders_path
 
       body = response.body
-      expect(body).to include("<title>Orders</title>")
+      expect(body).to include("<title>Orders | Admin | Dinner Dash</title>")
       expect(body.index(newer.order_number)).to be < body.index(older.order_number)
       expect(body).to include("Older Buyer", "robin@example.test", "Pickup", "Delivery", format("$%.2f", newer.total_cents / 100.0))
       expect(body).to include(%(<td class="text-right tabular-nums">3</td>))
@@ -221,7 +221,7 @@ RSpec.describe "Admin orders", type: :request do
       get admin_order_path(order)
 
       body = response.body
-      expect(body).to include("<title>Order #{order.order_number}</title>", "Ordered", "Placed ")
+      expect(body).to include("<title>Order #{order.order_number} | Admin | Dinner Dash</title>", "Ordered", "Placed ")
       expect(body).to include("Robin Buyer", "robin@example.test", order.phone)
       expect(body).to include("12 Market Street", "Springfield 12345")
       expect(body).to include("Customer notes", "Leave at the gate")
@@ -242,7 +242,7 @@ RSpec.describe "Admin orders", type: :request do
       get admin_order_path(order)
       expect(response.body).to include("Start preparing", "Cancel order")
       expect(response.body).not_to include("Mark completed")
-      expect(response.body).to include('data-turbo-confirm="Cancel this order? The customer will be notified."')
+      expect(response.body).to include('data-turbo-confirm="Cancel this order? This cannot be undone."')
 
       get admin_order_path(create(:order, :with_items, :preparing))
       expect(response.body).to include("Mark completed", "Cancel order")

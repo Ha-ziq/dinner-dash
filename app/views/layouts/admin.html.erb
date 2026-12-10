@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for(:title) || "Admin | #{Rails.configuration.x.dinner_dash.restaurant_name}" %></title>
+    <%# Pages set only their own part ("Orders"); "Admin" and the restaurant name are added here. %>
+    <title><%= safe_join([ content_for(:title), "Admin", Rails.configuration.x.dinner_dash.restaurant_name ].compact, " | ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -47,7 +48,7 @@
           class="hidden flex-col gap-1 px-3 pb-4 md:flex md:flex-1"
           data-dropdown-target="menu"
         >
-          <p class="px-3 pb-1 pt-2 text-[11px] font-semibold tracking-[0.14em] text-cream/50 uppercase md:pt-0">Manage</p>
+          <p class="px-3 pb-1 pt-2 text-[11px] font-semibold tracking-[0.14em] text-cream/60 uppercase md:pt-0">Manage</p>
           <%= admin_nav_link "Dashboard", admin_root_path, icon_name: :dashboard, section: "admin/dashboard" %>
           <%= admin_nav_link "Orders", admin_orders_path, icon_name: :receipt, section: "admin/orders" %>
           <%= admin_nav_link "Items", admin_items_path, icon_name: :bowl, section: "admin/items" %>

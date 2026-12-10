@@ -40,7 +40,7 @@
       </div>
       <div class="border-t border-line p-6">
         <%= render "orders/totals", subtotal: format_price(@order.subtotal_cents),
-          fee: @order.delivery_fee_cents.zero? ? "Free" : format_price(@order.delivery_fee_cents),
+          fee: format_fee(@order.delivery_fee_cents),
           total: format_price(@order.total_cents) %>
       </div>
     </section>

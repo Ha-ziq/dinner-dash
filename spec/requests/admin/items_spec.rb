@@ -103,6 +103,21 @@ RSpec.describe "Admin items", type: :request do
       expect(response.body).to include('value="4.00"')
     end
 
+    # One request per example: a request that fails this way does not save the sign-in session.
+    it "answers 400 Bad Request when the item fields are not a hash" do
+      expect { post admin_items_path, params: { item: "Soup" } }.not_to change(Item, :count)
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "answers 400 Bad Request when the item fields are missing" do
+      item = create(:item)
+
+      patch admin_item_path(item), params: { name: "Soup" }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(item.reload.name).not_to eq("Soup")
+    end
+
     it "renders invalid item submissions with status 422" do
       post admin_items_path, params: { item: attributes.merge(price: "not money") }
 

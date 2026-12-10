@@ -56,12 +56,11 @@
           <%= icon(:photo, classes: "size-8") %>
           <span class="text-xs">No photo yet</span>
         </div>
-        <img
-          src="<%= item.image.attached? ? url_for(item.image.variant(:thumbnail)) : "" %>"
-          alt="<%= item.name.presence || "Selected item image" %>"
-          class="absolute inset-0 size-full object-cover <%= item.image.attached? ? "" : "hidden" %>"
-          data-image-preview-target="preview"
-        >
+        <%# Without a photo the src is left out (an empty src is invalid); image_preview fills it when a file is chosen. %>
+        <%= tag.img src: (url_for(item.image.variant(:thumbnail)) if item.image.attached?),
+          alt: item.name.presence || "Selected item image",
+          class: class_names("absolute inset-0 size-full object-cover", "hidden" => !item.image.attached?),
+          data: { image_preview_target: "preview" } %>
       </div>
 
       <div>

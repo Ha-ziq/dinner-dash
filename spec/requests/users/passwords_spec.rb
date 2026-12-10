@@ -11,6 +11,7 @@ RSpec.describe "Password recovery", type: :request do
     post user_password_path, params: { user: { email: user.email } }
 
     expect(ActionMailer::Base.deliveries.last.to).to eq([ user.email ])
+    expect(ActionMailer::Base.deliveries.last.subject).to eq("Reset your Dinner Dash password")
     expect(flash[:notice]).to eq(
       "If an account with that email exists, you will receive password reset instructions shortly."
     )

@@ -32,7 +32,7 @@ class Order < ApplicationRecord
   before_validation :clear_address, if: :pickup?
 
   validates :order_number, presence: true, uniqueness: true
-  validates :customer_name, presence: true, length: { in: 2..60 }
+  validates :customer_name, presence: true, length: { in: 2..60, allow_blank: true }
   validates :phone, presence: true,
     format: { with: PHONE_FORMAT, allow_blank: true, message: "must be 7 to 20 digits, spaces or + - ( )" }
   validates :address_line1, :city, presence: true, if: :delivery?

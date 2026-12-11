@@ -19,11 +19,13 @@ class Item < ApplicationRecord
   attr_reader :price
   attr_accessor :remove_image
 
-  validates :name, presence: true, length: { in: 2..80 },
+  validates :name, presence: true, length: { in: 2..80, allow_blank: true },
     uniqueness: { scope: :category_id, case_sensitive: false }
   validates :description, length: { maximum: 500 }
-  validates :price_cents, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: PRICE_LIMIT_CENTS }
   validate :price_input_is_valid
+  # When the typed price is already wrong, a second message about the cents it turned into only repeats it.
+  validates :price_cents, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: PRICE_LIMIT_CENTS },
+    unless: -> { errors.include?(:price) }
   validate :image_is_valid
 
   before_validation :set_price_cents_from_input

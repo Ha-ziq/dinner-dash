@@ -15,6 +15,13 @@ RSpec.describe User, type: :model do
     expect(Order.exists?(order.id)).to be(true)
   end
 
+  it "reports a blank name once, not also as too short" do
+    user.name = ""
+
+    user.valid?
+    expect(user.errors[:name]).to eq([ "can't be blank" ])
+  end
+
   it "defaults to the customer role" do
     expect(user.role).to eq("customer")
   end

@@ -104,6 +104,17 @@ RSpec.describe "Orders", type: :request do
       expect(response.body.scan(/DD-\d{6}-[A-Z0-9]{5}/).uniq.size).to eq(1)
     end
 
+    it "sends a page past the end to the last page instead of saying there are no orders" do
+      sign_in user
+      create(:order, :with_items, user:)
+
+      get orders_path(page: 50)
+      expect(response).to redirect_to("/orders?page=1")
+
+      follow_redirect!
+      expect(response.body).not_to include("You have no orders yet.")
+    end
+
     it "shows the empty state when there are no orders" do
       sign_in user
 

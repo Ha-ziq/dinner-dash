@@ -55,3 +55,4 @@ Order statuses follow one table in the Order model, and every change goes throug
 ## Later changes
 2026-12-10: The browser's `confirm()` alert was replaced app-wide by a styled `<dialog>` (`shared/_confirm_dialog`, rendered in both layouts). `confirm_dialog_controller.js` sets `Turbo.config.forms.confirm`, so every `data-turbo-confirm` opens it. `data-confirm-button` names the confirm button ("Cancel order"); focus starts on "Go back"; Escape or a backdrop click cancels.
 2026-12-10: Feature 09 moved the timeline list into `orders/_status_steps` (shared with the admin order page) and the address lines into `OrdersHelper#order_address`. The pages look the same.
+2026-12-11: A page number past the last page said "You have no orders yet."; it now redirects to the last page (shared fix, see 05). Spec in `spec/requests/orders_spec.rb`.

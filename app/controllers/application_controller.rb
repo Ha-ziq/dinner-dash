@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
   rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+  rescue_from Pagy::RangeError, with: :redirect_to_last_page
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -47,5 +48,12 @@ class ApplicationController < ActionController::Base
 
   def record_not_found
     render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
+  end
+
+  # Keeps the search, filters and sort, and only swaps the page number. The URL is built from the
+  # current path, not url_for, so query keys such as host can never send the visitor to another site.
+  def redirect_to_last_page(error)
+    query = request.query_parameters.merge("page" => error.pagy.last).to_query
+    redirect_to "#{request.path}?#{query}", status: :see_other
   end
 end

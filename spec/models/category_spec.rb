@@ -8,6 +8,13 @@ RSpec.describe Category do
   it { is_expected.to validate_numericality_of(:position).only_integer.is_greater_than_or_equal_to(0) }
   it { is_expected.to have_many(:items).dependent(:restrict_with_error) }
 
+  it "reports a blank name once, not also as too short" do
+    category.name = ""
+
+    category.valid?
+    expect(category.errors[:name]).to eq([ "can't be blank" ])
+  end
+
   it "generates a slug from its name" do
     category.name = "Hot Drinks"
 

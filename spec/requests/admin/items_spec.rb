@@ -125,6 +125,24 @@ RSpec.describe "Admin items", type: :request do
       expect(response.body).to include("Price must be a number")
     end
 
+    it "shows each problem once in plain words when the form is sent empty" do
+      post admin_items_path, params: { item: { name: "", category_id: "", price: "" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body.scan("Price must be a number").size).to eq(1)
+      expect(response.body).not_to include("Price cents", "too short")
+    end
+
+    it "sends a page past the end to the last page, keeping the filters" do
+      create(:item, category:, name: "Tomato Soup")
+
+      get admin_items_path, params: { search: "Soup", status: "all", page: 99 }
+      expect(response).to redirect_to("/admin/items?page=1&search=Soup&status=all")
+
+      follow_redirect!
+      expect(response.body).to include("Tomato Soup")
+    end
+
     it "filters by search, category, and status and keeps filters in pagination links" do
       21.times { |number| create(:item, category:, name: "Soup #{number}", status: :available) }
       create(:item, category:, name: "Hidden Soup", status: :retired)

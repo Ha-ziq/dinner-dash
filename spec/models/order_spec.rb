@@ -17,6 +17,13 @@ RSpec.describe Order do
     expect(order.status).to eq("ordered")
   end
 
+  it "reports a blank name once, not also as too short" do
+    order.customer_name = ""
+
+    order.valid?
+    expect(order.errors[:customer_name]).to eq([ "can't be blank" ])
+  end
+
   it "reports unknown statuses and fulfillment types as validation errors" do
     expect(order).not_to allow_value("shipped").for(:status)
     expect(order).not_to allow_value("drone").for(:fulfillment_type)

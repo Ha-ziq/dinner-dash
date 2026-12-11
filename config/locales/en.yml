@@ -3,6 +3,8 @@
 en:
   activerecord:
     attributes:
+      item:
+        price_cents: "Price"
       order:
         address_line1: "Address line 1"
         address_line2: "Address line 2"

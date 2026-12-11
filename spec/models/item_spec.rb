@@ -24,26 +24,43 @@ RSpec.describe Item do
     expect(item.price_cents).to eq(124)
   end
 
-  it "reports nonnumeric prices without raising" do
-    item.price = "lunch"
+  it "reports a nonnumeric or blank price once, without raising" do
+    [ "lunch", "" ].each do |typed|
+      item.price = typed
 
-    expect { item.valid? }.not_to raise_error
-    expect(item.errors[:price]).to include("must be a number")
+      expect { item.valid? }.not_to raise_error
+      expect(item.errors.full_messages).to eq([ "Price must be a number" ])
+    end
   end
 
-  it "rejects negative and zero prices" do
+  it "rejects negative and zero prices with a message that says Price, not price cents" do
     item.price = "-0.01"
     expect(item).not_to be_valid
+    expect(item.errors.full_messages).to eq([ "Price must be greater than 0" ])
 
     item.price = "0"
     expect(item).not_to be_valid
   end
 
-  it "enforces the maximum price" do
+  it "enforces the maximum price with one message in dollars" do
     item.price = "10000.01"
 
     expect(item).not_to be_valid
-    expect(item.errors[:price_cents]).to be_present
+    expect(item.errors.full_messages).to eq([ "Price must be less than or equal to 10000.00" ])
+  end
+
+  it "still checks price cents set directly, without a typed price" do
+    direct = described_class.new(category: create(:category), name: "Soup", price_cents: Item::PRICE_LIMIT_CENTS + 1)
+
+    expect(direct).not_to be_valid
+    expect(direct.errors[:price_cents]).to be_present
+  end
+
+  it "reports a blank name once, not also as too short" do
+    item.name = ""
+
+    item.valid?
+    expect(item.errors[:name]).to eq([ "can't be blank" ])
   end
 
   it "validates item names without regard to case inside a category" do

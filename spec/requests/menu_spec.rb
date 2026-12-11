@@ -124,9 +124,26 @@ RSpec.describe "Menu", type: :request do
     get root_path(page: "abc")
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Tomato Soup")
+  end
 
-    get root_path(page: 999)
-    expect(response).to have_http_status(:ok)
+  it "sends a page past the end to the last page, keeping the filters" do
+    13.times { |number| create(:item, category: starters, name: format("Dish %02d", number + 1)) }
+
+    get root_path(category: "starters", sort: "price_desc", page: 999)
+    expect(response).to redirect_to("/?category=starters&page=2&sort=price_desc")
+    expect(response).to have_http_status(:see_other)
+
+    follow_redirect!
+    expect(response.body).to include("Page 2 of 2")
+    expect(response.body).not_to include("The menu is empty")
+  end
+
+  it "keeps the past-the-end redirect on this site whatever the query says" do
+    create(:item, category: starters)
+
+    get root_path(page: 5, host: "evil.example", protocol: "https")
+
+    expect(URI(response.location).host).to eq("www.example.com")
   end
 
   it "shows a plain empty state when the menu has no items" do

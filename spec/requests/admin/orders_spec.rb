@@ -197,6 +197,17 @@ RSpec.describe "Admin orders", type: :request do
       expect(response.body.scan(/admin\/orders\/\d+\?/).uniq.size).to eq(1)
     end
 
+    it "sends a page past the end to the last page, keeping the filters" do
+      order
+
+      get admin_orders_path(status: "ordered", q: "Robin", page: 99)
+      expect(response).to redirect_to("/admin/orders?page=1&q=Robin&status=ordered")
+
+      follow_redirect!
+      expect(response.body).to include(order.order_number)
+      expect(response.body).not_to include("No orders yet")
+    end
+
     it "carries the list filters into the order links" do
       order
       get admin_orders_path(status: "ordered", q: "Robin")

@@ -11,7 +11,7 @@ class User < ApplicationRecord
 
   enum :role, { customer: 0, admin: 1 }, default: :customer, validate: true
 
-  validates :name, presence: true, length: { in: 2..60 }
+  validates :name, presence: true, length: { in: 2..60, allow_blank: true }
 
   # Devise would resend the same link while it is still valid, with its 3 days counted from the
   # first email. Clearing the token makes every resend a fresh link with a full 3 days; the old

@@ -55,6 +55,6 @@ Customers now get an email when they place an order and when it becomes preparin
 The order services send the emails, not model callbacks, and only after the database transaction commits. Emails go through `deliver_later`, so a background job builds them from the order id and the customer never waits. A shared `Orders::SendEmail` logs any mail error so an order can never fail because of email. Locally we see emails in Letter Opener; in production Action Mailer sends them through Gmail SMTP, which reaches any inbox.
 
 ## Later changes
-
 2026-12-10: Real Gmail delivery confirmed by the developer. The home Wi-Fi blocks SMTP ports (`Net::OpenTimeout` in the log); it works over a mobile hotspot. No code change.
 2026-12-10: Added the dotenv gem, `.env` (git ignored) and `.env.example`, so the SMTP login persists locally. Config treats empty values as not set.
+2026-12-11: Feature 14 queues Devise emails (confirmation, password reset) with `deliver_later` too (`User#send_devise_notification`) and adds the confirmation email to the shared layout. Order emails only ever go to confirmed users.

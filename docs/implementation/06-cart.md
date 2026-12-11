@@ -30,8 +30,7 @@ The header shows a live item count and small screens get a sticky "View cart (N)
 - Sold out, retired, or inactive-category items cannot be added or have their quantity changed. Already in a cart, they show a warning badge, are left out of the subtotal, and disable the checkout button until removed.
 - Adding an item that is already in the cart adds to it and stops at 20. More than 30 different items: "Your cart is full."
 - The cart always shows current prices. The badge counts every line; the subtotal counts only purchasable lines.
-- A failed first add saves no cart. A stale or missing guest token simply means an empty cart.
-- Merge: quantities add up (capped), unpurchasable lines are dropped, guest cart is deleted. If a line does not fit, everything rolls back, the token is dropped, and an alert asks the customer to add the items again.
+- A failed first add saves no cart. A stale or missing guest token simply means an empty cart. Merge: quantities add up (capped), unpurchasable lines are dropped, guest cart is deleted. If a line does not fit, everything rolls back, the token is dropped, and an alert asks the customer to add the items again.
 - Logging out clears the session, so the guest cart starts empty; the account cart stays saved.
 
 ## 5. Decisions and assumptions
@@ -58,3 +57,4 @@ Carts are stored in the database: one per user, or one per guest found by a rand
 2026-12-09: Feature 07 turned the disabled "Checkout" button into a link to `/checkout/new` (still disabled while a line is blocked), added `Cart#checkout_problem`, `reload_lines` and `clear!`, and hid the mobile bar with `content_for :hide_mobile_cart_bar` instead of `current_page?(cart_path)`.
 2026-12-10: Feature 12 found a cart line was wider than a 360px screen (stepper, total and Remove in one row). The controls row now wraps on phones and the lines column has `min-w-0`; from `sm` it is one row again.
 2026-12-10: The purge now lives in `PurgeStaleCartsJob`; the rake task runs it with `perform_now`, and Solid Queue runs it every night at 4am Karachi time in production (`config/recurring.yml`). Spec: `spec/jobs/purge_stale_carts_job_spec.rb`.
+2026-12-11: Feature 14: the cart summary shows a signed-in customer with an unconfirmed email the note "Confirm your email to place an order.", a disabled Checkout and a "Resend confirmation email" button. Sign up still signs in, so the guest cart merge is unchanged.

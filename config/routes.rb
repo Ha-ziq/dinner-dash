@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  devise_for :users, skip: [ :registrations ], controllers: { registrations: "users/registrations" }
+  # confirmable adds /users/confirmation (new, create, show) through devise_for.
+  devise_for :users, skip: [ :registrations ],
+    controllers: { registrations: "users/registrations", confirmations: "users/confirmations" }
 
   devise_scope :user do
     get "users/sign_up", to: "users/registrations#new", as: :new_user_registration

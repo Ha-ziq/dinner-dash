@@ -20,6 +20,22 @@ RSpec.describe "db/seeds.rb" do
     expect(User.find_by!(email: "customer@dinnerdash.test")).to be_customer
   end
 
+  it "creates the seeded accounts confirmed, without sending confirmation emails" do
+    expect { load seed_file }.not_to have_enqueued_mail(Devise::Mailer, :confirmation_instructions)
+
+    expect(User.find_by!(email: "admin@dinnerdash.test")).to be_confirmed
+    expect(User.find_by!(email: "customer@dinnerdash.test")).to be_confirmed
+  end
+
+  it "confirms a seeded account that is not confirmed yet when run again" do
+    load seed_file
+    User.find_by!(email: "customer@dinnerdash.test").update_column(:confirmed_at, nil)
+
+    load seed_file
+
+    expect(User.find_by!(email: "customer@dinnerdash.test")).to be_confirmed
+  end
+
   it "adds demo orders in every status once, with totals that add up" do
     expect { load seed_file }.to change(Order, :count).by(7)
     expect { load seed_file }.not_to change(Order, :count)

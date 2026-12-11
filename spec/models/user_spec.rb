@@ -29,6 +29,65 @@ RSpec.describe User, type: :model do
     expect(build(:user, email: "TAYLOR@example.test")).not_to be_valid
   end
 
+  describe "email confirmation" do
+    it "lets an unconfirmed user log in (only ordering waits)" do
+      expect(create(:user, :unconfirmed)).to be_active_for_authentication
+    end
+
+    it "queues one confirmation email for a new unconfirmed user and none for a confirmed one" do
+      expect { create(:user, :unconfirmed) }.to have_enqueued_mail(Devise::Mailer, :confirmation_instructions).once
+      expect { create(:user) }.not_to have_enqueued_mail
+    end
+
+    it "keeps the old email until a new one is confirmed" do
+      user = create(:user, email: "old@example.test")
+
+      user.update!(email: "new@example.test")
+
+      expect(user.reload).to have_attributes(email: "old@example.test", unconfirmed_email: "new@example.test")
+      user.confirm
+      expect(user.reload).to have_attributes(email: "new@example.test", unconfirmed_email: nil)
+    end
+
+    it "does not take an email that another account got in the meantime" do
+      user = create(:user, email: "old@example.test")
+      user.update!(email: "wanted@example.test")
+      create(:user, email: "wanted@example.test")
+
+      expect(user.reload.confirm).to be(false)
+      expect(user.reload.email).to eq("old@example.test")
+    end
+
+    it "makes only the newest link work when the email is changed twice" do
+      user = create(:user)
+      user.update!(email: "first@example.test")
+      first_token = user.reload.confirmation_token
+      user.update!(email: "second@example.test")
+
+      expect(user.reload).to have_attributes(unconfirmed_email: "second@example.test")
+      expect(user.confirmation_token).not_to eq(first_token)
+      expect(User.confirm_by_token(first_token).errors).to be_present
+    end
+
+    it "gives every resend a fresh link with a full 3 days" do
+      user = create(:user, :unconfirmed)
+      user.update_columns(confirmation_sent_at: 2.days.ago)
+      old_token = user.confirmation_token
+
+      user.resend_confirmation_instructions
+
+      expect(user.reload.confirmation_token).not_to eq(old_token)
+      expect(user.confirmation_sent_at).to be > 1.minute.ago
+    end
+
+    it "changes nothing when a confirmed user asks for a resend" do
+      user = create(:user)
+
+      expect { user.resend_confirmation_instructions }.not_to have_enqueued_mail
+      expect(user.reload.confirmation_token).to be_nil
+    end
+  end
+
   it "requires passwords between 8 and 128 characters" do
     expect(build(:user, password: "short", password_confirmation: "short")).not_to be_valid
     expect(build(:user, password: "p" * 129, password_confirmation: "p" * 129)).not_to be_valid

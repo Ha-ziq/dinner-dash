@@ -11,6 +11,8 @@ module Orders
     # Raised when the cart is empty or has a line that cannot be ordered.
     class CartNotReady < StandardError; end
 
+    UNCONFIRMED_EMAIL = "Please confirm your email before placing an order. We sent you a link.".freeze
+
     def self.call(user:, cart:, params:)
       new(user:, cart:, params:).call
     end
@@ -23,6 +25,10 @@ module Orders
     end
 
     def call
+      # Checked here too, not only in the controller, so no path can place an order for an
+      # email address nobody has proved they own.
+      return Result.new(order: nil, errors: [ UNCONFIRMED_EMAIL ]) unless @user.confirmed?
+
       order = ActiveRecord::Base.transaction { place }
       # Outside the transaction: the email is queued only once the order is really saved.
       Orders::SendEmail.call(:confirmation, order)

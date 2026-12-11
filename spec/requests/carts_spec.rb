@@ -64,6 +64,40 @@ RSpec.describe "Cart page", type: :request do
     assert_select "#cart_summary a[href='#{new_checkout_path}']", count: 0
   end
 
+  it "blocks checkout for a customer whose email is not confirmed and offers a new link" do
+    sign_in create(:user, :unconfirmed)
+    add_to_cart(soup)
+
+    get cart_path
+
+    assert_select "#cart_summary #checkout-confirm-note", text: "Confirm your email to place an order."
+    assert_select "#cart_summary button[disabled][aria-describedby='checkout-confirm-note']", text: "Checkout"
+    assert_select "#cart_summary a[href='#{new_checkout_path}']", count: 0
+    assert_select "#cart_summary form[action='#{user_confirmation_path}']" do
+      assert_select "input[name='return_to'][value='#{cart_path}']"
+      assert_select "button", text: "Resend confirmation email"
+    end
+  end
+
+  it "names both reasons when an unconfirmed customer also has a blocked line" do
+    sign_in create(:user, :unconfirmed)
+    add_to_cart(soup)
+    soup.update!(status: :unavailable)
+
+    get cart_path
+
+    assert_select "#cart_summary button[disabled][aria-describedby='checkout-blocked-note checkout-confirm-note']"
+  end
+
+  it "shows no confirmation note or resend button to a confirmed customer" do
+    sign_in create(:user)
+    add_to_cart(soup)
+
+    get cart_path
+
+    expect(response.body).not_to include("Confirm your email to place an order.", "Resend confirmation email")
+  end
+
   it "marks problem lines, leaves them out of the subtotal and blocks checkout" do
     add_to_cart(soup)
     add_to_cart(burger)

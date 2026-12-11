@@ -17,5 +17,6 @@ One row per feature. The agent updates this file after finishing each feature. R
 | 11 | Admin dashboard | done | [11-admin-dashboard.md](11-admin-dashboard.md) | 2026-12-10 |
 | 12 | Polish and hardening | done | [12-polish-and-hardening.md](12-polish-and-hardening.md) | 2026-12-10 |
 | 13 | Payments (future) | not started | | |
+| 14 | Email confirmation | done | [14-email-confirmation.md](14-email-confirmation.md) | 2026-12-11 |
 
 Status values: not started, in progress, done, done with follow ups.

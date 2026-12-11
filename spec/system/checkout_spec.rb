@@ -1,7 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Checkout", type: :system do
-  before { driven_by(:rack_test) }
+  include ActiveJob::TestHelper
+
+  before do
+    driven_by(:rack_test)
+    ActionMailer::Base.deliveries.clear
+  end
 
   let!(:soup) { create(:item, name: "Tomato Soup", price: "5.00") }
   let(:user) { create(:user, name: "Sam Customer") }
@@ -51,10 +56,26 @@ RSpec.describe "Checkout", type: :system do
     fill_in "Email", with: "nia@example.test"
     fill_in "Password", with: "password123"
     fill_in "Password confirmation", with: "password123"
-    click_button "Create account"
+    perform_enqueued_jobs { click_button "Create account" }
 
     expect(page).to have_current_path(cart_path)
     expect(page).to have_css("#cart_link[aria-label='Cart, 1 item']")
+
+    # Ordering waits until the email link is clicked.
+    within("#cart_summary") do
+      expect(page).to have_text("Confirm your email to place an order.")
+      expect(page).to have_button("Checkout", disabled: true)
+    end
+    visit new_checkout_path
+    expect(page).to have_current_path(cart_path)
+    expect(page).to have_text("Please confirm your email before placing an order.")
+
+    email = ActionMailer::Base.deliveries.last
+    expect(email.to).to eq([ "nia@example.test" ])
+    visit email.text_part.body.decoded[%r{http://\S+/users/confirmation\?confirmation_token=\S+}]
+    expect(page).to have_text("Your email is confirmed. You can now place orders.")
+
+    visit cart_path
     within("#cart_summary") { click_link "Checkout" }
     expect(page).to have_field("Name", with: "Nia Guest")
     choose "Pickup"

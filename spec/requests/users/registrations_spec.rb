@@ -11,8 +11,20 @@ RSpec.describe "User registration and account settings", type: :request do
 
       expect(response).to have_http_status(303)
       expect(response).to redirect_to(root_path)
-      expect(flash[:notice]).to eq("Welcome, Taylor. Your account is ready.")
+      expect(flash[:notice]).to eq(
+        "Welcome, Taylor. Your account is ready. We sent a link to #{attributes[:email]} to confirm it."
+      )
       expect(User.last).to be_customer
+    end
+
+    it "signs the new customer in unconfirmed and queues one confirmation email" do
+      expect { post user_registration_path, params: { user: attributes } }
+        .to have_enqueued_mail(Devise::Mailer, :confirmation_instructions).once
+
+      user = User.find_by!(email: attributes[:email])
+      expect(user).not_to be_confirmed
+      expect(user.confirmation_token).to be_present
+      expect(controller.current_user).to eq(user)
     end
 
     it "renders field errors and keeps non-password values when invalid" do
@@ -49,15 +61,52 @@ RSpec.describe "User registration and account settings", type: :request do
       expect(response).to redirect_to(new_user_session_path)
     end
 
-    it "updates name and email with the current password" do
+    it "updates the name and keeps a new email waiting until it is confirmed" do
       sign_in user
+      old_email = user.email
 
-      patch user_registration_path, params: {
-        user: { name: "Taylor Updated", email: "updated@example.test", current_password: user.password }
-      }
+      expect do
+        patch user_registration_path, params: {
+          user: { name: "Taylor Updated", email: "updated@example.test", current_password: user.password }
+        }
+      end.to have_enqueued_mail(Devise::Mailer, :confirmation_instructions)
+        .with(user, a_kind_of(String), { to: "updated@example.test" }).once
 
       expect(response).to have_http_status(303)
-      expect(user.reload).to have_attributes(name: "Taylor Updated", email: "updated@example.test")
+      expect(flash[:notice]).to eq("Account updated. We sent a link to updated@example.test to confirm the change.")
+      expect(user.reload).to have_attributes(name: "Taylor Updated", email: old_email,
+        unconfirmed_email: "updated@example.test")
+      expect(user).to be_confirmed
+    end
+
+    it "updates only the name without asking for any confirmation" do
+      sign_in user
+
+      expect do
+        patch user_registration_path, params: { user: { name: "Taylor Updated", current_password: user.password } }
+      end.not_to have_enqueued_mail
+
+      expect(flash[:notice]).to eq("Your account has been updated successfully.")
+      expect(user.reload.unconfirmed_email).to be_nil
+    end
+
+    it "shows a waiting note for a pending email change" do
+      user.update!(email: "pending@example.test")
+      sign_in user
+
+      get edit_user_registration_path
+
+      expect(response.body).to include("Waiting for confirmation of", "pending@example.test",
+        "Until then we keep using #{user.reload.email}.")
+      expect(response.body).not_to include("Your email is not confirmed yet.")
+    end
+
+    it "shows an unconfirmed customer a note and a resend button" do
+      sign_in create(:user, :unconfirmed)
+
+      get edit_user_registration_path
+
+      expect(response.body).to include("Your email is not confirmed yet.", "Resend confirmation email")
     end
 
     it "does not update account details without the current password" do

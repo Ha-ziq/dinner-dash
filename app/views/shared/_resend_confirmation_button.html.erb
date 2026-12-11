@@ -1,0 +1,7 @@
+<%# locals: (user:, return_to:) %>
+<%# Sends a new confirmation link for the signed-in user. return_to must be a page that
+    Users::ConfirmationsController accepts (the cart or account settings). %>
+<%= button_to "Resend confirmation email", user_confirmation_path,
+  params: { user: { email: user.email_in_database }, return_to: },
+  class: "btn btn-secondary w-full",
+  data: { turbo_submits_with: "Sending..." } %>

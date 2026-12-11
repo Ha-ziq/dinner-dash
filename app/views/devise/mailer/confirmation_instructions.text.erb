@@ -1,0 +1,15 @@
+<%# @email is the address this email goes to: the new one when the user changed their email. -%>
+<% new_address = @email != @resource.email -%>
+<%= new_address ? "Confirm your new email address" : "Confirm your email" %>
+
+Hello <%= @resource.name %>,
+
+<% if new_address -%>
+Please confirm that <%= @email %> is your new email address. Until you do, we keep using your old one.
+<% else -%>
+Please confirm <%= @email %> so you can place orders at Dinner Dash.
+<% end -%>
+
+Confirm my email: <%= confirmation_url(@resource, confirmation_token: @token) %>
+
+This link works for <%= distance_of_time_in_words(Devise.confirm_within) %>. If you did not ask for this, you can ignore this email.

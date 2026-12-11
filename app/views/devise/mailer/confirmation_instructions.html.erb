@@ -1,0 +1,18 @@
+<%# @email is the address this email goes to: the new one when the user changed their email. %>
+<% new_address = @email != @resource.email %>
+<p style="<%= email_style(:eyebrow) %>">Account</p>
+<h1 style="<%= email_style(:heading) %>"><%= new_address ? "Confirm your new email address" : "Confirm your email" %></h1>
+<p style="<%= email_style(:text) %>">Hello <%= @resource.name %>,</p>
+<p style="<%= email_style(:text) %>">
+  <% if new_address %>
+    Please confirm that <%= @email %> is your new email address. Until you do, we keep using your old one.
+  <% else %>
+    Please confirm <%= @email %> so you can place orders at Dinner Dash.
+  <% end %>
+</p>
+<p style="<%= email_style(:button_row) %>">
+  <%= link_to "Confirm my email", confirmation_url(@resource, confirmation_token: @token), style: email_style(:button) %>
+</p>
+<p style="<%= email_style(:muted) %>margin-top:24px;">
+  This link works for <%= distance_of_time_in_words(Devise.confirm_within) %>. If you did not ask for this, you can ignore this email.
+</p>

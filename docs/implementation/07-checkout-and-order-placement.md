@@ -11,8 +11,7 @@ A logged in customer can go from the cart to `/checkout/new`, choose delivery or
 2. `before_action :authenticate_user!` (Devise) sends guests to log in and remembers the page. `redirect_unless_cart_can_be_ordered` uses `Cart#checkout_problem` to send an empty or blocked cart back to `/cart` with an alert.
 3. `checkouts/new.html.erb` shows the form and the summary. `fulfillment_toggle_controller.js` hides and disables the address fieldset for pickup and swaps the fee and total. `character_counter_controller.js` counts the notes.
 4. "Place order" sends `POST /checkout`. `order_params` permits only `Order::CHECKOUT_FIELDS`, and `CheckoutsController#create` calls `Orders::PlaceOrder` (`app/services/orders/place_order.rb`).
-5. Inside one transaction the service locks the cart row (`lock!` = `SELECT ... FOR UPDATE`), reads the lines again, and stops if the cart is empty or blocked. It builds the `Order` with an `OrderItem.snapshot_of` each line, sets the totals from current prices plus `Order.delivery_fee_cents_for`, saves, then calls `Cart#clear!`.
-   Row lock: a second transaction asking for the same row waits until the first one commits.
+5. Inside one transaction the service locks the cart row (`lock!` = `SELECT ... FOR UPDATE`), reads the lines again, and stops if the cart is empty or blocked. It builds the `Order` with an `OrderItem.snapshot_of` each line, sets the totals from current prices plus `Order.delivery_fee_cents_for`, saves, then calls `Cart#clear!`. Row lock: a second transaction asking for the same row waits until the first one commits.
 6. `Order` validations run on save. A `before_validation` callback creates the order number and clears the address for pickup. Any error rolls everything back.
 7. Success: redirect (303) to `/orders/:id` with "Your order is placed. Order DD-...". Invalid form: `render :new` with 422 and field errors. Cart changed meanwhile: redirect to the cart with the reason.
 8. `OrdersController#show` loads `current_user.orders.find(params[:id])`, so anyone else's order gives a 404.
@@ -38,8 +37,7 @@ A logged in customer can go from the cart to `/checkout/new`, choose delivery or
 - Delivery is selected by default on the form. The requirement does not say which one.
 - Admins can also check out, because they can use the storefront. The requirement only says "logged in customer".
 - No `OrderPolicy` yet: requirement 08 adds it. Scoping through `current_user.orders` is the access check for now.
-- The order number is made in a `before_validation` callback (allowed for data like slugs), retried while it exists, and backed by a unique index.
-- Extra length limits (address 100, postal code 20) stop the form from storing huge strings.
+- The order number is made in a `before_validation` callback (allowed for data like slugs), retried while it exists, and backed by a unique index. Extra length limits (address 100, postal code 20) stop the form from storing huge strings.
 - The summary uses `<details open>`: collapsible on mobile, toggle hidden on large screens. The notes counter is its own small Stimulus controller (one behavior each).
 
 ## 6. Tests
@@ -59,3 +57,4 @@ Checkout is a form that calls one service, `Orders::PlaceOrder`. Everything runs
 2026-12-09: The phone hint now sits under the field (`hint_below` in `checkouts/_field`), so Name and Phone line up. The developer confirmed the rest of the UI works.
 2026-12-09: Order times showed UTC (12:41 instead of 17:41). `config/application.rb` now sets `config.time_zone = "Karachi"`. The database still stores UTC; Rails converts for display ("Placed ...") and for the date in the order number, so an order at 00:30 local gets that day's date. Specs added in `spec/requests/orders_spec.rb` and `spec/models/order_spec.rb`. The server must be restarted to pick up the change.
 2026-12-10: Feature 12 added a DB check `orders_delivery_address_present` (delivery orders need `address_line1` and `city`), named the address fields "Address line 1/2" in `config/locales/en.yml` so errors match the labels, and moved the "Free" fee text into `UiHelper#format_fee`.
+2026-12-11: Feature 14 added an email check: `CheckoutsController` (`redirect_unless_email_confirmed`) and `Orders::PlaceOrder` (`UNCONFIRMED_EMAIL`) refuse users whose email is not confirmed; the cart and order stay unchanged.

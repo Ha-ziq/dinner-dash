@@ -15,6 +15,8 @@ admin = User.find_or_initialize_by(email: admin_email.strip.downcase)
 admin.name = "Dinner Dash Admin" if admin.new_record?
 admin.password = admin_password if admin.new_record?
 admin.role = :admin
+# Seeded accounts are trusted: confirmed at once, so no confirmation email is sent.
+admin.skip_confirmation! unless admin.confirmed?
 admin.save!
 
 if Rails.env.development?
@@ -23,6 +25,7 @@ if Rails.env.development?
     customer.name = "Sample Customer"
     customer.password = development_password
     customer.role = :customer
-    customer.save!
   end
+  customer.skip_confirmation! unless customer.confirmed?
+  customer.save! if customer.changed?
 end

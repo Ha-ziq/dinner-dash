@@ -1,14 +1,24 @@
 require "rails_helper"
 
 RSpec.describe "Password recovery", type: :request do
+  include ActiveJob::TestHelper
+
   before do
     ActionMailer::Base.deliveries.clear
+  end
+
+  it "queues the reset email instead of sending it during the request" do
+    user = create(:user)
+
+    expect { post user_password_path, params: { user: { email: user.email } } }
+      .to have_enqueued_mail(Devise::Mailer, :reset_password_instructions)
+    expect(ActionMailer::Base.deliveries).to be_empty
   end
 
   it "sends reset instructions and gives a generic response for an existing account" do
     user = create(:user)
 
-    post user_password_path, params: { user: { email: user.email } }
+    perform_enqueued_jobs { post user_password_path, params: { user: { email: user.email } } }
 
     expect(ActionMailer::Base.deliveries.last.to).to eq([ user.email ])
     expect(ActionMailer::Base.deliveries.last.subject).to eq("Reset your Dinner Dash password")
@@ -18,7 +28,7 @@ RSpec.describe "Password recovery", type: :request do
   end
 
   it "gives the same response when the email is not registered" do
-    post user_password_path, params: { user: { email: "unknown@example.test" } }
+    perform_enqueued_jobs { post user_password_path, params: { user: { email: "unknown@example.test" } } }
 
     expect(ActionMailer::Base.deliveries).to be_empty
     expect(flash[:notice]).to eq(

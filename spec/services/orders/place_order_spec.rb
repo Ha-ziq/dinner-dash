@@ -103,6 +103,21 @@ RSpec.describe Orders::PlaceOrder do
     expect(cart.cart_items.count).to eq(2)
   end
 
+  it "refuses a customer whose email is not confirmed, saves nothing and keeps the cart" do
+    unconfirmed_cart = create(:cart, :for_user, user: create(:user, :unconfirmed))
+    unconfirmed_cart.add_item(soup, 1)
+
+    result = nil
+    expect { result = described_class.call(user: unconfirmed_cart.user, cart: unconfirmed_cart, params: delivery_params) }
+      .not_to have_enqueued_mail(OrderMailer)
+
+    expect(result).not_to be_success
+    expect(result.order).to be_nil
+    expect(result.errors).to eq([ "Please confirm your email before placing an order. We sent you a link." ])
+    expect(Order.count).to eq(0)
+    expect(unconfirmed_cart.cart_items.count).to eq(1)
+  end
+
   describe "confirmation email" do
     it "queues exactly one confirmation for the new order" do
       expect { place }.to have_enqueued_mail(OrderMailer, :confirmation)

@@ -151,4 +151,38 @@ RSpec.describe "Checkout", type: :request do
       expect(response).to redirect_to(cart_path)
     end
   end
+
+  describe "a customer whose email is not confirmed" do
+    let(:user) { create(:user, :unconfirmed, name: "Sam Customer") }
+    let(:alert) { "Please confirm your email before placing an order. We sent you a link." }
+
+    it "is sent back to the cart from the checkout page" do
+      sign_in user
+      fill_cart
+
+      get new_checkout_path
+
+      expect(response).to redirect_to(cart_path)
+      expect(response).to have_http_status(:see_other)
+      expect(flash[:alert]).to eq(alert)
+    end
+
+    it "cannot place an order and keeps the cart as it was" do
+      sign_in user
+      cart = fill_cart
+
+      expect { place_order }.not_to change(Order, :count)
+      expect(response).to redirect_to(cart_path)
+      expect(flash[:alert]).to eq(alert)
+      expect(cart.cart_items.count).to eq(2)
+    end
+
+    it "can check out once the email is confirmed" do
+      sign_in user
+      fill_cart
+      user.confirm
+
+      expect { place_order }.to change(Order, :count).by(1)
+    end
+  end
 end

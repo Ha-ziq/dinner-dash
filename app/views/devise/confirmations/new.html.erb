@@ -1,0 +1,24 @@
+<% content_for :title, "Resend confirmation" %>
+
+<%= render layout: "shared/auth_card", locals: { title: "Confirm your email", subtitle: "Enter your account email and we will send a new confirmation link. It works for 3 days." } do %>
+  <% if @link_problem %>
+    <p class="mb-5 rounded-lg bg-danger-soft px-4 py-3 text-sm font-medium text-danger" role="alert"><%= @link_problem %></p>
+  <% end %>
+
+  <%= form_with model: resource, as: resource_name, url: confirmation_path(resource_name), method: :post, class: "space-y-5" do |form| %>
+    <div>
+      <%= form.label :email, class: "label" %>
+      <%# The saved address: after a failed link the record may hold the address it could not switch to. %>
+      <%= form.email_field :email, value: resource.persisted? ? resource.email_in_database : resource.email,
+        autocomplete: "email", required: true, class: "field" %>
+    </div>
+
+    <%= form.submit "Send link", class: "btn btn-primary btn-lg w-full", data: { turbo_submits_with: "Sending..." } %>
+  <% end %>
+
+  <p class="mt-6 border-t border-line pt-5 text-sm">
+    <%= link_to new_user_session_path, class: "link inline-flex items-center gap-1.5" do %>
+      <%= icon(:arrow_left, classes: "size-4") %> Back to log in
+    <% end %>
+  </p>
+<% end %>

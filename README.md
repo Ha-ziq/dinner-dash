@@ -10,6 +10,7 @@ Dinner Dash is an online ordering app for a single restaurant, built with Ruby o
 - Customer order history with a status timeline and cancellation while an order is still "ordered".
 - Admin area: categories, items with photos (retire instead of delete), order list with search and status tabs, status changes without page reloads, and a dashboard for today, the last 7 days or the last 30 days.
 - Accounts with sign up, log in, remember me, password reset by email and account settings.
+- Email confirmation: a new customer can browse and fill a cart at once but places orders only after clicking the emailed link (valid 3 days). A changed email is used only once confirmed.
 - Order emails: a confirmation when an order is placed and an email when it becomes preparing, completed or cancelled.
 
 Not included: payments (planned, see `docs/requirements/13-future-payments.md`).
@@ -57,7 +58,7 @@ The demo data has eight categories, 34 items with photos, and 7 orders for the s
 | Admin | `admin@dinnerdash.test` | `DinnerDash-Local-2026!` |
 | Sample customer | `customer@dinnerdash.test` | `DinnerDash-Local-2026!` |
 
-These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset and order emails open in Letter Opener in development. Previews of every order email are at `http://localhost:3000/rails/mailers`.
+These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset, confirmation and order emails open in Letter Opener in development. The seeded accounts are already confirmed. Previews of every order email are at `http://localhost:3000/rails/mailers`.
 
 ## Environment variables
 

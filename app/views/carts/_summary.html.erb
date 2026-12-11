@@ -1,6 +1,7 @@
 <%# locals: (cart:) %>
 <%# Cart Turbo Stream responses replace this panel by its id after every change. %>
 <% blocked = cart.problem_lines.any? %>
+<% unconfirmed = user_signed_in? && !current_user.confirmed? %>
 <aside id="cart_summary" class="card space-y-4 p-5 lg:sticky lg:top-24" aria-labelledby="cart-summary-heading">
   <h2 id="cart-summary-heading" class="font-display text-lg font-semibold text-ink">Order summary</h2>
 
@@ -16,8 +17,15 @@
     </p>
   <% end %>
 
-  <% if user_signed_in? && blocked %>
-    <button type="button" disabled class="btn btn-primary btn-lg w-full" aria-describedby="checkout-blocked-note">
+  <% if unconfirmed %>
+    <p id="checkout-confirm-note" class="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+      Confirm your email to place an order.
+    </p>
+  <% end %>
+
+  <% if user_signed_in? && (blocked || unconfirmed) %>
+    <button type="button" disabled class="btn btn-primary btn-lg w-full"
+      aria-describedby="<%= token_list("checkout-blocked-note" => blocked, "checkout-confirm-note" => unconfirmed) %>">
       Checkout
     </button>
   <% elsif user_signed_in? %>
@@ -28,6 +36,10 @@
     </button>
   <% else %>
     <%= link_to "Log in to check out", new_user_session_path, class: "btn btn-primary btn-lg w-full" %>
+  <% end %>
+
+  <% if unconfirmed %>
+    <%= render "shared/resend_confirmation_button", user: current_user, return_to: cart_path %>
   <% end %>
 
   <% unless user_signed_in? %>

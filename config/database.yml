@@ -87,6 +87,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: <%= ENV["DB_HOST"] %>
     database: dinner_dash_production
     username: dinner_dash
     password: <%= ENV["DINNER_DASH_DATABASE_PASSWORD"] %>

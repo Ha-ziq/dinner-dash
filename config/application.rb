@@ -49,7 +49,10 @@ module DinnerDash
       user_name: ENV["SMTP_USERNAME"],
       password: ENV["SMTP_PASSWORD"],
       authentication: :plain,
-      enable_starttls_auto: true
+      # Always switch to TLS before logging in, or stop: with the old enable_starttls_auto, a network
+      # attacker who removed STARTTLS from the server's reply got the password in plain text.
+      # net-smtp also checks the server's certificate. Port 587 only: port 465 would need tls: true.
+      enable_starttls: true
     }
 
     # Don't generate system test files.

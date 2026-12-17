@@ -1,6 +1,12 @@
 class ApplicationPolicy
   attr_reader :user, :record
 
+  # Declares actions only admins may perform, e.g. allow_admin :create?, :update?
+  # Each name becomes a method that returns admin?.
+  def self.allow_admin(*actions)
+    actions.each { |action| define_method(action) { admin? } }
+  end
+
   def initialize(user, record)
     @user = user
     @record = record
@@ -32,6 +38,12 @@ class ApplicationPolicy
 
   def destroy?
     false
+  end
+
+  private
+
+  def admin?
+    user&.admin? || false
   end
 
   class Scope

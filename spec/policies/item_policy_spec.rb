@@ -16,6 +16,16 @@ RSpec.describe ItemPolicy do
     expect(policy.restore?).to be(false)
   end
 
+  context "when there is no user (guest)" do
+    let(:user) { nil }
+
+    it "denies every item action" do
+      %i[index? new? create? edit? update? retire? restore?].each do |action|
+        expect(policy.public_send(action)).to be(false), "expected #{action} to be false"
+      end
+    end
+  end
+
   context "when the user is an admin" do
     let(:user) { build(:user, :admin) }
 

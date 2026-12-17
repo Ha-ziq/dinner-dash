@@ -30,8 +30,9 @@ module Orders
       return Result.new(order: nil, errors: [ UNCONFIRMED_EMAIL ]) unless @user.confirmed?
 
       order = ActiveRecord::Base.transaction { place }
-      # Outside the transaction: the email is queued only once the order is really saved.
-      Orders::SendEmail.call(:confirmation, order)
+      # Queued only once every open transaction has committed, so the email never describes an
+      # order that was rolled back (even by an outer transaction this service was called inside).
+      ActiveRecord.after_all_transactions_commit { Orders::SendEmail.call(:confirmation, order) }
       Result.new(order:, errors: [])
     rescue CartNotReady => error
       Result.new(order: nil, errors: [ error.message ])

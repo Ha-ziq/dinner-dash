@@ -26,8 +26,13 @@ module Orders
         error = problem
         @order.update!(status: @to, Order::STATUS_TIMESTAMPS.fetch(@to) => Time.current) unless error
       end
-      # After with_lock, so the email is queued only once the change is committed. One email per change.
-      Orders::SendEmail.call(:status_changed, @order, @to, changed_by) unless error
+      # Queued only once every open transaction has committed, so a rollback (even of an outer
+      # transaction this service was called inside) never sends an email. One email per change.
+      unless error
+        ActiveRecord.after_all_transactions_commit do
+          Orders::SendEmail.call(:status_changed, @order, @to, changed_by)
+        end
+      end
       Result.new(order: @order, error:)
     end
 

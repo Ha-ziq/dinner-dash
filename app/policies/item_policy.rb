@@ -1,37 +1,5 @@
 class ItemPolicy < ApplicationPolicy
-  def index?
-    admin?
-  end
-
-  def new?
-    admin?
-  end
-
-  def create?
-    admin?
-  end
-
-  def edit?
-    admin?
-  end
-
-  def update?
-    admin?
-  end
-
-  def retire?
-    admin?
-  end
-
-  def restore?
-    admin?
-  end
-
-  private
-
-  def admin?
-    user&.admin? || false
-  end
+  allow_admin :index?, :new?, :create?, :edit?, :update?, :retire?, :restore?
 
   class Scope < ApplicationPolicy::Scope
     def resolve

@@ -136,6 +136,28 @@ RSpec.describe Orders::ChangeStatus do
       expect { change(order_with_status(:ordered), :cancelled, nil) }.not_to have_enqueued_mail
     end
 
+    it "queues nothing when an outer transaction rolls back" do
+      order = order_with_status(:ordered)
+
+      expect {
+        ActiveRecord::Base.transaction do
+          change(order, :preparing, admin)
+          raise ActiveRecord::Rollback
+        end
+      }.not_to have_enqueued_mail
+      expect(order.reload.status).to eq("ordered")
+    end
+
+    it "queues the email only once an outer transaction commits" do
+      order = order_with_status(:ordered)
+
+      expect {
+        ActiveRecord::Base.transaction do
+          expect { change(order, :preparing, admin) }.not_to have_enqueued_mail
+        end
+      }.to have_enqueued_mail(OrderMailer, :status_changed).with(order, "preparing", "restaurant").once
+    end
+
     it "still saves the change when the email fails" do
       order = order_with_status(:ordered)
       allow(OrderMailer).to receive(:status_changed).and_raise(StandardError, "mail server down")

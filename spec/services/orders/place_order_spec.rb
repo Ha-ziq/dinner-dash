@@ -135,6 +135,24 @@ RSpec.describe Orders::PlaceOrder do
       expect { expect { place }.to raise_error(ActiveRecord::RecordNotDestroyed) }.not_to have_enqueued_mail
     end
 
+    it "queues nothing when an outer transaction rolls back" do
+      expect {
+        ActiveRecord::Base.transaction do
+          place
+          raise ActiveRecord::Rollback
+        end
+      }.not_to have_enqueued_mail
+      expect(Order.count).to eq(0)
+    end
+
+    it "queues the confirmation only once an outer transaction commits" do
+      expect {
+        ActiveRecord::Base.transaction do
+          expect { place }.not_to have_enqueued_mail
+        end
+      }.to have_enqueued_mail(OrderMailer, :confirmation).once
+    end
+
     it "still places the order when the email fails" do
       allow(OrderMailer).to receive(:confirmation).and_raise(StandardError, "mail server down")
       allow(Rails.logger).to receive(:error)

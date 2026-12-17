@@ -27,7 +27,7 @@ Since 2026-12-17 every length rule on `orders` (customer name 2–60, phone 7–
 | `phone` | string | null: false |
 | `address_line1`, `address_line2`, `city`, `postal_code` | string | nullable, required for delivery |
 | `notes` | text | optional, max 300 |
-| `subtotal_cents`, `delivery_fee_cents`, `total_cents` | integer | null: false, >= 0 |
+| `subtotal_cents`, `delivery_fee_cents`, `total_cents` | bigint (integer before 2026-12-17) | null: false, >= 0 |
 | `placed_at` | datetime | null: false |
 | `preparing_at`, `completed_at`, `cancelled_at` | datetime | nullable (used in 08 and 09); tied to `status` by DB checks since 2026-12-17: `completed_at` set exactly when completed, `cancelled_at` exactly when cancelled, `preparing_at` none while ordered and required when preparing or completed (either way when cancelled), and each time not earlier than the step before it |
 
@@ -45,9 +45,9 @@ Since 2026-12-17 every length rule on `orders` (customer name 2–60, phone 7–
 | `order_id` | bigint | null: false, FK, unique index with `item_id` (one line per item in an order; added 2026-12-17) |
 | `item_id` | bigint | null: false, FK (restrict), index |
 | `item_name` | string | null: false, snapshot of the name |
-| `unit_price_cents` | integer | null: false, check `> 0`, snapshot of the price |
+| `unit_price_cents` | bigint (integer before 2026-12-17) | null: false, check `> 0`, snapshot of the price |
 | `quantity` | integer | null: false, check `> 0` |
-| `line_total_cents` | integer | null: false |
+| `line_total_cents` | bigint (integer before 2026-12-17) | null: false |
 
 An item appears at most once per order, like a cart line; the quantity holds the count. The database enforces it with the unique index on `(order_id, item_id)`, and `Order` checks it before saving ("An order can list each item only once.").
 

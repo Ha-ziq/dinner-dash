@@ -36,7 +36,7 @@ Since 2026-12-17 the length and price limits below are also database checks (`ca
 |---|---|---|
 | `name` | string | null: false |
 | `description` | text | optional, max 500 |
-| `price_cents` | integer | null: false, check `> 0` |
+| `price_cents` | bigint (integer before 2026-12-17) | null: false, check `> 0` |
 | `status` | integer | null: false, default 0 |
 
 - `enum :status, { available: 0, unavailable: 1, retired: 2 }, default: :available, validate: true`

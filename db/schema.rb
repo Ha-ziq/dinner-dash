@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,7 +92,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
   create_table "items", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
-    t.integer "price_cents", null: false
+    t.bigint "price_cents", null: false
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -108,9 +108,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
     t.bigint "order_id", null: false
     t.bigint "item_id", null: false
     t.string "item_name", null: false
-    t.integer "unit_price_cents", null: false
+    t.bigint "unit_price_cents", null: false
     t.integer "quantity", null: false
-    t.integer "line_total_cents", null: false
+    t.bigint "line_total_cents", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["item_id"], name: "index_order_items_on_item_id"
@@ -132,9 +132,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
     t.string "city"
     t.string "postal_code"
     t.text "notes"
-    t.integer "subtotal_cents", null: false
-    t.integer "delivery_fee_cents", null: false
-    t.integer "total_cents", null: false
+    t.bigint "subtotal_cents", null: false
+    t.bigint "delivery_fee_cents", null: false
+    t.bigint "total_cents", null: false
     t.datetime "placed_at", null: false
     t.datetime "preparing_at"
     t.datetime "completed_at"

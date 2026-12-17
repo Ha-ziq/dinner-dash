@@ -23,8 +23,11 @@ class Item < ApplicationRecord
   attr_accessor :remove_image
 
   # The database has the same limits (CHECK constraints); changing one here also needs a migration.
-  validates :name, presence: true, length: { in: 2..80, allow_blank: true },
-    uniqueness: { case_sensitive: false }
+  validates :name, presence: true, length: { in: 2..80, allow_blank: true }
+  # Same rule as the partial index index_items_on_lower_name_not_retired: retired items keep their name
+  # but do not reserve it, so only items that are not retired are compared.
+  validates :name, uniqueness: { case_sensitive: false, conditions: -> { where.not(status: :retired) } },
+    unless: :retired?
   validates :description, length: { maximum: 500 }
   validates :categories, presence: { message: "must have at least one selected" }
   validate :price_input_is_valid

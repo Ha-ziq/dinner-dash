@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_160001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -96,7 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_160001) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower((name)::text)", name: "index_items_on_lower_name", unique: true
+    t.index "lower((name)::text)", name: "index_items_on_lower_name_not_retired", unique: true, where: "(status <> 2)"
     t.check_constraint "char_length(description) <= 500", name: "items_description_length"
     t.check_constraint "char_length(name::text) >= 2 AND char_length(name::text) <= 80", name: "items_name_length"
     t.check_constraint "price_cents <= 1000000", name: "items_price_cents_within_limit"

@@ -16,8 +16,13 @@ module Admin
       # DELETE /admin/items/:item_id/retirement
       def destroy
         authorize @item, :restore?
-        @item.update!(status: :available)
-        redirect_back_or_to admin_items_path, notice: "Item restored.", status: :see_other
+        # A new item may have taken this name while it was retired; restoring it then would make two.
+        if @item.update(status: :available)
+          redirect_back_or_to admin_items_path, notice: "Item restored.", status: :see_other
+        else
+          redirect_back_or_to admin_items_path, status: :see_other,
+            alert: "Can't restore: another item is already named #{@item.name}. Rename one of them first."
+        end
       end
 
       private

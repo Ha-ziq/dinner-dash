@@ -52,6 +52,17 @@ RSpec.describe "Admin item retirements", type: :request do
       expect(response).to redirect_to(filtered_list)
     end
 
+    it "does not restore an item whose name another item has taken since" do
+      item.update!(status: :retired)
+      create(:item, name: item.name.upcase)
+
+      delete admin_item_retirement_path(item)
+
+      expect(response).to redirect_to(admin_items_path)
+      expect(flash[:alert]).to eq("Can't restore: another item is already named #{item.name}. Rename one of them first.")
+      expect(item.reload).to be_retired
+    end
+
     it "returns 404 for an item that does not exist" do
       post admin_item_retirement_path(item_id: 0)
 

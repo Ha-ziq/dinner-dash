@@ -83,6 +83,40 @@ RSpec.describe Item do
     expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
+  describe "names of retired items" do
+    let!(:retired) { create(:item, :retired, name: "Tomato Soup") }
+
+    it "can be reused by a new item, in any letter case" do
+      expect(build(:item, name: "TOMATO SOUP")).to be_valid
+    end
+
+    it "are still reserved by unavailable items" do
+      create(:item, :unavailable, name: "Pea Soup")
+
+      expect(build(:item, name: "pea soup").tap(&:validate).errors[:name]).to include("has already been taken")
+    end
+
+    it "do not need to be unique among retired items" do
+      expect(build(:item, :retired, name: "Tomato Soup")).to be_valid
+    end
+
+    it "block a restore while another item uses the name" do
+      create(:item, name: "Tomato Soup")
+      retired.status = :available
+
+      expect(retired).not_to be_valid
+      expect(retired.errors[:name]).to include("has already been taken")
+    end
+
+    it "are left out of the database index, which still refuses two active items" do
+      reused = build(:item, name: "tomato soup").tap { |record| record.price_cents = 650 }
+      expect { reused.save!(validate: false) }.not_to raise_error
+
+      duplicate = build(:item, name: "Tomato soup").tap { |record| record.price_cents = 650 }
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
+
   it "needs at least one category" do
     item.categories = []
 

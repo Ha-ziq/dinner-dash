@@ -75,14 +75,33 @@ RSpec.describe "Request throttling (Rack::Attack)", type: :request do
 
   describe "requests that send email" do
     it "allows 5 an hour per IP across sign up, password, confirmation and unlock" do
-      [ user_password_path, user_confirmation_path, user_unlock_path, user_password_path, user_unlock_path ].each do |path|
-        post path, params: { user: { email: "someone@example.test" } }, headers: from_ip("203.0.113.5")
+      # A different address each time, so only the per-IP limit is reached.
+      paths = [ user_password_path, user_confirmation_path, user_unlock_path, user_password_path, user_unlock_path ]
+      paths.each_with_index do |path, number|
+        post path, params: { user: { email: "someone#{number}@example.test" } }, headers: from_ip("203.0.113.5")
         expect(response).to have_http_status(:see_other)
       end
 
       post user_registration_path, params: { user: { name: "New Person", email: "new@example.test" } },
         headers: from_ip("203.0.113.5")
       expect_throttled
+    end
+
+    it "allows 3 an hour to one address, even from different IPs, and ignores letter case" do
+      [ user_password_path, user_confirmation_path, user_unlock_path ].each_with_index do |path, number|
+        post path, params: { user: { email: "victim@example.test" } }, headers: from_ip("198.51.100.#{number}")
+        expect(response).to have_http_status(:see_other)
+      end
+
+      post user_password_path, params: { user: { email: " Victim@Example.test " } }, headers: from_ip("198.51.100.9")
+      expect_throttled
+    end
+
+    it "does not hold back emails to other addresses" do
+      3.times { post user_password_path, params: { user: { email: "victim@example.test" } }, headers: from_ip("198.51.100.1") }
+
+      post user_password_path, params: { user: { email: "someone.else@example.test" } }, headers: from_ip("198.51.100.1")
+      expect(response).to have_http_status(:see_other)
     end
   end
 

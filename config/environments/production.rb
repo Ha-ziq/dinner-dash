@@ -73,12 +73,10 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Answer only requests for our own domain (APP_HOST, the same value email links use), so a forged
+  # Host header cannot steer redirects or URLs. Any other host, the bare IP included, gets a 403.
+  # Without APP_HOST nothing but example.com is allowed: a missing setting fails loudly, never open.
+  config.hosts = [ ENV.fetch("APP_HOST", "example.com") ]
+  # kamal-proxy's health check calls /up without our domain; without this exclusion deploys fail.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

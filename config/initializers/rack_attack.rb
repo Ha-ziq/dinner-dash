@@ -25,6 +25,13 @@ class Rack::Attack
     request.ip if request.post? && EMAIL_SENDING_PATHS.include?(request.path)
   end
 
+  # Stops many machines from flooding one person's inbox.
+  throttle("emails/email", limit: 3, period: 1.hour) do |request|
+    if request.post? && EMAIL_SENDING_PATHS.include?(request.path)
+      request.params.dig("user", "email").to_s.strip.downcase.presence
+    end
+  end
+
   # A general ceiling. /up is the health check kamal-proxy calls; assets are cheap files.
   throttle("requests/ip", limit: 300, period: 5.minutes) do |request|
     request.ip unless request.path == "/up" || request.path.start_with?("/assets/")

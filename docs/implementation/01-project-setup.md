@@ -74,7 +74,7 @@ Not applicable. This feature adds no application tables or migrations. The Postg
 | GET | `/` | `home#index` | Shows the placeholder home page |
 | GET | `/up` | `rails/health#show` | Reports whether Rails can boot |
 
-Rails-generated Active Storage and Action Mailbox routes remain enabled.
+Rails-generated Active Storage and Action Mailbox routes remain enabled. (Since 2026-12-17 Action Mailbox, Action Text and Action Cable are not loaded; see doc 15.)
 
 ## 6. How it works (step by step)
 

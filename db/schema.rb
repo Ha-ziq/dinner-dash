@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -179,7 +179,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "cart_items", "carts"
+  add_foreign_key "cart_items", "carts", on_delete: :cascade
   add_foreign_key "cart_items", "items"
   add_foreign_key "carts", "users"
   add_foreign_key "categorizations", "categories"

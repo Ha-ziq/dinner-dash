@@ -8,7 +8,8 @@ RSpec.describe Cart do
   let(:burger) { create(:item, category:, name: "Beef Burger", price: "12.50") }
 
   it { is_expected.to belong_to(:user).optional }
-  it { is_expected.to have_many(:cart_items).dependent(:destroy) }
+  # Lines are deleted by the database (ON DELETE CASCADE), see the specs at the end of this file.
+  it { is_expected.to have_many(:cart_items) }
 
   it "needs a user or a guest token" do
     expect(described_class.new).not_to be_valid
@@ -216,5 +217,38 @@ RSpec.describe Cart do
       expect(described_class.all).to contain_exactly(fresh, old_user_cart)
       expect(CartItem.count).to eq(0)
     end
+
+    it "uses one SELECT and one DELETE however many carts and lines there are" do
+      3.times do
+        stale = create(:cart)
+        create_list(:cart_item, 2, cart: stale)
+        stale.update_column(:updated_at, 31.days.ago)
+      end
+
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+      purged = ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+        described_class.purge_stale_guest_carts
+      end
+
+      expect(purged).to eq(3)
+      expect(queries).to eq(2)
+      expect(CartItem.count).to eq(0)
+    end
+  end
+
+  # The cart_items foreign key has ON DELETE CASCADE: the database removes the lines, not Rails.
+  it "has its lines deleted by the database when the cart row is deleted" do
+    cart = create(:cart)
+    create(:cart_item, cart:)
+
+    expect { cart.delete }.to change(CartItem, :count).from(1).to(0)
+  end
+
+  it "still deletes its lines when destroyed through Rails" do
+    cart = create(:cart)
+    create(:cart_item, cart:)
+
+    expect { cart.destroy! }.to change(CartItem, :count).from(1).to(0)
   end
 end

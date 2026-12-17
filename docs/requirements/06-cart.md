@@ -21,7 +21,7 @@ Out: checkout (07).
 | `token` | string | nullable, unique index (guest carts) |
 
 - DB check constraint: `user_id IS NOT NULL OR token IS NOT NULL`.
-- `belongs_to :user, optional: true`. `has_many :cart_items, dependent: :destroy`.
+- `belongs_to :user, optional: true`. `has_many :cart_items, dependent: :destroy`. (Changed 2026-12-17: no `dependent:` option; the `cart_items` foreign key has `on_delete: :cascade`, so the database deletes the lines with the cart.)
 - Methods: `add_item(item, quantity)`, `update_quantity(item, quantity)`, `remove_item(item)`, `total_quantity`, `subtotal_cents`, `empty?`, `purchasable_lines`, `problem_lines` (lines whose item is unavailable or retired or whose category is inactive).
 
 ### `cart_items`

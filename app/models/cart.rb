@@ -2,7 +2,9 @@ class Cart < ApplicationRecord
   MAX_LINES = Rails.configuration.x.dinner_dash.max_cart_lines
 
   belongs_to :user, optional: true
-  has_many :cart_items, dependent: :destroy, inverse_of: :cart
+  # No dependent: option. The cart_items foreign key has ON DELETE CASCADE, so the database deletes
+  # a cart's lines with the cart (one statement instead of loading and destroying each line).
+  has_many :cart_items, inverse_of: :cart
 
   validates :user_id, uniqueness: true, allow_nil: true
   validates :token, uniqueness: true, allow_nil: true
@@ -12,14 +14,11 @@ class Cart < ApplicationRecord
     where(user_id: nil).where(updated_at: ...Rails.configuration.x.dinner_dash.guest_cart_expiry_days.days.ago)
   }
 
-  # Returns how many carts were deleted. destroy! also deletes each cart's lines.
+  # Returns how many carts were deleted. Works through 1,000 carts at a time: one SELECT of ids and
+  # one DELETE per batch, and the database cascades to the lines. Each DELETE repeats the stale
+  # condition, so a cart a guest touched a moment ago is kept.
   def self.purge_stale_guest_carts
-    purged = 0
-    stale_guest_carts.find_each do |cart|
-      cart.destroy!
-      purged += 1
-    end
-    purged
+    stale_guest_carts.in_batches.delete_all
   end
 
   # A new cart is saved in the same transaction as its first line,

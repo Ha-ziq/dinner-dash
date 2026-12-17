@@ -27,7 +27,7 @@ Out: status changes and cancel (08), emails (10), payments (13).
 | `notes` | text | optional, max 300 |
 | `subtotal_cents`, `delivery_fee_cents`, `total_cents` | integer | null: false, >= 0 |
 | `placed_at` | datetime | null: false |
-| `preparing_at`, `completed_at`, `cancelled_at` | datetime | nullable (used in 08 and 09) |
+| `preparing_at`, `completed_at`, `cancelled_at` | datetime | nullable (used in 08 and 09); tied to `status` by DB checks since 2026-12-17: `completed_at` set exactly when completed, `cancelled_at` exactly when cancelled, `preparing_at` none while ordered and required when preparing or completed (either way when cancelled), and each time not earlier than the step before it |
 
 - `enum :status, { ordered: 0, preparing: 1, completed: 2, cancelled: 3 }, default: :ordered, validate: true`
 - `enum :fulfillment_type, { delivery: 0, pickup: 1 }, validate: true`

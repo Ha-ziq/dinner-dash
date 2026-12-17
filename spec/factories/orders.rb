@@ -13,6 +13,12 @@ FactoryBot.define do
     delivery_fee_cents { Order.delivery_fee_cents_for(fulfillment_type) }
     total_cents { subtotal_cents + delivery_fee_cents }
     placed_at { Time.current }
+    status { :ordered }
+    # Each status gets its time, starting at placed_at, so the order passes the status time checks
+    # (OrderStatusTimes and the orders CHECK constraints). Override placed_at to move them all.
+    preparing_at { placed_at if status.to_s.in?(%w[preparing completed]) }
+    completed_at { preparing_at if status.to_s == "completed" }
+    cancelled_at { placed_at if status.to_s == "cancelled" }
 
     trait :delivery do
       fulfillment_type { :delivery }
@@ -27,18 +33,14 @@ FactoryBot.define do
 
     trait :preparing do
       status { :preparing }
-      preparing_at { Time.current }
     end
 
     trait :completed do
       status { :completed }
-      preparing_at { 1.hour.ago }
-      completed_at { Time.current }
     end
 
     trait :cancelled do
       status { :cancelled }
-      cancelled_at { Time.current }
     end
 
     trait :with_items do

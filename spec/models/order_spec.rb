@@ -169,9 +169,13 @@ RSpec.describe Order do
 
     it "finds orders completed inside a time period, both ends included" do
       period = Time.zone.local(2026, 12, 9)..Time.zone.local(2026, 12, 9).end_of_day
-      first = create(:order, :with_items, :completed, completed_at: period.begin)
-      last = create(:order, :with_items, :completed, completed_at: period.end)
-      create(:order, :with_items, :completed, completed_at: period.end + 1.second)
+      # Placed the day before, so completion comes after placing (orders_status_times_in_order).
+      completed_order_at = lambda do |time|
+        create(:order, :with_items, :completed, placed_at: period.begin - 1.day, completed_at: time)
+      end
+      first = completed_order_at.call(period.begin)
+      last = completed_order_at.call(period.end)
+      completed_order_at.call(period.end + 1.second)
       create(:order, :with_items)
 
       expect(described_class.completed_between(period)).to contain_exactly(first, last)
@@ -247,6 +251,91 @@ RSpec.describe Order do
 
     it "denies an unknown status" do
       expect(build(:order).can_transition_to?("shipped")).to be(false)
+    end
+  end
+
+  describe "status times" do
+    let(:placed) { Time.zone.local(2026, 12, 10, 12, 0) }
+
+    # Built and validated, so the errors can be read straight away.
+    def order_with(status, **times)
+      build(:order, :with_items, status:, placed_at: placed, preparing_at: nil, completed_at: nil, cancelled_at: nil, **times)
+        .tap(&:validate)
+    end
+
+    it "accepts every real path through the statuses" do
+      expect(order_with(:ordered)).to be_valid
+      expect(order_with(:preparing, preparing_at: placed + 5.minutes)).to be_valid
+      expect(order_with(:completed, preparing_at: placed + 5.minutes, completed_at: placed + 30.minutes)).to be_valid
+      expect(order_with(:cancelled, cancelled_at: placed + 3.minutes)).to be_valid
+      expect(order_with(:cancelled, preparing_at: placed + 5.minutes, cancelled_at: placed + 9.minutes)).to be_valid
+    end
+
+    it "needs completed_at exactly when the order is completed" do
+      missing = order_with(:completed, preparing_at: placed)
+      extra = order_with(:preparing, preparing_at: placed, completed_at: placed)
+
+      expect(missing).not_to be_valid
+      expect(missing.errors[:completed_at]).to include("must be set for a completed order")
+      expect(extra).not_to be_valid
+      expect(extra.errors[:completed_at]).to include("must be empty unless the order is completed")
+    end
+
+    it "needs cancelled_at exactly when the order is cancelled, so never next to completed_at" do
+      expect(order_with(:cancelled).errors[:cancelled_at]).to include("must be set for a cancelled order")
+      both = order_with(:completed, preparing_at: placed, completed_at: placed, cancelled_at: placed)
+      expect(both.errors[:cancelled_at]).to include("must be empty unless the order is cancelled")
+    end
+
+    it "needs preparing_at once the kitchen started, and none before" do
+      expect(order_with(:ordered, preparing_at: placed).errors[:preparing_at])
+        .to include("must be empty until the order is being prepared")
+      expect(order_with(:preparing).errors[:preparing_at]).to include("must be set once the order is being prepared")
+      expect(order_with(:completed, completed_at: placed).errors[:preparing_at])
+        .to include("must be set once the order is being prepared")
+    end
+
+    it "refuses a time earlier than the step before it" do
+      early = "cannot be earlier than the step before it"
+
+      expect(order_with(:preparing, preparing_at: placed - 1.minute).errors[:preparing_at]).to include(early)
+      expect(order_with(:completed, preparing_at: placed + 10.minutes, completed_at: placed + 5.minutes)
+        .errors[:completed_at]).to include(early)
+      expect(order_with(:cancelled, preparing_at: placed + 10.minutes, cancelled_at: placed + 5.minutes)
+        .errors[:cancelled_at]).to include(early)
+      expect(order_with(:cancelled, cancelled_at: placed - 1.minute).errors[:cancelled_at]).to include(early)
+    end
+
+    # The database refuses the same rows when Rails validations are skipped.
+    describe "database checks" do
+      let!(:order) { create(:order, :with_items, placed_at: placed) }
+
+      # A failed statement aborts the surrounding transaction in PostgreSQL. A savepoint per attempt
+      # rolls back only that attempt, so the next one can run.
+      def expect_check(name, **columns)
+        expect { Order.transaction(requires_new: true) { order.update_columns(**columns) } }
+          .to raise_error(ActiveRecord::StatementInvalid, /#{name}/)
+      end
+
+      it "refuses a status without its time, or a time without its status" do
+        expect_check("orders_completed_at_matches_status", status: 2, preparing_at: placed)
+        expect_check("orders_completed_at_matches_status", completed_at: placed)
+        expect_check("orders_cancelled_at_matches_status", status: 3)
+        expect_check("orders_preparing_at_matches_status", status: 1)
+        expect_check("orders_preparing_at_matches_status", preparing_at: placed)
+      end
+
+      it "refuses times out of order" do
+        expect_check("orders_status_times_in_order", status: 1, preparing_at: placed - 1.minute)
+        expect_check("orders_status_times_in_order",
+          status: 2, preparing_at: placed + 10.minutes, completed_at: placed + 5.minutes)
+        expect_check("orders_status_times_in_order", status: 3, cancelled_at: placed - 1.minute)
+      end
+
+      it "accepts a consistent row" do
+        expect { order.update_columns(status: 3, preparing_at: placed, cancelled_at: placed + 1.minute) }
+          .not_to raise_error
+      end
     end
   end
 

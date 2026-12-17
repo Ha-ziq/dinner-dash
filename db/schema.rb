@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -141,8 +141,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
     t.index ["placed_at"], name: "index_orders_on_placed_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "(preparing_at IS NULL OR preparing_at >= placed_at) AND (completed_at IS NULL OR completed_at >= preparing_at) AND (cancelled_at IS NULL OR cancelled_at >= COALESCE(preparing_at, placed_at))", name: "orders_status_times_in_order"
+    t.check_constraint "(status = 2) = (completed_at IS NOT NULL)", name: "orders_completed_at_matches_status"
+    t.check_constraint "(status = 3) = (cancelled_at IS NOT NULL)", name: "orders_cancelled_at_matches_status"
     t.check_constraint "fulfillment_type <> 0 OR address_line1 IS NOT NULL AND city IS NOT NULL", name: "orders_delivery_address_present"
     t.check_constraint "fulfillment_type = ANY (ARRAY[0, 1])", name: "orders_fulfillment_type_valid"
+    t.check_constraint "status = 0 AND preparing_at IS NULL OR (status = ANY (ARRAY[1, 2])) AND preparing_at IS NOT NULL OR status = 3", name: "orders_preparing_at_matches_status"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "orders_status_valid"
     t.check_constraint "subtotal_cents >= 0 AND delivery_fee_cents >= 0", name: "orders_amounts_nonnegative"
     t.check_constraint "total_cents = (subtotal_cents + delivery_fee_cents)", name: "orders_total_consistent"

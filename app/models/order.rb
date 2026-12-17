@@ -1,4 +1,6 @@
 class Order < ApplicationRecord
+  include OrderStatusTimes
+
   # The fields a customer fills in at checkout. Totals, status and the order number are set by the app.
   CHECKOUT_FIELDS = %i[fulfillment_type customer_name phone address_line1 address_line2 city postal_code notes].freeze
   ADDRESS_FIELDS = %i[address_line1 address_line2 city postal_code].freeze

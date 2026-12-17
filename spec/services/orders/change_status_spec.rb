@@ -9,14 +9,17 @@ RSpec.describe Orders::ChangeStatus do
     travel_to(now) { described_class.call(order:, to:, actor:) }
   end
 
+  # Placed an hour before the change, so the status times stay in order (orders_status_times_in_order).
   def order_with_status(status)
-    create(:order, :with_items, user: customer, status:)
+    create(:order, :with_items, user: customer, status:, placed_at: now - 1.hour)
   end
 
+  # The factory sets every status time of these orders to placed_at; a refused change writes none.
   def expect_unchanged(result, order, status)
     expect(result).not_to be_success
     expect(order.reload.status).to eq(status)
-    expect(order.attributes.values_at("preparing_at", "completed_at", "cancelled_at").compact).to be_empty
+    status_times = order.attributes.values_at("preparing_at", "completed_at", "cancelled_at").compact
+    expect(status_times).to all(eq(order.placed_at))
   end
 
   describe "an admin" do

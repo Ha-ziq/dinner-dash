@@ -2,7 +2,7 @@ module Admin
   class ItemsController < BaseController
     include Pagy::Method
 
-    before_action :set_item, only: [ :edit, :update, :retire, :restore ]
+    before_action :set_item, only: [ :edit, :update ]
 
     def index
       authorize Item
@@ -49,19 +49,6 @@ module Admin
         load_categories
         render :edit, status: :unprocessable_content
       end
-    end
-
-    def retire
-      authorize @item
-      @item.update!(status: :retired)
-      # Back to the list the admin came from, so search, filters and page stay as they were.
-      redirect_back_or_to admin_items_path, notice: "Item retired.", status: :see_other
-    end
-
-    def restore
-      authorize @item
-      @item.update!(status: :available)
-      redirect_back_or_to admin_items_path, notice: "Item restored.", status: :see_other
     end
 
     private

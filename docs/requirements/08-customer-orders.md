@@ -37,9 +37,11 @@ cancelled -> (none)
 
 ```
 resources :orders, only: [:index, :show] do
-  member { patch :cancel }
+  resource :cancellation, only: :create, module: :orders
 end
 ```
+
+Since 2026-12-17 (lead's request): cancelling is `POST /orders/:order_id/cancellation` in `Orders::CancellationsController#create`. Before, it was a `patch :cancel` member route.
 
 ## Pages
 

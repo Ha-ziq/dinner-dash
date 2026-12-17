@@ -2,7 +2,7 @@
 
 This file describes the app as it is RIGHT NOW. The agent updates it after every feature (see `docs/instructions.md` section 2.3). If something here does not match the code, fix this file.
 
-Last updated: 2026-12-17 (items and categories are many to many through `categorizations`)
+Last updated: 2026-12-17 (custom member routes replaced by nested resources; items and categories are many to many through `categorizations`)
 Features: 01 - Project setup (done; follow ups closed 2026-12-10); 02 - Authentication (done; migration applied; 26 RSpec examples pass; browser authentication and UI checks confirmed); 03 - Authorization and admin area (done; developer confirmed frontend works; 38 RSpec examples pass); 04 - Categories and items (admin) (done; 80 RSpec examples pass; developer confirms frontend, image transformation, and keyboard navigation); 05 - Storefront menu (done; 103 RSpec examples pass; developer confirms frontend); 06 - Cart (done; migrations applied; 184 RSpec examples pass); 07 - Checkout and order placement (done; migrations applied; 257 RSpec examples pass; developer confirms frontend); 08 - Customer orders (done; no migration; 335 RSpec examples pass); 09 - Admin order management (done; no migration; 398 RSpec examples pass; developer confirms status changes work in the browser); 10 - Order emails (done; no migration; 476 RSpec examples pass; email previews checked at 1280px and 360px; developer confirmed real Gmail delivery); 11 - Admin dashboard (done; migration applied; 435 RSpec examples pass; checked in the browser at 1280px and 360px); 12 - Polish and hardening (done; migration applied; 450 RSpec examples pass; audited in the browser at 360, 768 and 1280px); 14 - Email confirmation (done; migration applied; 519 RSpec examples pass; sign up to confirmation to checkout run on the development server)
 
 ---
@@ -94,18 +94,18 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Checkout | POST | `/checkout` | `checkouts#create` (`order[...]` with `Order::CHECKOUT_FIELDS`) |
 | Orders | GET | `/orders` | `orders#index` (login required, own orders, 10 per page, param `page`) |
 | Order | GET | `/orders/:id` | `orders#show` (login required, own orders only) |
-| Order | PATCH | `/orders/:id/cancel` | `orders#cancel` (login required, `OrderPolicy#cancel?`) |
+| Order cancellation | POST | `/orders/:order_id/cancellation` | `orders/cancellations#create` (login required, own orders only through `current_user.orders`, `OrderPolicy#cancel?`) |
 | Admin dashboard | GET | `/admin` | `admin/dashboard#show` (param `range`: `today` default, `7_days`, `30_days`; anything else shows today) |
 | Admin orders | GET | `/admin/orders` | `admin/orders#index` (params `status`, `q` max 60 chars, `page`; 20 per page) |
 | Admin order | GET | `/admin/orders/:id` | `admin/orders#show` (optional `status`, `q`, `page` for the back link) |
-| Admin order | PATCH | `/admin/orders/:id/update_status` | `admin/orders#update_status` (param `status`; Turbo Stream, HTML fallback redirects back) |
+| Admin order status | PATCH, PUT | `/admin/orders/:order_id/status` | `admin/orders/statuses#update` (param `status`; `OrderPolicy#update_status?`; Turbo Stream `admin/orders/statuses/update.turbo_stream.erb`, HTML fallback redirects back) |
 | Admin categories | GET, POST | `/admin/categories` | `admin/categories#index`, `create` |
 | Admin categories | GET | `/admin/categories/new`, `/admin/categories/:id/edit` | `admin/categories#new`, `edit` |
 | Admin categories | PATCH, PUT, DELETE | `/admin/categories/:id` | `admin/categories#update`, `destroy` |
 | Admin items | GET, POST | `/admin/items` | `admin/items#index`, `create` |
 | Admin items | GET | `/admin/items/new`, `/admin/items/:id/edit` | `admin/items#new`, `edit` |
 | Admin items | PATCH, PUT | `/admin/items/:id` | `admin/items#update` |
-| Admin items | PATCH | `/admin/items/:id/retire`, `/admin/items/:id/restore` | `admin/items#retire`, `restore` |
+| Admin item retirement | POST, DELETE | `/admin/items/:item_id/retirement` | `admin/items/retirements#create` (retire, `ItemPolicy#retire?`), `#destroy` (restore, `ItemPolicy#restore?`) |
 | Registration | GET | `/users/sign_up` | `users/registrations#new` |
 | Registration | POST | `/users` | `users/registrations#create` |
 | Registration | GET | `/users/edit` | `users/registrations#edit` |
@@ -121,7 +121,7 @@ Categories and items have database indexes and check constraints for uniqueness,
 | Password reset | PATCH, PUT | `/users/password` | `devise/passwords#update` |
 | Health | GET | `/up` | `rails/health#show` |
 
-The menu, item and cart pages are public and need no login or Pundit check. Cart lines are always loaded through `current_cart`, so another person's line gives a 404. Checkout and order pages need login (Devise `authenticate_user!`); orders are loaded through `current_user.orders`, so another user's order gives a 404 (also for admins on these customer pages); `OrdersController` also authorizes every action with `OrderPolicy` and uses `verify_authorized`. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. Rails also exposes its generated Active Storage and Action Mailbox routes.
+The menu, item and cart pages are public and need no login or Pundit check. Cart lines are always loaded through `current_cart`, so another person's line gives a 404. Checkout and order pages need login (Devise `authenticate_user!`); orders are loaded through `current_user.orders`, so another user's order gives a 404 (also for admins on these customer pages); `OrdersController` also authorizes every action with `OrderPolicy` and uses `verify_authorized`. Registration routes are defined explicitly so the account-deletion routes are not available. `/admin` is the admin namespace root; its base controller requires sign-in and authorizes `AdminPolicy`. Items have no show or destroy route. There are no custom member or collection routes: actions beyond the standard seven are singular nested resources with their own controllers (`Admin::Items::RetirementsController`, `Admin::Orders::StatusesController`, `Orders::CancellationsController`). The admin ones inherit `Admin::BaseController`; the customer one checks login, loads through `current_user.orders` and uses `verify_authorized`. The `Orders` and `Admin::Orders` controller namespaces share their name with the `Orders::` services; Zeitwerk allows a namespace across folders, and `Admin::Orders::StatusesController` calls `::Orders::ChangeStatus` with a leading `::`. Rails also exposes its generated Active Storage and Action Mailbox routes.
 
 ## 5. Services and concerns
 
@@ -286,3 +286,4 @@ Newest at the bottom. Format: date, feature, decision, reason, alternatives reje
 | 2026-12-17 | 04 | Items and categories are many to many through a `Categorization` join model (`has_many :through`), replacing `items.category_id` and the start rule "Item belongs to exactly one category" | The lead asked for it: one dish can sit in several categories without being created twice. `has_and_belongs_to_many` was rejected because it has no model, so the link could not be queried as a model, validated, or protected by `restrict_with_error`. A PostgreSQL array of ids was rejected because arrays cannot have foreign keys |
 | 2026-12-17 | 04 | Item names are unique across the whole menu (index on `lower(name)`), every item needs at least one category, and a category holding items still cannot be deleted | An index covers one table, so the old per-category name index could not stay; one name per dish also keeps carts, orders and emails clear. Per-category uniqueness by validation alone was rejected (no database guarantee) |
 | 2026-12-17 | 05 | An item is on the menu while at least one of its categories is active; scopes use subqueries on `categorizations`, not joins | A join returns an item once per active category, which would repeat cards and break Pagy's count. "All categories active" was rejected as too strict |
+| 2026-12-17 | 04, 08, 09 | Replace the custom member routes `retire`, `restore`, `update_status` and `cancel` with singular nested resources: `retirement` (create/destroy), `status` (update) and `cancellation` (create), each with its own controller | The lead asked for RESTful routes only. Each controller keeps to the seven standard actions and does one job. `docs/instructions.md` section 7 changed with it. A separate `RestorationsController`, a `status_changes` create (no history is stored) and a shared `status` resource for customers were rejected; old URLs were removed, not redirected, because only the app's own buttons used them |

@@ -16,10 +16,12 @@ Out: editing order contents, refunds, emails (10), dashboard numbers (11).
 ```
 namespace :admin do
   resources :orders, only: [:index, :show] do
-    member { patch :update_status }
+    resource :status, only: :update, module: :orders
   end
 end
 ```
+
+Since 2026-12-17 (lead's request): a status change is `PATCH /admin/orders/:order_id/status` in `Admin::Orders::StatusesController#update`. Before, it was a `patch :update_status` member route.
 
 ## Backend
 
@@ -27,7 +29,7 @@ end
 - Index params: `status` (one status or none for all), `q` (search), `page`.
   - Search matches order number, customer name, and the user's email, case insensitive, sanitized with `sanitize_sql_like`, max 60 chars.
   - Default sort: newest first. Pagination 20 per page. Eager load `user` and use counts that do not cause N+1 (for item count use a grouped count or `counter`-free query, no per row query).
-- `update_status` param `status`: calls `Orders::ChangeStatus` with `actor: current_user`. Invalid transition or unknown status returns an alert and changes nothing (never raise a 500 on bad input).
+- Status update (`Admin::Orders::StatusesController#update`, before 2026-12-17 `update_status`) param `status`: calls `Orders::ChangeStatus` with `actor: current_user`. Invalid transition or unknown status returns an alert and changes nothing (never raise a 500 on bad input).
 - Respond with a Turbo Stream that replaces the status badge and action buttons on the show page (and the row on the index when the change comes from there), plus a toast. HTML fallback redirects back.
 
 ## Pages

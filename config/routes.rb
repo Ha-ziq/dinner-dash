@@ -11,17 +11,16 @@ Rails.application.routes.draw do
     put "users", to: "users/registrations#update"
   end
 
+  # Actions beyond the standard seven are modelled as their own small nested resources
+  # (retire = create a retirement, restore = destroy it), so every controller stays RESTful.
   namespace :admin do
     root "dashboard#show"
     resources :categories, except: [ :show ]
     resources :items, except: [ :show, :destroy ] do
-      member do
-        patch :retire
-        patch :restore
-      end
+      resource :retirement, only: [ :create, :destroy ], module: :items
     end
     resources :orders, only: [ :index, :show ] do
-      member { patch :update_status }
+      resource :status, only: :update, module: :orders
     end
   end
 
@@ -33,7 +32,7 @@ Rails.application.routes.draw do
   resources :cart_items, only: [ :create, :update, :destroy ]
   resource :checkout, only: [ :new, :create ]
   resources :orders, only: [ :index, :show ] do
-    member { patch :cancel }
+    resource :cancellation, only: :create, module: :orders
   end
 
   root "menu#index"

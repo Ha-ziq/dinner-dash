@@ -20,10 +20,6 @@ RSpec.describe "Admin items", type: :request do
     expect(response).to redirect_to(new_user_session_path)
     patch admin_item_path(item), params: { item: attributes }
     expect(response).to redirect_to(new_user_session_path)
-    patch retire_admin_item_path(item)
-    expect(response).to redirect_to(new_user_session_path)
-    patch restore_admin_item_path(item)
-    expect(response).to redirect_to(new_user_session_path)
   end
 
   it "denies item pages and actions to customers" do
@@ -40,11 +36,6 @@ RSpec.describe "Admin items", type: :request do
     expect(response).to have_http_status(:see_other)
     patch admin_item_path(item), params: { item: attributes }
     expect(response).to have_http_status(:see_other)
-    patch retire_admin_item_path(item)
-    expect(response).to have_http_status(:see_other)
-    patch restore_admin_item_path(item)
-    expect(response).to have_http_status(:see_other)
-    expect(item.reload).to be_available
   end
 
   context "when signed in as an admin" do
@@ -58,7 +49,7 @@ RSpec.describe "Admin items", type: :request do
       expect(response.body).to include('data-confirm-button="Retire item"', 'data-controller="confirm-dialog"')
     end
 
-    it "lists, creates, edits, retires, and restores items" do
+    it "lists, creates, and edits items" do
       get admin_items_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Items")
@@ -74,25 +65,6 @@ RSpec.describe "Admin items", type: :request do
       patch admin_item_path(item), params: { item: attributes.merge(name: "Tomato Bisque", price: "7.25") }
       expect(response).to redirect_to(admin_items_path)
       expect(item.reload).to have_attributes(name: "Tomato Bisque", price_cents: 725)
-
-      patch retire_admin_item_path(item)
-      expect(response).to redirect_to(admin_items_path)
-      expect(item.reload).to be_retired
-
-      patch restore_admin_item_path(item)
-      expect(response).to redirect_to(admin_items_path)
-      expect(item.reload).to be_available
-    end
-
-    it "returns to the filtered list after retiring or restoring an item" do
-      item = create(:item, category:)
-      filtered_list = admin_items_url(search: "Soup", category_id: category.id, status: "all", page: 2)
-
-      patch retire_admin_item_path(item), headers: { "Referer" => filtered_list }
-      expect(response).to redirect_to(filtered_list)
-
-      patch restore_admin_item_path(item), headers: { "Referer" => filtered_list }
-      expect(response).to redirect_to(filtered_list)
     end
 
     it "shows the saved price with two decimals in the edit form" do

@@ -64,10 +64,10 @@
                   <div class="flex justify-end gap-2">
                     <%= link_to "Edit", edit_admin_item_path(item), class: "btn btn-secondary btn-sm" %>
                     <% if item.retired? %>
-                      <%= button_to "Restore", restore_admin_item_path(item), method: :patch,
+                      <%= button_to "Restore", admin_item_retirement_path(item), method: :delete,
                         form: { class: "inline" }, class: "btn btn-secondary btn-sm text-success" %>
                     <% else %>
-                      <%= button_to "Retire", retire_admin_item_path(item), method: :patch,
+                      <%= button_to "Retire", admin_item_retirement_path(item), method: :post,
                         form: { class: "inline" },
                         data: { turbo_confirm: "Retire this item? Customers will no longer see it. Old orders are not affected.",
                                 confirm_button: "Retire item" },

@@ -4,7 +4,7 @@ class OrdersController < ApplicationController
   ORDERS_PER_PAGE = 10
 
   before_action :authenticate_user!
-  before_action :set_order, only: [ :show, :cancel ]
+  before_action :set_order, only: [ :show ]
   after_action :verify_authorized
 
   def index
@@ -14,17 +14,6 @@ class OrdersController < ApplicationController
 
   def show
     authorize @order
-  end
-
-  def cancel
-    authorize @order
-    result = Orders::ChangeStatus.call(order: @order, to: :cancelled, actor: current_user)
-
-    if result.success?
-      redirect_to order_path(@order), notice: "Your order is cancelled.", status: :see_other
-    else
-      redirect_to order_path(@order), alert: result.error, status: :see_other
-    end
   end
 
   private

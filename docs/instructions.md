@@ -172,7 +172,7 @@ Rules:
 ## 7. Rails coding rules
 
 **Routes**
-- RESTful resources. Use `member` and `collection` routes only for real actions (`cancel`, `retire`). No catch-all routes. Name admin routes under `namespace :admin`.
+- RESTful resources only: every controller uses just the seven standard actions (`index show new create edit update destroy`). No custom `member` or `collection` routes. An action such as "retire" or "cancel" becomes its own small nested resource and controller: `resource :retirement, only: [:create, :destroy], module: :items` gives `Admin::Items::RetirementsController`. No catch-all routes. Name admin routes under `namespace :admin`. (Changed on 2026-12-17 at the lead's request.)
 
 **Controllers**
 - Thin. A controller action does: authorize, load record, call model or service, respond. No business logic, no queries longer than a scope chain.

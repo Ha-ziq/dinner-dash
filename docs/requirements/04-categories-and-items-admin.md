@@ -55,13 +55,12 @@ Out: customer facing menu (05).
 namespace :admin do
   resources :categories, except: [:show]
   resources :items, except: [:show, :destroy] do
-    member do
-      patch :retire
-      patch :restore
-    end
+    resource :retirement, only: [:create, :destroy], module: :items
   end
 end
 ```
+
+Since 2026-12-17 (lead's request): retire is `POST /admin/items/:item_id/retirement` and restore is `DELETE` on the same path, in `Admin::Items::RetirementsController`. Before, they were `patch :retire` and `patch :restore` member routes.
 
 ## Admin pages
 

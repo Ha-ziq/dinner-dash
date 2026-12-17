@@ -6,7 +6,7 @@
 
   <% if policy(order).cancel? %>
     <div class="border-t border-line pt-4">
-      <%= button_to "Cancel order", cancel_order_path(order), method: :patch, class: "btn btn-danger w-full",
+      <%= button_to "Cancel order", order_cancellation_path(order), method: :post, class: "btn btn-danger w-full",
         form: { data: { turbo_confirm: "Cancel this order? This cannot be undone.", confirm_button: "Cancel order" } },
         data: { turbo_submits_with: "Cancelling..." } %>
     </div>

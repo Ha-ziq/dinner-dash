@@ -67,6 +67,33 @@ RSpec.describe "Admin items", type: :request do
       expect(item.reload).to have_attributes(name: "Tomato Bisque", price_cents: 725)
     end
 
+    it "refuses an uploaded image wider than 6000 pixels and shows why" do
+      Tempfile.create([ "too-wide", ".png" ]) do |file|
+        file.binmode
+        file.write(TestImage.blank(6001, 1))
+        file.flush
+        upload = Rack::Test::UploadedFile.new(file.path, "image/png")
+
+        post admin_items_path, params: { item: attributes.merge(image: upload) }
+      end
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Image must be at most 6000 pixels wide and 6000 pixels tall")
+      expect(Item.find_by(name: "Tomato Soup")).to be_nil
+    end
+
+    it "shows the form again with the error when an uploaded file is not an allowed image" do
+      Tempfile.create([ "notes", ".txt" ]) do |file|
+        file.write("not an image")
+        file.flush
+        post admin_items_path, params: { item: attributes.merge(image: Rack::Test::UploadedFile.new(file.path, "text/plain")) }
+      end
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Image must be a PNG, JPEG, or WebP image")
+      expect(response.body).not_to include("Remove current image")
+    end
+
     it "shows the saved price with two decimals in the edit form" do
       item = create(:item, category:, price: "4")
 

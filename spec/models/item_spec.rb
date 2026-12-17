@@ -158,6 +158,64 @@ RSpec.describe Item do
     expect(item.errors[:image]).to include("must be 5 MB or smaller")
   end
 
+  describe "image width and height" do
+    def attach(bytes, filename = "photo.png")
+      item.image.attach(io: StringIO.new(bytes), filename:)
+      item.tap(&:validate)
+    end
+
+    let(:limit_message) { "must be at most 6000 pixels wide and 6000 pixels tall" }
+
+    it "accepts an image of exactly 6000 by 6000 pixels" do
+      expect(attach(TestImage.pixel_bomb_png(6000, 6000)).errors[:image]).to be_empty
+    end
+
+    it "refuses an image one pixel too wide or too tall" do
+      expect(attach(TestImage.blank(6001, 1)).errors[:image]).to eq([ limit_message ])
+      item.image.detach
+      expect(attach(TestImage.blank(1, 6001)).errors[:image]).to eq([ limit_message ])
+    end
+
+    it "checks JPEG and WebP images too" do
+      expect(attach(TestImage.blank(6001, 1, format: ".jpg"), "photo.jpg").errors[:image]).to eq([ limit_message ])
+      item.image.detach
+      expect(attach(TestImage.blank(6001, 1, format: ".webp"), "photo.webp").errors[:image]).to eq([ limit_message ])
+    end
+
+    it "refuses a tiny file that claims 50,000 by 50,000 pixels, reading only its header" do
+      bomb = TestImage.pixel_bomb_png(50_000, 50_000)
+
+      expect(bomb.bytesize).to be < 100
+      expect(attach(bomb).errors[:image]).to eq([ limit_message ])
+    end
+
+    it "refuses a file named like an image that libvips cannot read" do
+      expect(attach("not really a picture").errors[:image]).to eq([ "could not be read as an image" ])
+    end
+
+    it "leaves the file ready to be stored after reading it" do
+      attach(TestImage::PNG_BYTES)
+
+      expect(item.attachment_changes["image"].attachable[:io].read).to eq(TestImage::PNG_BYTES)
+    end
+
+    it "reads a file opened in text mode completely, as the seeds attach their photos" do
+      photo = Rails.root.join("db/seeds/images/apple-crumble.jpg")
+
+      photo.open do |file|
+        item.image.attach(io: file, filename: photo.basename, content_type: "image/jpeg")
+        expect(item).to be_valid
+      end
+    end
+
+    it "does not read images that were stored before" do
+      stored = create(:item, :with_image)
+      expect(Vips::Image).not_to receive(:new_from_buffer)
+
+      expect(Item.find(stored.id)).to be_valid
+    end
+  end
+
   it "searches name and description case insensitively and escapes wildcards" do
     matching = create(:item, name: "Crispy Calamari", description: "Fresh calamari")
     nonmatching = create(:item, name: "Crispy Tofu", description: "Fresh and light")

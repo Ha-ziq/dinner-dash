@@ -3,6 +3,8 @@ class Item < ApplicationRecord
   PRICE_LIMIT_CENTS = 1_000_000
   ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/webp].freeze
   MAX_IMAGE_SIZE = 5.megabytes
+  # Fits 12 and 24 MP phone photos; stops "pixel bombs", small files that claim a huge size.
+  MAX_IMAGE_SIDE = 6000
   MENU_SORT_ORDERS = {
     "name" => { name: :asc },
     "price_asc" => { price_cents: :asc, name: :asc },
@@ -119,5 +121,30 @@ class Item < ApplicationRecord
 
     errors.add(:image, "must be a PNG, JPEG, or WebP image") unless ALLOWED_IMAGE_TYPES.include?(image.blob.content_type)
     errors.add(:image, "must be 5 MB or smaller") if image.blob.byte_size > MAX_IMAGE_SIZE
+    image_dimensions_are_valid unless errors.include?(:image)
+  end
+
+  # Only a file attached now is checked: stored images passed this when they were uploaded. libvips
+  # reads just the header for width and height and decodes no pixels, so a pixel bomb costs nothing
+  # here. blob.metadata cannot be used: Active Storage fills it in a background job after the save.
+  def image_dimensions_are_valid
+    bytes = new_image_bytes or return
+    header = Vips::Image.new_from_buffer(bytes, "")
+    return if header.width <= MAX_IMAGE_SIDE && header.height <= MAX_IMAGE_SIDE
+
+    errors.add(:image, "must be at most #{MAX_IMAGE_SIDE} pixels wide and #{MAX_IMAGE_SIDE} pixels tall")
+  rescue Vips::Error
+    errors.add(:image, "could not be read as an image")
+  end
+
+  # Anything with a file path (a form upload, a seed's File) is read by path in binary mode: on
+  # Windows its stream may be in text mode, which stops at the first \x1A byte. An in-memory io is
+  # read and rewound for Active Storage. A stored blob or signed id gives nil.
+  def new_image_bytes
+    attachable = attachment_changes["image"]&.attachable
+    attachable = attachable[:io] if attachable.is_a?(Hash)
+    return File.binread(attachable.path) if attachable.respond_to?(:path)
+
+    attachable.rewind.then { attachable.read.tap { attachable.rewind } } if attachable.respond_to?(:read)
   end
 end

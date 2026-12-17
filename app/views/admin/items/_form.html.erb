@@ -58,16 +58,18 @@
     <div class="card space-y-4 p-6">
       <h2 class="font-display text-lg font-semibold text-ink">Photo</h2>
 
-      <%# The preview image covers the placeholder once a photo exists or a file is chosen. %>
+      <%# The preview image covers the placeholder once a photo exists or a file is chosen. A refused
+          upload is attached but not stored, so it has no URL yet: only a stored photo is shown. %>
+      <% stored_image = item.image.attached? && item.image.blob.persisted? %>
       <div class="relative aspect-[4/3] overflow-hidden rounded-lg border border-dashed border-line bg-sunken/60">
         <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-muted">
           <%= icon(:photo, classes: "size-8") %>
           <span class="text-xs">No photo yet</span>
         </div>
         <%# Without a photo the src is left out (an empty src is invalid); image_preview fills it when a file is chosen. %>
-        <%= tag.img src: (url_for(item.image.variant(:thumbnail)) if item.image.attached?),
+        <%= tag.img src: (url_for(item.image.variant(:thumbnail)) if stored_image),
           alt: item.name.presence || "Selected item image",
-          class: class_names("absolute inset-0 size-full object-cover", "hidden" => !item.image.attached?),
+          class: class_names("absolute inset-0 size-full object-cover", "hidden" => !stored_image),
           data: { image_preview_target: "preview" } %>
       </div>
 
@@ -77,11 +79,11 @@
           data: { image_preview_target: "input", action: "change->image-preview#preview" },
           aria: { describedby: token_list("item_image_hint", "item_image_errors" => item.errors[:image].any?) },
           class: "mt-1.5 block w-full text-sm text-muted file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:py-2 file:text-sm file:font-semibold file:text-ink hover:file:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-        <p id="item_image_hint" class="hint">PNG, JPEG or WebP, up to 5 MB.</p>
+        <p id="item_image_hint" class="hint">PNG, JPEG or WebP, up to 5 MB and 6000 × 6000 pixels.</p>
         <%= render "shared/model_field_errors", resource: item, attribute: :image %>
       </div>
 
-      <% if item.image.attached? %>
+      <% if stored_image %>
         <div class="flex items-center gap-2.5">
           <%= form.check_box :remove_image, { checked: false, class: "checkbox" }, "1", "0" %>
           <%= form.label :remove_image, "Remove current image", class: "cursor-pointer text-sm text-ink" %>

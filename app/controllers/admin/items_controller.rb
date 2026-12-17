@@ -7,7 +7,7 @@ module Admin
     def index
       authorize Item
       @categories = policy_scope(Category).ordered
-      items = policy_scope(Item).includes(:category).with_image.order(:name)
+      items = policy_scope(Item).includes(:categories).with_image.order(:name)
       items = items.search(params[:search])
       items = items.in_category(params[:category_id])
       items = filter_status(items)
@@ -17,7 +17,7 @@ module Admin
     def new
       @item = Item.new
       authorize @item
-      load_active_categories
+      load_categories
     end
 
     def create
@@ -27,14 +27,14 @@ module Admin
       if @item.save
         redirect_to admin_items_path, notice: "Item created.", status: :see_other
       else
-        load_active_categories
+        load_categories
         render :new, status: :unprocessable_content
       end
     end
 
     def edit
       authorize @item
-      load_active_categories
+      load_categories
     end
 
     def update
@@ -46,7 +46,7 @@ module Admin
         @item.image.purge if remove_image
         redirect_to admin_items_path, notice: "Item updated.", status: :see_other
       else
-        load_active_categories
+        load_categories
         render :edit, status: :unprocessable_content
       end
     end
@@ -71,7 +71,7 @@ module Admin
     end
 
     def item_params
-      params.expect(item: [ :name, :category_id, :description, :price, :status, :image, :remove_image ])
+      params.expect(item: [ :name, :description, :price, :status, :image, :remove_image, { category_ids: [] } ])
     end
 
     # "all" shows every item, a real status filters by it, and anything else hides retired items.
@@ -83,8 +83,10 @@ module Admin
       items.visible
     end
 
-    def load_active_categories
-      @categories = Category.active.ordered
+    # Active categories to choose from, plus any inactive ones the item is already in. Leaving those
+    # out would drop them from the item without the admin ever unticking them.
+    def load_categories
+      @categories = Category.active.or(Category.where(id: @item.category_ids)).ordered
     end
   end
 end

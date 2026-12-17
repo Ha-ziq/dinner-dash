@@ -103,7 +103,7 @@ Deletes guest carts that have not changed for 30 days (`guest_cart_expiry_days`)
 ```
 app/controllers/        storefront, cart, checkout and order controllers
 app/controllers/admin/  admin controllers, all inherit Admin::BaseController
-app/models/             User, Category, Item, Cart, CartItem, Order, OrderItem
+app/models/             User, Category, Item, Categorization, Cart, CartItem, Order, OrderItem
 app/services/           Carts::MergeGuestCart, Orders::PlaceOrder, Orders::ChangeStatus
 app/queries/            Dashboard::Stats (dashboard numbers)
 app/policies/           Pundit policies (AdminPolicy, CategoryPolicy, ItemPolicy, OrderPolicy)

@@ -6,7 +6,8 @@ RSpec.describe Category do
   it { is_expected.to validate_presence_of(:name) }
   it { is_expected.to validate_length_of(:name).is_at_least(2).is_at_most(40) }
   it { is_expected.to validate_numericality_of(:position).only_integer.is_greater_than_or_equal_to(0) }
-  it { is_expected.to have_many(:items).dependent(:restrict_with_error) }
+  it { is_expected.to have_many(:categorizations).dependent(:restrict_with_error) }
+  it { is_expected.to have_many(:items).through(:categorizations) }
 
   it "reports a blank name once, not also as too short" do
     category.name = ""
@@ -58,10 +59,24 @@ RSpec.describe Category do
     expect(described_class.with_visible_items).not_to include(only_retired, empty)
   end
 
+  it "counts an item in two categories for both, without listing a category twice" do
+    starters = create(:category)
+    sides = create(:category)
+    create(:item, categories: [ starters, sides ])
+
+    expect(described_class.with_visible_items.to_a).to contain_exactly(starters, sides)
+  end
+
+  it "can be deleted once it holds no items" do
+    category.save!
+
+    expect(category.destroy).to be_truthy
+  end
+
   it "prevents destroying a category that contains items" do
     create(:item, category:)
 
     expect(category.destroy).to be(false)
-    expect(category.errors[:base]).to include("Cannot delete record because dependent items exist")
+    expect(category.errors[:base]).to include("Cannot delete record because dependent categorizations exist")
   end
 end

@@ -57,8 +57,11 @@ categories.each_with_index do |(category_name, items), position|
   category.save!
 
   items.each do |name, description, price|
-    item = category.items.find_or_initialize_by(name:)
+    # Names are unique across the menu. The category is only added, never replaced, so categories an
+    # admin added later survive a second seed run.
+    item = Item.find_or_initialize_by(name:)
     item.assign_attributes(description:, price:, status: :available)
+    item.categories << category unless item.categories.include?(category)
     item.save!
 
     image_path = Rails.root.join("db/seeds/images/#{item.name.parameterize}.jpg")

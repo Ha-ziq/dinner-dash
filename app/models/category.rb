@@ -1,5 +1,8 @@
 class Category < ApplicationRecord
-  has_many :items, dependent: :restrict_with_error
+  # A category that still holds items cannot be deleted (the admin deactivates it instead), so no
+  # item is ever left without a category.
+  has_many :categorizations, dependent: :restrict_with_error, inverse_of: :category
+  has_many :items, through: :categorizations
 
   before_validation :generate_slug
 
@@ -9,7 +12,7 @@ class Category < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:position, :name) }
-  scope :with_visible_items, -> { where(id: Item.visible.select(:category_id)) }
+  scope :with_visible_items, -> { where(id: Categorization.joins(:item).merge(Item.visible).select(:category_id)) }
 
   private
 

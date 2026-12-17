@@ -46,6 +46,19 @@ RSpec.describe "Menu", type: :request do
     expect(response.body).to match(/value="mains" checked="checked"|checked="checked"[^>]*value="mains"/)
   end
 
+  it "lists an item in two categories once on the full menu and under each category" do
+    create(:item, categories: [ starters, mains ], name: "Garlic Bread")
+
+    get root_path
+    expect(response.body.scan(">Garlic Bread<").size).to eq(1)
+    expect(response.body).to match(/\b1 item\b/)
+
+    [ "starters", "mains" ].each do |slug|
+      get root_path(category: slug)
+      expect(response.body).to include("Garlic Bread")
+    end
+  end
+
   it "shows the empty state for an unknown category instead of an error" do
     create(:item, category: starters, name: "Tomato Soup")
 

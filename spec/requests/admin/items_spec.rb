@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Admin items", type: :request do
   let(:category) { create(:category) }
   let(:attributes) do
-    { name: "Tomato Soup", category_id: category.id, description: "Roasted tomatoes",
+    { name: "Tomato Soup", category_ids: [ "", category.id.to_s ], description: "Roasted tomatoes",
       price: "6.50", status: "available" }
   end
 
@@ -126,11 +126,53 @@ RSpec.describe "Admin items", type: :request do
     end
 
     it "shows each problem once in plain words when the form is sent empty" do
-      post admin_items_path, params: { item: { name: "", category_id: "", price: "" } }
+      post admin_items_path, params: { item: { name: "", category_ids: [ "" ], price: "" } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body.scan("Price must be a number").size).to eq(1)
+      expect(response.body.scan("Categories must have at least one selected").size).to eq(1)
       expect(response.body).not_to include("Price cents", "too short")
+    end
+
+    it "creates an item in several categories and lists them all" do
+      sides = create(:category, name: "Sides")
+
+      post admin_items_path, params: { item: attributes.merge(category_ids: [ "", category.id.to_s, sides.id.to_s ]) }
+
+      expect(Item.find_by!(name: "Tomato Soup").categories).to contain_exactly(category, sides)
+      get admin_items_path
+      expect(response.body).to include(Item.find_by!(name: "Tomato Soup").categories.map(&:name).join(", "))
+    end
+
+    it "keeps the item's categories when every box is unticked" do
+      item = create(:item, category:)
+
+      patch admin_item_path(item), params: { item: { category_ids: [ "" ] } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Categories must have at least one selected")
+      expect(item.reload.categories).to eq([ category ])
+    end
+
+    it "keeps an inactive category ticked in the edit form, so saving does not drop it" do
+      closed = create(:category, name: "Winter Specials", active: false)
+      item = create(:item, categories: [ category, closed ])
+
+      get edit_admin_item_path(item)
+
+      expect(response.body).to include("Winter Specials (inactive)")
+      expect(response.body).to match(/value="#{closed.id}"[^>]*checked|checked[^>]*value="#{closed.id}"/)
+    end
+
+    it "filters the list by any of an item's categories" do
+      sides = create(:category, name: "Sides")
+      create(:item, categories: [ category, sides ], name: "Garlic Bread")
+      create(:item, category:, name: "Tomato Soup")
+
+      get admin_items_path, params: { category_id: sides.id }
+
+      expect(response.body).to include("Garlic Bread")
+      expect(response.body).not_to include("Tomato Soup")
     end
 
     it "sends a page past the end to the last page, keeping the filters" do

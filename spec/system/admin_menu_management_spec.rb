@@ -23,7 +23,7 @@ RSpec.describe "Admin menu management", type: :system do
     visit admin_items_path
     click_link "Add item"
     fill_in "Name", with: "Tomato Soup"
-    select "Starters", from: "Category"
+    check "Starters"
     fill_in "Description", with: "Roasted tomatoes with basil."
     fill_in "Price", with: "6.50"
 

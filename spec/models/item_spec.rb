@@ -1,12 +1,15 @@
 require "rails_helper"
 
 RSpec.describe Item do
-  subject(:item) { build(:item) }
+  subject(:item) { build(:item, category:) }
+
+  let(:category) { create(:category) }
 
   it { is_expected.to validate_presence_of(:name) }
   it { is_expected.to validate_length_of(:name).is_at_least(2).is_at_most(80) }
   it { is_expected.to validate_length_of(:description).is_at_most(500) }
-  it { is_expected.to belong_to(:category) }
+  it { is_expected.to have_many(:categorizations).dependent(:destroy) }
+  it { is_expected.to have_many(:categories).through(:categorizations) }
   it { is_expected.to define_enum_for(:status).with_values(available: 0, unavailable: 1, retired: 2) }
 
   it "stores a decimal price as integer cents" do
@@ -50,7 +53,7 @@ RSpec.describe Item do
   end
 
   it "still checks price cents set directly, without a typed price" do
-    direct = described_class.new(category: create(:category), name: "Soup", price_cents: Item::PRICE_LIMIT_CENTS + 1)
+    direct = described_class.new(categories: [ category ], name: "Soup", price_cents: Item::PRICE_LIMIT_CENTS + 1)
 
     expect(direct).not_to be_valid
     expect(direct.errors[:price_cents]).to be_present
@@ -63,14 +66,44 @@ RSpec.describe Item do
     expect(item.errors[:name]).to eq([ "can't be blank" ])
   end
 
-  it "validates item names without regard to case inside a category" do
-    category = create(:category)
-    create(:item, category:, name: "Tomato Soup")
-    item.category = category
+  it "validates item names without regard to case across the whole menu, not per category" do
+    create(:item, category: create(:category), name: "Tomato Soup")
     item.name = "TOMATO SOUP"
 
     expect(item).not_to be_valid
     expect(item.errors[:name]).to include("has already been taken")
+  end
+
+  it "backs name uniqueness with a unique index" do
+    create(:item, name: "Tomato Soup")
+    duplicate = build(:item, name: "tomato soup")
+    # save! without validation also skips the callback that turns price into cents.
+    duplicate.price_cents = 650
+
+    expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
+  it "needs at least one category" do
+    item.categories = []
+
+    expect(item).not_to be_valid
+    expect(item.errors.full_messages).to include("Categories must have at least one selected")
+  end
+
+  it "can be in several categories" do
+    sides = create(:category, name: "Sides")
+    item.categories = [ category, sides ]
+    item.save!
+
+    expect(item.reload.categories).to contain_exactly(category, sides)
+  end
+
+  it "keeps its saved categories when an update fails" do
+    item.save!
+    other = create(:category)
+
+    expect(item.update(name: "", category_ids: [ other.id ])).to be(false)
+    expect(item.reload.categories).to eq([ category ])
   end
 
   it "validates image content type and size" do
@@ -101,21 +134,21 @@ RSpec.describe Item do
   end
 
   it "filters visible, purchasable, and category items" do
-    available = create(:item, category: item.category, status: :available)
-    unavailable = create(:item, category: item.category, status: :unavailable)
-    retired = create(:item, category: item.category, status: :retired)
+    available = create(:item, category:, status: :available)
+    unavailable = create(:item, category:, status: :unavailable)
+    retired = create(:item, category:, status: :retired)
 
     expect(described_class.visible).to include(available, unavailable)
     expect(described_class.visible).not_to include(retired)
     expect(described_class.purchasable).to contain_exactly(available)
-    expect(described_class.in_category(item.category.id)).to include(available, unavailable, retired)
+    expect(described_class.in_category(category.id)).to include(available, unavailable, retired)
   end
 
   it "treats only available items in active categories as purchasable" do
     inactive_category = create(:category, active: false)
-    available = create(:item, category: item.category)
-    unavailable = create(:item, :unavailable, category: item.category)
-    retired = create(:item, :retired, category: item.category)
+    available = create(:item, category:)
+    unavailable = create(:item, :unavailable, category:)
+    retired = create(:item, :retired, category:)
     hidden_by_category = create(:item, category: inactive_category)
 
     expect(described_class.purchasable).to contain_exactly(available)
@@ -139,9 +172,9 @@ RSpec.describe Item do
 
   it "shows only visible items from active categories on the menu" do
     inactive_category = create(:category, active: false)
-    available = create(:item, category: item.category)
-    unavailable = create(:item, :unavailable, category: item.category)
-    retired = create(:item, :retired, category: item.category)
+    available = create(:item, category:)
+    unavailable = create(:item, :unavailable, category:)
+    retired = create(:item, :retired, category:)
     hidden_by_category = create(:item, category: inactive_category)
 
     expect(described_class.on_menu).to include(available, unavailable)
@@ -149,7 +182,6 @@ RSpec.describe Item do
   end
 
   it "sorts menu items by name or price and falls back to name" do
-    category = create(:category)
     cheap = create(:item, category:, name: "Zucchini Fries", price: "3.00")
     pricey = create(:item, category:, name: "Apple Pie", price: "9.00")
 
@@ -164,5 +196,45 @@ RSpec.describe Item do
     item.name = "Crispy Calamari"
 
     expect(item.to_param).to eq("42-crispy-calamari")
+  end
+
+  describe "with several categories" do
+    let(:starters) { create(:category, name: "Starters", position: 1) }
+    let(:sides) { create(:category, name: "Sides", position: 2) }
+    let(:closed) { create(:category, name: "Closed", position: 0, active: false) }
+
+    it "is found in each of its categories, and once for a list of them" do
+      bread = create(:item, categories: [ starters, sides ])
+
+      expect(described_class.in_category(starters.id)).to contain_exactly(bread)
+      expect(described_class.in_category(sides.id)).to contain_exactly(bread)
+      expect(described_class.in_category([ starters.id, sides.id ]).to_a).to eq([ bread ])
+    end
+
+    it "appears once on the menu and once as purchasable, not once per active category" do
+      bread = create(:item, categories: [ starters, sides ])
+
+      expect(described_class.on_menu.to_a).to eq([ bread ])
+      expect(described_class.purchasable.to_a).to eq([ bread ])
+      expect(described_class.on_menu.count).to eq(1)
+    end
+
+    it "stays on the menu while at least one of its categories is active" do
+      bread = create(:item, categories: [ closed, sides ])
+      hidden = create(:item, categories: [ closed ])
+
+      expect(described_class.on_menu).to contain_exactly(bread)
+      expect(described_class.purchasable).to contain_exactly(bread)
+      expect(bread).to be_on_menu.and be_purchasable
+      expect(hidden).not_to be_on_menu
+      expect(hidden).not_to be_purchasable
+    end
+
+    it "lists only its active categories, by position, as menu categories" do
+      bread = create(:item, categories: [ sides, closed, starters ])
+
+      # Pages always read categories from the database, where the association orders them.
+      expect(bread.reload.menu_categories).to eq([ starters, sides ])
+    end
   end
 end

@@ -16,15 +16,23 @@
       <%= render "shared/model_field_errors", resource: item, attribute: :name %>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
-      <div>
-        <%= form.label :category_id, "Category", class: "label" %>
-        <%= form.collection_select :category_id, categories, :id, :name, { prompt: "Choose a category" },
-          { required: true, aria: { describedby: (item.errors[:category].any? ? "item_category_errors" : nil) },
-            class: class_names("field", "field-error" => item.errors[:category].any?) } %>
-        <%= render "shared/model_field_errors", resource: item, attribute: :category %>
+    <%# collection_check_boxes adds a hidden empty value, so unticking every box still sends category_ids. %>
+    <fieldset class="min-w-0" aria-describedby="<%= token_list("item_categories_hint", "item_categories_errors" => item.errors[:categories].any?) %>">
+      <legend class="label">Categories</legend>
+      <p id="item_categories_hint" class="hint">Tick every category this item should appear in.</p>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <%= form.collection_check_boxes :category_ids, categories, :id,
+          ->(category) { category.active? ? category.name : "#{category.name} (inactive)" } do |box| %>
+          <div class="flex items-center gap-2.5">
+            <%= box.check_box class: "checkbox" %>
+            <%= box.label class: "cursor-pointer text-sm text-ink" %>
+          </div>
+        <% end %>
       </div>
+      <%= render "shared/model_field_errors", resource: item, attribute: :categories %>
+    </fieldset>
 
+    <div class="grid gap-5 sm:grid-cols-2">
       <div>
         <% price_error_ids = token_list("item_price_errors" => item.errors[:price].any?, "item_price_cents_errors" => item.errors[:price_cents].any?) %>
         <%= form.label :price, "Price (#{Rails.configuration.x.dinner_dash.currency_symbol})", class: "label" %>

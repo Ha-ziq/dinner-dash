@@ -8,7 +8,9 @@ class Item < ApplicationRecord
     "price_desc" => { price_cents: :desc, name: :asc }
   }.freeze
 
-  belongs_to :category
+  # Items are never destroyed (they are retired), so dependent only matters for console clean up.
+  has_many :categorizations, dependent: :destroy, inverse_of: :item
+  has_many :categories, -> { ordered }, through: :categorizations
   has_one_attached :image do |attachable|
     attachable.variant :thumbnail, resize_to_limit: [ 200, 200 ]
     attachable.variant :card, resize_to_limit: [ 600, 600 ]
@@ -20,8 +22,9 @@ class Item < ApplicationRecord
   attr_accessor :remove_image
 
   validates :name, presence: true, length: { in: 2..80, allow_blank: true },
-    uniqueness: { scope: :category_id, case_sensitive: false }
+    uniqueness: { case_sensitive: false }
   validates :description, length: { maximum: 500 }
+  validates :categories, presence: { message: "must have at least one selected" }
   validate :price_input_is_valid
   # When the typed price is already wrong, a second message about the cents it turned into only repeats it.
   validates :price_cents, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: PRICE_LIMIT_CENTS },
@@ -31,7 +34,9 @@ class Item < ApplicationRecord
   before_validation :set_price_cents_from_input
 
   scope :visible, -> { where.not(status: statuses[:retired]) }
-  scope :purchasable, -> { available.joins(:category).merge(Category.active) }
+  # A subquery instead of a join: with a join, an item in two active categories would come back twice.
+  scope :in_active_category, -> { where(id: Categorization.with_active_category.select(:item_id)) }
+  scope :purchasable, -> { available.in_active_category }
   scope :search, lambda { |term|
     if term.present?
       escaped_term = sanitize_sql_like(term.to_s)
@@ -40,8 +45,11 @@ class Item < ApplicationRecord
       all
     end
   }
-  scope :in_category, ->(category_id) { category_id.present? ? where(category_id:) : all }
-  scope :on_menu, -> { visible.joins(:category).merge(Category.active) }
+  # Takes one category id or a list of them.
+  scope :in_category, lambda { |category_id|
+    category_id.present? ? where(id: Categorization.where(category_id:).select(:item_id)) : all
+  }
+  scope :on_menu, -> { visible.in_active_category }
   # Unknown sort keys fall back to name so bad URL input never reaches SQL.
   # Preloads only what a page needs to build image links. Rails' with_attached_image also loads the
   # stored variant records, but only the separate image request reads those, so Bullet flags them as unused.
@@ -64,15 +72,20 @@ class Item < ApplicationRecord
     "#{id}-#{name.parameterize}"
   end
 
+  # The active categories, by position, that show this item on the menu.
+  def menu_categories
+    categories.select(&:active?)
+  end
+
   # Matches the on_menu scope: the item has its own page.
+  # The categories are checked first so they are always read once they have been preloaded.
   def on_menu?
-    category.active? && !retired?
+    menu_categories.any? && !retired?
   end
 
   # Matches the purchasable scope: the item can go in a cart.
-  # The category is checked first so it is always read once it has been preloaded.
   def purchasable?
-    category.active? && available?
+    menu_categories.any? && available?
   end
 
   private

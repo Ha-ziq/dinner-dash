@@ -91,12 +91,15 @@ RSpec.describe "Admin categories", type: :request do
       full_category = create(:category, name: "Mains")
       create_list(:item, 2, category: full_category)
       create(:category, name: "Empty Shelf")
+      # An item in two categories counts once in each.
+      create(:item, categories: [ full_category, create(:category, name: "Sides") ])
 
       get admin_categories_path
 
       rows = Nokogiri::HTML(response.body).css("tbody tr")
       item_count_for = ->(name) { rows.find { |row| row.at_css("th").text.include?(name) }.css("td").first.text.strip }
-      expect(item_count_for.call("Mains")).to eq("2")
+      expect(item_count_for.call("Mains")).to eq("3")
+      expect(item_count_for.call("Sides")).to eq("1")
       expect(item_count_for.call("Empty Shelf")).to eq("0")
     end
 

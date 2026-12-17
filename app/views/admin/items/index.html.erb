@@ -38,7 +38,7 @@
           <thead>
             <tr>
               <th scope="col">Item</th>
-              <th scope="col">Category</th>
+              <th scope="col">Categories</th>
               <th scope="col">Price</th>
               <th scope="col">Status</th>
               <th scope="col" class="text-right">Actions</th>
@@ -57,7 +57,7 @@
                     <span class="font-semibold text-ink"><%= item.name %></span>
                   </div>
                 </th>
-                <td class="text-muted"><%= item.category.name %></td>
+                <td class="text-muted"><%= item.categories.map(&:name).join(", ") %></td>
                 <td class="font-medium tabular-nums"><%= format_price(item.price_cents) %></td>
                 <td><%= item_status_badge(item) %></td>
                 <td>

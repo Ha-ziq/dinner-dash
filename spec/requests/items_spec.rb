@@ -58,6 +58,30 @@ RSpec.describe "Storefront items", type: :request do
     expect(response.body).not_to include("Other 5", "Retired Dish", "Elsewhere Dish")
   end
 
+  it "links every active category of an item and shows related items from all of them" do
+    sides = create(:category, name: "Sides", position: 2)
+    closed = create(:category, name: "Closed Menu", active: false)
+    category.update!(position: 1)
+    item = create(:item, categories: [ sides, category, closed ], name: "Garlic Bread")
+    create(:item, category:, name: "Roast Chicken")
+    create(:item, category: sides, name: "French Fries")
+
+    get item_path(item)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(root_path(category: "mains"), root_path(category: "sides"))
+    expect(response.body).to include("More from Mains and Sides", "Roast Chicken", "French Fries")
+    expect(response.body).not_to include("Closed Menu")
+  end
+
+  it "shows an item while one of its categories is still active" do
+    item = create(:item, categories: [ create(:category, active: false), category ])
+
+    get item_path(item)
+
+    expect(response).to have_http_status(:ok)
+  end
+
   it "does not need a signed-in user" do
     item = create(:item, category:)
 

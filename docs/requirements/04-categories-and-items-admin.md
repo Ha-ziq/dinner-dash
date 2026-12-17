@@ -25,14 +25,13 @@ Out: customer facing menu (05).
 
 - Validations: name present, length 2 to 40, unique (case insensitive). `position` integer >= 0.
 - `before_validation` generates `slug` from the name with `parameterize` when blank or when name changes. Slug must stay unique (validation + index).
-- `has_many :items, dependent: :restrict_with_error`.
+- `has_many :categorizations, dependent: :restrict_with_error` and `has_many :items, through: :categorizations` (since 2026-12-17; before, `has_many :items`).
 - Scopes: `active`, `ordered` (by position, then name).
 
 ### `items`
 
 | Column | Type | Rules |
 |---|---|---|
-| `category_id` | bigint | null: false, FK, index |
 | `name` | string | null: false |
 | `description` | text | optional, max 500 |
 | `price_cents` | integer | null: false, check `> 0` |
@@ -42,7 +41,8 @@ Out: customer facing menu (05).
   - available: shown and can be ordered.
   - unavailable: shown as "Sold out", cannot be ordered (temporary).
   - retired: hidden from customers, kept for old orders.
-- Validations: name present, length 2 to 80, unique within a category (case insensitive). Price present, greater than 0 and at most 10000.00.
+- Categories (since 2026-12-17): `has_many :categories, through: :categorizations`; the `categorizations` table holds `item_id` and `category_id` (both null: false, FK, unique pair). Replaces the old `category_id` column. An item needs at least one category.
+- Validations: name present, length 2 to 80, unique across the menu (case insensitive, index on lower(name); was unique within a category before 2026-12-17). Price present, greater than 0 and at most 10000.00.
 - Virtual attribute `price` (decimal, in main currency units): the form uses it. Setter converts to `price_cents` with rounding to the nearest cent. Getter returns `price_cents / 100.0` as BigDecimal. Invalid input (letters, negative) must produce a clear validation error, not an exception.
 - `has_one_attached :image`. Validate on the server: content type png, jpeg or webp, size up to 5 MB. Define a variant for a thumbnail (about 200px wide) and a card image (about 600px wide).
 - `to_param` returns `"#{id}-#{name.parameterize}"` (Rails `find` accepts it).

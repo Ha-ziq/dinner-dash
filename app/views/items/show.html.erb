@@ -5,7 +5,8 @@
   <ol class="flex flex-wrap items-center gap-1.5">
     <li><%= link_to "Menu", root_path, class: crumb_link_classes %></li>
     <li aria-hidden="true"><%= icon(:chevron_right, classes: "size-3.5") %></li>
-    <li><%= link_to @item.category.name, root_path(category: @item.category.slug), class: crumb_link_classes %></li>
+    <%# The first category by position stands for the item in the breadcrumb. %>
+    <li><%= link_to @menu_categories.first.name, root_path(category: @menu_categories.first.slug), class: crumb_link_classes %></li>
     <li aria-hidden="true"><%= icon(:chevron_right, classes: "size-3.5") %></li>
     <li aria-current="page" class="font-medium text-ink"><%= @item.name %></li>
   </ol>
@@ -20,7 +21,11 @@
   </div>
 
   <div class="flex flex-col">
-    <%= link_to @item.category.name, root_path(category: @item.category.slug), class: "eyebrow focus-ring self-start rounded-sm hover:text-primary-hover" %>
+    <p class="flex flex-wrap gap-x-3 gap-y-1">
+      <% @menu_categories.each do |category| %>
+        <%= link_to category.name, root_path(category: category.slug), class: "eyebrow focus-ring rounded-sm hover:text-primary-hover" %>
+      <% end %>
+    </p>
     <h1 class="page-title mt-2"><%= @item.name %></h1>
     <p class="mt-3 text-2xl font-semibold tabular-nums text-primary"><%= format_price(@item.price_cents) %></p>
 
@@ -52,7 +57,7 @@
 
 <% if @related_items.any? %>
   <section class="mt-16 space-y-6 border-t border-line pt-10" aria-labelledby="related-items-heading">
-    <h2 id="related-items-heading" class="section-title">More from <%= @item.category.name %></h2>
+    <h2 id="related-items-heading" class="section-title">More from <%= @menu_categories.map(&:name).to_sentence %></h2>
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <%= render partial: "items/card", collection: @related_items, as: :item, locals: { heading: :h3 } %>
     </div>

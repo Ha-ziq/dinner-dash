@@ -38,6 +38,10 @@ RSpec.describe OrderItem do
   it "does not let an ordered item be deleted from the database" do
     order = create(:order, :with_items, items_count: 1)
 
-    expect { order.order_items.first.item.delete }.to raise_error(ActiveRecord::StatementInvalid, /RestrictViolation/)
+    item = order.order_items.first.item
+    # Its category links go first, so the only thing left holding the item is the order line.
+    item.categorizations.delete_all
+
+    expect { item.delete }.to raise_error(ActiveRecord::StatementInvalid, /RestrictViolation/)
   end
 end

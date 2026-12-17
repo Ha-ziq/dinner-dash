@@ -29,7 +29,7 @@ Ruby on Rails (installed version), PostgreSQL, Devise, Pundit, Hotwire (Turbo an
 3. Fulfillment is either delivery (address required, flat delivery fee) or pickup (no fee).
 4. No payments in version 1. Orders are placed and handled without online payment. Payments are future work (requirement 13).
 5. No taxes in version 1. Total = subtotal + delivery fee.
-6. Each item belongs to exactly one category.
+6. Each item belongs to one or more categories (many to many through `categorizations`). Changed on 2026-12-17 at the lead's request; it was "exactly one category".
 7. Items are never deleted. They are "retired" so old orders keep working.
 8. Money is stored as integer cents everywhere. Currency symbol and delivery fee come from `config/initializers/dinner_dash.rb`.
 9. Order statuses: `ordered`, `preparing`, `completed`, `cancelled`.

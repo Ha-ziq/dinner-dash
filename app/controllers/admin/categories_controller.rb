@@ -5,7 +5,7 @@ module Admin
     def index
       authorize Category
       @categories = policy_scope(Category).ordered
-      @item_counts = Item.group(:category_id).count
+      @item_counts = Categorization.group(:category_id).count
     end
 
     def new

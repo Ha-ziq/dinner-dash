@@ -103,7 +103,7 @@ class Cart < ApplicationRecord
   private
 
   def ordered_lines
-    cart_items.includes(item: :category).order(:created_at, :id)
+    cart_items.includes(item: :categories).order(:created_at, :id)
   end
 
   def forget_lines

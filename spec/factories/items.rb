@@ -1,6 +1,10 @@
 FactoryBot.define do
   factory :item do
-    association :category
+    # create(:item, category:) puts the item in that one category; pass categories: [...] for several.
+    transient do
+      category { association(:category) }
+    end
+    categories { [ category ] }
     sequence(:name) { |number| "Menu item #{number}" }
     description { "A sample menu item." }
     price { "12.50" }

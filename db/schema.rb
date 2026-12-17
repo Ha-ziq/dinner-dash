@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_095435) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -78,16 +78,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_095435) do
     t.check_constraint "\"position\" >= 0", name: "categories_position_nonnegative"
   end
 
-  create_table "items", force: :cascade do |t|
+  create_table "categorizations", force: :cascade do |t|
+    t.bigint "item_id", null: false
     t.bigint "category_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id", "item_id"], name: "index_categorizations_on_category_id_and_item_id", unique: true
+    t.index ["item_id"], name: "index_categorizations_on_item_id"
+  end
+
+  create_table "items", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
     t.integer "price_cents", null: false
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "category_id, lower((name)::text)", name: "index_items_on_category_and_lower_name", unique: true
-    t.index ["category_id"], name: "index_items_on_category_id"
+    t.index "lower((name)::text)", name: "index_items_on_lower_name", unique: true
     t.check_constraint "price_cents > 0", name: "items_price_cents_positive"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "items_status_valid"
   end
@@ -167,7 +174,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_095435) do
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "items"
   add_foreign_key "carts", "users"
-  add_foreign_key "items", "categories"
+  add_foreign_key "categorizations", "categories"
+  add_foreign_key "categorizations", "items"
   add_foreign_key "order_items", "items", on_delete: :restrict
   add_foreign_key "order_items", "orders"
   add_foreign_key "orders", "users"

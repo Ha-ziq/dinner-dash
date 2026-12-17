@@ -24,7 +24,7 @@ Out: authorization rules and admin area (03), cart merge (06), email confirmatio
 
 - `enum :role, { customer: 0, admin: 1 }, default: :customer, validate: true`
 - Validations: `name` present, length 2 to 60. Email presence, format and uniqueness come from Devise (case insensitive). Password length 8 to 128 (set `config.password_length = 8..128`).
-- Devise modules: `database_authenticatable`, `registerable`, `recoverable`, `rememberable`, `validatable`. No `confirmable`, no `lockable`.
+- Devise modules: `database_authenticatable`, `registerable`, `recoverable`, `rememberable`, `validatable`. No `confirmable`, no `lockable`. (Later: feature 14 added `confirmable`; feature 15 added `lockable` and `timeoutable` on 2026-12-17.)
 
 ## Devise and Turbo setup (important)
 

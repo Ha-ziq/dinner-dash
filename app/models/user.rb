@@ -1,8 +1,10 @@
 class User < ApplicationRecord
   # confirmable: the user proves they own their email. Unconfirmed users can log in and browse;
   # only placing an order waits (see config/initializers/devise.rb and Orders::PlaceOrder).
+  # lockable and timeoutable (feature 15): lock after failed logins, sign out idle sessions.
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :confirmable
+         :recoverable, :rememberable, :validatable, :confirmable,
+         :lockable, :timeoutable
 
   # A cart is not order history, so it goes with its user.
   has_one :cart, dependent: :destroy

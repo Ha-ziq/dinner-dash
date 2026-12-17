@@ -1,0 +1,9 @@
+Your account is locked
+
+Hello <%= @resource.name %>,
+
+We locked your Dinner Dash account after <%= Devise.maximum_attempts %> wrong passwords in a row. Use the link below to unlock it now.
+
+Unlock my account: <%= unlock_url(@resource, unlock_token: @token) %>
+
+It also unlocks by itself after <%= distance_of_time_in_words(Devise.unlock_in) %>. If these attempts were not you, consider choosing a new password.

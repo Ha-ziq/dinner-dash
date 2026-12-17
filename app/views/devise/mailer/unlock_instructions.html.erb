@@ -1,0 +1,12 @@
+<p style="<%= email_style(:eyebrow) %>">Account</p>
+<h1 style="<%= email_style(:heading) %>">Your account is locked</h1>
+<p style="<%= email_style(:text) %>">Hello <%= @resource.name %>,</p>
+<p style="<%= email_style(:text) %>">
+  We locked your Dinner Dash account after <%= Devise.maximum_attempts %> wrong passwords in a row. Use the link below to unlock it now.
+</p>
+<p style="<%= email_style(:button_row) %>">
+  <%= link_to "Unlock my account", unlock_url(@resource, unlock_token: @token), style: email_style(:button) %>
+</p>
+<p style="<%= email_style(:muted) %>margin-top:24px;">
+  It also unlocks by itself after <%= distance_of_time_in_words(Devise.unlock_in) %>. If these attempts were not you, consider choosing a new password.
+</p>

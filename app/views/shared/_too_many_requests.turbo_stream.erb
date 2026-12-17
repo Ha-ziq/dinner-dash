@@ -1,0 +1,4 @@
+<%# locals: (retry_after:) %>
+<%# Sent by Rack::Attack (config/initializers/rack_attack.rb) when a Turbo form is throttled. %>
+<%= turbo_stream.append "flash_messages", partial: "shared/toast",
+  locals: { type: :alert, message: "Too many requests. Please try again in #{distance_of_time_in_words(retry_after)}." } %>

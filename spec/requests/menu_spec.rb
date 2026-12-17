@@ -59,6 +59,16 @@ RSpec.describe "Menu", type: :request do
     end
   end
 
+  # Add to cart normally answers with a Turbo Stream. When it is answered with a redirect instead
+  # (an expired session, feature 15), the whole page must update, not only the results frame.
+  it "lets buttons inside the results frame act on the whole page" do
+    create(:item, category: starters)
+
+    get root_path
+
+    expect(response.body).to match(/<turbo-frame(?=[^>]*\bid="menu_results")(?=[^>]*\btarget="_top")/)
+  end
+
   it "shows the empty state for an unknown category instead of an error" do
     create(:item, category: starters, name: "Tomato Soup")
 

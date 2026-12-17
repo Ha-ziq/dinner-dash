@@ -14,7 +14,7 @@ en:
       locked: "Your account is locked."
       last_attempt: "You have one more attempt before your account is locked."
       not_found_in_database: "Email or password is wrong."
-      timeout: "Your session expired. Please sign in again to continue."
+      timeout: "Your session expired. Please log in again."
       unauthenticated: "You need to sign in or sign up before continuing."
       unconfirmed: "You have to confirm your email address before continuing."
     mailer:
@@ -23,7 +23,7 @@ en:
       reset_password_instructions:
         subject: "Reset your Dinner Dash password"
       unlock_instructions:
-        subject: "Unlock instructions"
+        subject: "Unlock your Dinner Dash account"
       email_changed:
         subject: "Email Changed"
       password_change:
@@ -51,9 +51,9 @@ en:
       signed_out: "You are logged out."
       already_signed_out: "You are logged out."
     unlocks:
-      send_instructions: "You will receive an email with instructions for how to unlock your account in a few minutes."
-      send_paranoid_instructions: "If your account exists, you will receive an email with instructions for how to unlock it in a few minutes."
-      unlocked: "Your account has been unlocked successfully. Please sign in to continue."
+      send_instructions: "If that email belongs to a locked account, we sent an unlock link."
+      send_paranoid_instructions: "If that email belongs to a locked account, we sent an unlock link."
+      unlocked: "Your account is unlocked. You can log in now."
   errors:
     messages:
       already_confirmed: "was already confirmed, please try signing in"

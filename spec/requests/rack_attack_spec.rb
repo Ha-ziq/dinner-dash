@@ -1,0 +1,108 @@
+require "rails_helper"
+
+RSpec.describe "Request throttling (Rack::Attack)", type: :request do
+  # The test cache is a null store, which counts nothing. These examples count for real.
+  around do |example|
+    original_store = Rack::Attack.cache.store
+    Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+    example.run
+  ensure
+    Rack::Attack.cache.store = original_store
+  end
+
+  # Counters live in fixed time windows. Frozen time keeps every example inside one window.
+  before { freeze_time }
+
+  def from_ip(address)
+    { "REMOTE_ADDR" => address }
+  end
+
+  def log_in(email:, ip: "203.0.113.1")
+    post user_session_path, params: { user: { email: email, password: "wrong-password" } }, headers: from_ip(ip)
+  end
+
+  def expect_throttled
+    expect(response).to have_http_status(:too_many_requests)
+    expect(response.headers["retry-after"].to_i).to be_positive
+    expect(response.body).to include("Too many requests", "Please wait a moment and try again.")
+  end
+
+  describe "logins per IP" do
+    it "allows 5 attempts in 20 seconds and refuses the 6th" do
+      5.times { |number| log_in(email: "person#{number}@example.test") }
+      expect(response).to have_http_status(:unprocessable_content)
+
+      log_in(email: "another@example.test")
+      expect_throttled
+    end
+
+    it "does not hold back other visitors" do
+      6.times { |number| log_in(email: "person#{number}@example.test") }
+
+      log_in(email: "someone@example.test", ip: "198.51.100.7")
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "allows logins again once the 20 seconds are over" do
+      6.times { |number| log_in(email: "person#{number}@example.test") }
+
+      travel 21.seconds
+      log_in(email: "again@example.test")
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it "answers a throttled Turbo form with a toast, so the user stays on the form and sees why" do
+    6.times do |number|
+      post user_session_path, params: { user: { email: "person#{number}@example.test", password: "wrong" } },
+        headers: from_ip("203.0.113.3").merge("Accept" => "text/vnd.turbo-stream.html, text/html")
+    end
+
+    expect(response).to have_http_status(:too_many_requests)
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include('<turbo-stream action="append" target="flash_messages">',
+      "Too many requests. Please try again in less than a minute.")
+  end
+
+  describe "logins per email" do
+    it "refuses the 6th attempt on one email in a minute, even from different IPs" do
+      5.times { |number| log_in(email: "Target@Example.test ", ip: "192.0.2.#{number + 1}") }
+
+      log_in(email: "target@example.test", ip: "192.0.2.99")
+      expect_throttled
+    end
+  end
+
+  describe "requests that send email" do
+    it "allows 5 an hour per IP across sign up, password, confirmation and unlock" do
+      [ user_password_path, user_confirmation_path, user_unlock_path, user_password_path, user_unlock_path ].each do |path|
+        post path, params: { user: { email: "someone@example.test" } }, headers: from_ip("203.0.113.5")
+        expect(response).to have_http_status(:see_other)
+      end
+
+      post user_registration_path, params: { user: { name: "New Person", email: "new@example.test" } },
+        headers: from_ip("203.0.113.5")
+      expect_throttled
+    end
+  end
+
+  describe "all requests" do
+    # 300 real requests would take most of a minute, so 299 are counted the way the throttle
+    # counts them (name:discriminator) and the last ones are real.
+    it "allows 300 requests in 5 minutes per IP and refuses the next" do
+      299.times { Rack::Attack.cache.count("requests/ip:203.0.113.9", 5.minutes) }
+
+      get root_path, headers: from_ip("203.0.113.9")
+      expect(response).to have_http_status(:ok)
+
+      get root_path, headers: from_ip("203.0.113.9")
+      expect_throttled
+    end
+
+    it "never throttles the health check" do
+      301.times { get "/up", headers: from_ip("203.0.113.10") }
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+end

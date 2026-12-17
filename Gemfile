@@ -42,6 +42,8 @@ gem "image_processing", "~> 2.3"
 # image_processing 2.x no longer installs its libvips connector itself.
 gem "ruby-vips"
 gem "devise"
+# Throttles logins, sign ups and email requests per IP (feature 15).
+gem "rack-attack"
 gem "pundit"
 gem "pagy"
 

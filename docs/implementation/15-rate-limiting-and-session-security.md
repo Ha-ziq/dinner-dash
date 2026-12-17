@@ -1,0 +1,54 @@
+# 15: Rate limiting and session security
+
+Status: done | Date: 2026-12-17 | Branch: set by developer
+
+## 1. What was done
+
+The lead asked for limits on password guessing, request flooding and endless logins. An account now locks after 5 wrong passwords and unlocks by email link or after 1 hour. A login ends after 30 idle minutes, or after 2 weeks with "Remember me". Rack::Attack refuses too many logins, email-sending requests or requests overall from one IP with a 429.
+
+## 2. How it works
+
+1. Browser sends `POST /users/sign_in`. Rack::Attack (middleware, `config/initializers/rack_attack.rb`) runs before the router and adds 1 to counters in `Rails.cache` for this IP and this email. Over a limit it answers 429 at once: a toast (Turbo Stream, `shared/_too_many_requests`) for Turbo forms, else `public/429.html`. Rails never sees the request.
+2. Under the limits, Devise's `sessions#create` checks the password. `lockable` adds 1 to `users.failed_attempts`; the 5th sets `locked_at` and queues the unlock email (`deliver_later`). Paranoid mode keeps the message "Email or password is wrong." for every failure.
+3. While `locked_at` is under 1 hour old even the right password fails. After that, or after the link `GET /users/unlock?unlock_token=...`, the account opens and a good login resets the counter to 0.
+4. Every request of a signed-in user goes through Devise's `timeoutable` Warden hook. It stores the time in the session; if the last request is over 30 minutes old (and no remember cookie is active) it signs the user out and redirects back with "Your session expired. Please log in again."
+5. Middleware: code that wraps every request before the router. Rack::Attack sits after the session and IP middleware, so `request.ip` is the visitor's IP behind kamal-proxy.
+
+## 3. Files and database
+
+- Created: `config/initializers/rack_attack.rb` (four throttles, 429 responder), `public/429.html` (same design as 404), `app/views/shared/_too_many_requests.turbo_stream.erb` (429 toast), `app/views/devise/unlocks/new.html.erb`, `app/views/devise/mailer/unlock_instructions.{html,text}.erb`, `docs/requirements/15-...md`.
+- Changed: `user.rb` (`:lockable, :timeoutable`), `devise.rb` (lock 5, `:both`, 1 hour, timeout 30 min, `remember_for` 2 weeks, no extension), `devise.en.yml` (timeout, unlock texts, subject), `devise/sessions/new` (unlock link), `shared/_flash` (feature 01/06: skips Devise's `timedout: true` marker, which showed a "true" toast), `menu/index` (feature 05: `menu_results` frame gets `target: "_top"` so a redirect from "Add" updates the whole page).
+- Database: `AddLockableToUsers`: `failed_attempts` integer null false default 0, `unlock_token` string (unique index), `locked_at` datetime.
+- Gems added: `rack-attack` 6.8.0, approved by the developer: throttles every endpoint from one file.
+
+## 4. Rules and edge cases
+
+- Limits: `logins/ip` 5 per 20 s; `logins/email` 5 per minute (lowercased, any IP); `emails/ip` 5 per hour on sign up, password, confirmation, unlock; `requests/ip` 300 per 5 minutes, except `/up` and `/assets/`.
+- Counters use fixed windows, so near a window edge up to about twice a limit can pass. Accepted for these sizes.
+- A stranger can lock someone out, but only for 1 hour; the owner gets the email. Password reset also unlocks.
+- Unlock request for an unknown or unlocked email: same message, no email.
+- Timeout on a GET returns to the page (then log in if needed); on a form or Turbo button, to the page it came from (Devise uses 302; the browser turns the POST into a GET).
+- Tests use `:null_store`, so throttles count nothing except in `spec/requests/rack_attack_spec.rb`.
+
+## 5. Decisions and assumptions
+
+- Rack::Attack over Rails 8 `rate_limit`: no Devise controller subclasses; per-email throttle is simple.
+- `unlock_strategy :both`; `last_attempt_warning` off (paranoid mode would hide it).
+- Remember me kept, capped at 2 weeks, not extended by use. Same 30 minutes for admins.
+- Limits live in `rack_attack.rb` and `devise.rb`, the gems' own config files, like `confirm_within`.
+
+## 6. Tests
+
+`spec/models/user_spec.rb`, `spec/requests/users/unlocks_spec.rb`, `.../session_timeout_spec.rb`, `spec/requests/rack_attack_spec.rb`, `spec/mailers/devise_unlock_mailer_spec.rb`, `spec/system/account_lock_spec.rb`, `spec/requests/menu_spec.rb`. Run `bundle exec rspec`. Last run: 607 examples, 0 failures.
+
+## 7. Try it
+
+1. Log in 5 times with a wrong password for `customer@dinnerdash.test`; the 6th try with the right one fails too.
+2. Open the unlock email in Letter Opener and click "Unlock my account"; log in.
+3. Submit the login form 6 times within 20 seconds: a red toast "Too many requests..." appears.
+
+## 8. Say it to my lead
+
+Three layers now. Rack::Attack limits requests per IP and per email before Rails runs. Devise lockable locks an account after 5 wrong passwords for 1 hour or until the emailed link. Devise timeoutable ends idle sessions after 30 minutes, and remember me ends after 2 weeks.
+
+## Later changes

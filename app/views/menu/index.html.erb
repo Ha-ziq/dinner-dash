@@ -53,7 +53,9 @@
     </fieldset>
   <% end %>
 
-  <%= turbo_frame_tag "menu_results", class: "block space-y-6", data: { turbo_action: "advance" } do %>
+  <%# target _top: forms inside (Add to cart) act on the whole page, so a redirect such as an expired %>
+  <%# session (feature 15) updates the header and shows its message. The search form still targets this frame. %>
+  <%= turbo_frame_tag "menu_results", target: "_top", class: "block space-y-6", data: { turbo_action: "advance" } do %>
     <% if @items.any? %>
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-line pb-3">
         <div>

@@ -18,5 +18,6 @@ One row per feature. The agent updates this file after finishing each feature. R
 | 12 | Polish and hardening | done | [12-polish-and-hardening.md](12-polish-and-hardening.md) | 2026-12-10 |
 | 13 | Payments (future) | not started | | |
 | 14 | Email confirmation | done | [14-email-confirmation.md](14-email-confirmation.md) | 2026-12-11 |
+| 15 | Rate limiting and session security | done | [15-rate-limiting-and-session-security.md](15-rate-limiting-and-session-security.md) | 2026-12-17 |
 
 Status values: not started, in progress, done, done with follow ups.

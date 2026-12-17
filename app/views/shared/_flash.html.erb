@@ -2,7 +2,8 @@
 <%# Turbo Stream responses append more toasts to this container by its id. %>
 <div id="flash_messages" class="pointer-events-none fixed inset-x-0 top-20 z-40 flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6">
   <% flash.each do |type, message| %>
-    <% next if message.blank? %>
+    <%# Devise also stores flash[:timedout] = true after an idle timeout (feature 15): only text is a message. %>
+    <% next unless message.is_a?(String) && message.present? %>
     <%= render "shared/toast", type:, message: %>
   <% end %>
 </div>

@@ -10,6 +10,7 @@ Dinner Dash is an online ordering app for a single restaurant, built with Ruby o
 - Customer order history with a status timeline and cancellation while an order is still "ordered".
 - Admin area: categories, items with photos (retire instead of delete), order list with search and status tabs, status changes without page reloads, and a dashboard for today, the last 7 days or the last 30 days.
 - Accounts with sign up, log in, remember me, password reset by email and account settings.
+- Login protection: an account locks after 5 wrong passwords (unlock link by email, or wait 1 hour), idle logins end after 30 minutes (remember me after 2 weeks), and Rack::Attack limits repeated logins and email requests per IP.
 - Email confirmation: a new customer can browse and fill a cart at once but places orders only after clicking the emailed link (valid 3 days). A changed email is used only once confirmed.
 - Order emails: a confirmation when an order is placed and an email when it becomes preparing, completed or cancelled.
 
@@ -22,7 +23,7 @@ Not included: payments (planned, see `docs/requirements/13-future-payments.md`).
 | Language and framework | Ruby 4.0.10, Rails 8.1.4.1 |
 | Database | PostgreSQL 19.0 |
 | Frontend | Server-rendered ERB, Hotwire (Turbo and Stimulus), Tailwind CSS, importmap (no Node) |
-| Accounts and access | Devise (authentication), Pundit (authorization) |
+| Accounts and access | Devise (authentication, account lock, idle timeout), Pundit (authorization), Rack::Attack (request limits) |
 | Files and lists | Active Storage with libvips image variants, Pagy pagination |
 | Tests and quality | RSpec, FactoryBot, shoulda-matchers, Capybara, RuboCop, Brakeman, bundler-audit, Bullet |
 | Email in development | Letter Opener |
@@ -58,7 +59,7 @@ The demo data has eight categories, 34 items with photos, and 7 orders for the s
 | Admin | `admin@dinnerdash.test` | `DinnerDash-Local-2026!` |
 | Sample customer | `customer@dinnerdash.test` | `DinnerDash-Local-2026!` |
 
-These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset, confirmation and order emails open in Letter Opener in development. The seeded accounts are already confirmed. Previews of every order email are at `http://localhost:3000/rails/mailers`.
+These are public development accounts. Seeds outside development need `ADMIN_EMAIL` and `ADMIN_PASSWORD` and create no sample customer or orders. Password reset, confirmation, unlock and order emails open in Letter Opener in development. The seeded accounts are already confirmed. Previews of every order email are at `http://localhost:3000/rails/mailers`.
 
 ## Environment variables
 

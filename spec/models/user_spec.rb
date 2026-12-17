@@ -95,6 +95,47 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "account lock" do
+    let(:user) { create(:user) }
+
+    def fail_logins(times)
+      times.times { user.valid_for_authentication? { false } }
+    end
+
+    it "locks after 5 failed logins in a row, not before" do
+      fail_logins(4)
+      expect(user.reload).not_to be_access_locked
+
+      fail_logins(1)
+      expect(user.reload).to be_access_locked
+      expect(user.failed_attempts).to eq(5)
+    end
+
+    it "unlocks by itself after 1 hour" do
+      fail_logins(5)
+
+      travel 59.minutes
+      expect(user.reload).to be_access_locked
+      travel 2.minutes
+      expect(user.reload).not_to be_access_locked
+    end
+
+    it "refuses even the correct password while locked" do
+      fail_logins(5)
+
+      expect(user.reload.valid_for_authentication? { true }).to be(false)
+    end
+  end
+
+  describe "session timeout" do
+    it "times out a session idle for more than 30 minutes" do
+      user = build(:user)
+
+      expect(user.timedout?(29.minutes.ago)).to be(false)
+      expect(user.timedout?(31.minutes.ago)).to be(true)
+    end
+  end
+
   it "requires passwords between 8 and 128 characters" do
     expect(build(:user, password: "short", password_confirmation: "short")).not_to be_valid
     expect(build(:user, password: "p" * 129, password_confirmation: "p" * 129)).not_to be_valid

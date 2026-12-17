@@ -30,7 +30,7 @@ Out: CAPTCHA, two-factor login, an admin screen to see or clear locks, IP block 
 
 ## Behavior
 
-Since 2026-12-17 (lead's security review, fix A): `emails/email` allows 3 email-sending requests per hour to one address, from any IP; checkout's personal fields and the sign-up name are filtered from logs; production answers only `APP_HOST` (and `/up`); Action Mailbox, Action Text and Action Cable are not loaded.
+Since 2026-12-17 (lead's security review, fix A): `emails/email` allows 3 email-sending requests per hour to one address, from any IP; checkout's personal fields and the sign-up name are filtered from logs; production answers only `APP_HOST` (and `/up`); Action Mailbox, Action Text and Action Cable are not loaded. Fix B: a Content Security Policy is enforced (first written as report-only, switched to blocking the same day) (scripts and styles only from the app itself with a per-response nonce, images also from `blob:`, no plugins, no framing); views use no inline style attributes.
 
 ### Account lock (`lockable`)
 - Each wrong password for an existing account adds 1 to `failed_attempts`. A successful login resets it to 0.

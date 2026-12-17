@@ -25,6 +25,9 @@ RSpec.describe "Request throttling (Rack::Attack)", type: :request do
     expect(response).to have_http_status(:too_many_requests)
     expect(response.headers["retry-after"].to_i).to be_positive
     expect(response.body).to include("Too many requests", "Please wait a moment and try again.")
+    # The static page brings its own policy (its inline <style> has no nonce), so Rails adds none.
+    expect(response.headers["content-security-policy"]).to start_with("default-src 'none'; style-src 'unsafe-inline'")
+    expect(response.headers["content-security-policy-report-only"]).to be_nil
   end
 
   describe "logins per IP" do

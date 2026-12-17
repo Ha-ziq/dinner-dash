@@ -68,6 +68,14 @@ RSpec.describe "Admin dashboard", type: :request do
       expect(Nokogiri::HTML(response.body).css("#daily_title + div tbody tr").size).to eq(7)
     end
 
+    it "draws each day's sales bar as an SVG width, which the Content Security Policy allows" do
+      create(:order, :with_items, :completed)
+      get admin_root_path(range: "7_days")
+
+      bars = Nokogiri::HTML(response.body).css("#daily_title + div tbody tr svg rect")
+      expect(bars.map { |bar| bar["width"] }).to eq([ "100%" ] + [ "0%" ] * 6)
+    end
+
     it "shows 30 rows for the 30 day range" do
       get admin_root_path(range: "30_days")
 

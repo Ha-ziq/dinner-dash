@@ -53,3 +53,5 @@ The dashboard is a query object, `Dashboard::Stats`, that takes a range and retu
 ## Later changes
 2026-12-10: Clearer wording (real dates in the header, each hint names the range, "Times are in Karachi time" removed). The daily table fits at 768px and 360px (the bar column hides on phones).
 2026-12-10: The developer completed a $165 order and sales did not go up, because sales then counted non-cancelled orders by the day they were placed. At the developer's request, sales, average, top items and daily sales now count completed orders on the day they were completed. A `completed_at` index was added, and requirement 11 was updated.
+
+2026-12-17: The daily sales bar is an inline SVG (`<rect width="N%">`) instead of a `div` with `style="width: N%"`, because the Content Security Policy (security review fix B) blocks inline style attributes. It looks the same. Spec: `spec/requests/admin/dashboard_spec.rb`.

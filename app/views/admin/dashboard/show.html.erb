@@ -106,9 +106,10 @@
                 <%# Hidden on phones, where it would squeeze the numbers. %>
                 <td class="hidden sm:table-cell">
                   <%# The numbers are in the row already, so the bar is only decoration for sighted users. %>
-                  <div class="h-2 rounded-full bg-sunken" aria-hidden="true">
-                    <div class="h-2 rounded-full bg-primary" style="width: <%= dashboard_bar_percent(day.sales_cents, best_day_sales) %>%"></div>
-                  </div>
+                  <%# An SVG width attribute, not a style attribute: the Content Security Policy blocks inline styles. %>
+                  <svg class="block h-2 w-full rounded-full bg-sunken" aria-hidden="true" focusable="false">
+                    <rect class="fill-primary" height="100%" rx="4" width="<%= dashboard_bar_percent(day.sales_cents, best_day_sales) %>%" />
+                  </svg>
                 </td>
               </tr>
             <% end %>

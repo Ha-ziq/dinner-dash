@@ -39,6 +39,10 @@ class Rack::Attack
 
   TOO_MANY_REQUESTS_PAGE = Rails.public_path.join("429.html").read.freeze
   TURBO_STREAM = "text/vnd.turbo-stream.html".freeze
+  # public/429.html is one static file with an inline <style> and no scripts. Rails adds its policy
+  # only when a response has none, so this one is used: inline styles and nothing else.
+  STATIC_PAGE_POLICY = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; " \
+                       "form-action 'none'; frame-ancestors 'none'".freeze
 
   self.throttled_responder = lambda do |request|
     match_data = request.env["rack.attack.match_data"]
@@ -52,7 +56,8 @@ class Rack::Attack
         locals: { retry_after: retry_after.seconds })
       [ 429, headers.merge("content-type" => "#{TURBO_STREAM}; charset=utf-8"), [ body ] ]
     else
-      [ 429, headers.merge("content-type" => "text/html; charset=utf-8"), [ TOO_MANY_REQUESTS_PAGE ] ]
+      [ 429, headers.merge("content-type" => "text/html; charset=utf-8", "content-security-policy" => STATIC_PAGE_POLICY),
+        [ TOO_MANY_REQUESTS_PAGE ] ]
     end
   end
 end

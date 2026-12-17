@@ -1,4 +1,5 @@
 class Item < ApplicationRecord
+  # Also the database check items_price_cents_within_limit; changing it needs a migration too.
   PRICE_LIMIT_CENTS = 1_000_000
   ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/webp].freeze
   MAX_IMAGE_SIZE = 5.megabytes
@@ -21,6 +22,7 @@ class Item < ApplicationRecord
   attr_reader :price
   attr_accessor :remove_image
 
+  # The database has the same limits (CHECK constraints); changing one here also needs a migration.
   validates :name, presence: true, length: { in: 2..80, allow_blank: true },
     uniqueness: { case_sensitive: false }
   validates :description, length: { maximum: 500 }

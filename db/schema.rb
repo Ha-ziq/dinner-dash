@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_160001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.index ["cart_id", "item_id"], name: "index_cart_items_on_cart_id_and_item_id", unique: true
     t.index ["cart_id"], name: "index_cart_items_on_cart_id"
     t.index ["item_id"], name: "index_cart_items_on_item_id"
+    t.check_constraint "quantity <= 20", name: "cart_items_quantity_within_limit"
     t.check_constraint "quantity > 0", name: "cart_items_quantity_positive"
   end
 
@@ -76,6 +77,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.index "lower((name)::text)", name: "index_categories_on_lower_name", unique: true
     t.index ["slug"], name: "index_categories_on_slug", unique: true
     t.check_constraint "\"position\" >= 0", name: "categories_position_nonnegative"
+    t.check_constraint "char_length(name::text) >= 2 AND char_length(name::text) <= 40", name: "categories_name_length"
   end
 
   create_table "categorizations", force: :cascade do |t|
@@ -95,6 +97,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_items_on_lower_name", unique: true
+    t.check_constraint "char_length(description) <= 500", name: "items_description_length"
+    t.check_constraint "char_length(name::text) >= 2 AND char_length(name::text) <= 80", name: "items_name_length"
+    t.check_constraint "price_cents <= 1000000", name: "items_price_cents_within_limit"
     t.check_constraint "price_cents > 0", name: "items_price_cents_positive"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "items_status_valid"
   end
@@ -144,6 +149,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.check_constraint "(preparing_at IS NULL OR preparing_at >= placed_at) AND (completed_at IS NULL OR completed_at >= preparing_at) AND (cancelled_at IS NULL OR cancelled_at >= COALESCE(preparing_at, placed_at))", name: "orders_status_times_in_order"
     t.check_constraint "(status = 2) = (completed_at IS NOT NULL)", name: "orders_completed_at_matches_status"
     t.check_constraint "(status = 3) = (cancelled_at IS NOT NULL)", name: "orders_cancelled_at_matches_status"
+    t.check_constraint "char_length(address_line1::text) <= 100", name: "orders_address_line1_length"
+    t.check_constraint "char_length(address_line2::text) <= 100", name: "orders_address_line2_length"
+    t.check_constraint "char_length(city::text) <= 100", name: "orders_city_length"
+    t.check_constraint "char_length(customer_name::text) >= 2 AND char_length(customer_name::text) <= 60", name: "orders_customer_name_length"
+    t.check_constraint "char_length(notes) <= 300", name: "orders_notes_length"
+    t.check_constraint "char_length(phone::text) >= 7 AND char_length(phone::text) <= 20", name: "orders_phone_length"
+    t.check_constraint "char_length(postal_code::text) <= 20", name: "orders_postal_code_length"
     t.check_constraint "fulfillment_type <> 0 OR address_line1 IS NOT NULL AND city IS NOT NULL", name: "orders_delivery_address_present"
     t.check_constraint "fulfillment_type = ANY (ARRAY[0, 1])", name: "orders_fulfillment_type_valid"
     t.check_constraint "status = 0 AND preparing_at IS NULL OR (status = ANY (ARRAY[1, 2])) AND preparing_at IS NOT NULL OR status = 3", name: "orders_preparing_at_matches_status"

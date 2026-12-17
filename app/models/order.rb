@@ -34,6 +34,7 @@ class Order < ApplicationRecord
   before_validation :clear_address, if: :pickup?
 
   validates :order_number, presence: true, uniqueness: true
+  # Lengths below (phone through PHONE_FORMAT) are also CHECK constraints; changing one needs a migration too.
   validates :customer_name, presence: true, length: { in: 2..60, allow_blank: true }
   validates :phone, presence: true,
     format: { with: PHONE_FORMAT, allow_blank: true, message: "must be 7 to 20 digits, spaces or + - ( )" }

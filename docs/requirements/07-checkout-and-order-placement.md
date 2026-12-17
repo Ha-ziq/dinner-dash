@@ -13,6 +13,8 @@ Out: status changes and cancel (08), emails (10), payments (13).
 
 ## Data model
 
+Since 2026-12-17 every length rule on `orders` (customer name 2–60, phone 7–20, address lines and city 100, postal code 20, notes 300) is also a database check named `orders_<column>_length`.
+
 ### `orders`
 
 | Column | Type | Rules |

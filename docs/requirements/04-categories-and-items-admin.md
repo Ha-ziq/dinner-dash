@@ -13,6 +13,8 @@ Out: customer facing menu (05).
 
 ## Data model
 
+Since 2026-12-17 the length and price limits below are also database checks (`categories_name_length`, `items_name_length`, `items_description_length`, `items_price_cents_within_limit`), not only model validations.
+
 ### `categories`
 
 | Column | Type | Rules |

@@ -6,6 +6,7 @@ class Category < ApplicationRecord
 
   before_validation :generate_slug
 
+  # The database has the same limits (CHECK constraints); changing one here also needs a migration.
   validates :name, presence: true, length: { in: 2..40, allow_blank: true }, uniqueness: { case_sensitive: false }
   validates :slug, presence: true, uniqueness: true
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

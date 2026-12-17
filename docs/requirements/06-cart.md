@@ -13,6 +13,8 @@ Out: checkout (07).
 
 ## Data model
 
+Since 2026-12-17 the quantity maximum (`max_quantity_per_line`, 20) is also a database check, `cart_items_quantity_within_limit`.
+
 ### `carts`
 
 | Column | Type | Rules |

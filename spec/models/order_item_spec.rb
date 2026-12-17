@@ -35,6 +35,15 @@ RSpec.describe OrderItem do
     expect(order_item.reload).to have_attributes(item_name: order_item.item_name, unit_price_cents: 1_250)
   end
 
+  # The database itself refuses a second line for the same item, even when validations are skipped.
+  it "cannot repeat an item within one order in the database" do
+    order = create(:order, :with_items, items_count: 1)
+    line = order.order_items.first
+    repeat = line.dup.tap { |copy| copy.quantity = 2; copy.line_total_cents = copy.unit_price_cents * 2 }
+
+    expect { repeat.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
   it "does not let an ordered item be deleted from the database" do
     order = create(:order, :with_items, items_count: 1)
 

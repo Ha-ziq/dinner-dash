@@ -250,6 +250,32 @@ RSpec.describe Order do
     end
   end
 
+  describe "one line per item" do
+    let(:soup) { create(:item, name: "Tomato Soup") }
+
+    def line_for(order, item, quantity: 1)
+      build(:order_item, order:, item:, quantity:)
+    end
+
+    it "is invalid when the same item is on two lines, and says so" do
+      order = build(:order)
+      order.order_items = [ line_for(order, soup), line_for(order, soup, quantity: 2) ]
+
+      expect(order).not_to be_valid
+      expect(order.errors[:base]).to include("An order can list each item only once.")
+    end
+
+    it "allows different items on one order and the same item on different orders" do
+      first = build(:order)
+      first.order_items = [ line_for(first, soup), line_for(first, create(:item, name: "Garlic Bread")) ]
+      second = build(:order)
+      second.order_items = [ line_for(second, soup) ]
+
+      expect(first).to be_valid
+      expect(second).to be_valid
+    end
+  end
+
   it "counts the total quantity of its lines" do
     order = build(:order)
     order.order_items = [ build(:order_item, order:, quantity: 2), build(:order_item, order:, quantity: 3) ]

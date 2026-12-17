@@ -44,6 +44,7 @@ class Order < ApplicationRecord
   validates :placed_at, presence: true
   validate :total_matches_parts
   validate :has_order_items
+  validate :each_item_listed_once
 
   scope :recent, -> { order(placed_at: :desc, id: :desc) }
   scope :placed_between, ->(period) { where(placed_at: period) }
@@ -121,5 +122,13 @@ class Order < ApplicationRecord
 
   def has_order_items
     errors.add(:base, "An order needs at least one item.") if order_items.empty?
+  end
+
+  # The unique index on order_items (order_id, item_id) is the real guarantee. This in-memory check
+  # catches a repeat while the order and its lines are still unsaved, so the caller gets a
+  # validation error instead of ActiveRecord::RecordNotUnique.
+  def each_item_listed_once
+    item_ids = order_items.map(&:item_id)
+    errors.add(:base, "An order can list each item only once.") if item_ids.uniq.size < item_ids.size
   end
 end

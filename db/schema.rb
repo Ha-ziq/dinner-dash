@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -109,7 +109,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["item_id"], name: "index_order_items_on_item_id"
-    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.index ["order_id", "item_id"], name: "index_order_items_on_order_id_and_item_id", unique: true
     t.check_constraint "line_total_cents = (unit_price_cents * quantity)", name: "order_items_line_total_consistent"
     t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
     t.check_constraint "unit_price_cents > 0", name: "order_items_unit_price_positive"

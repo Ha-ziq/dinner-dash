@@ -40,12 +40,14 @@ Out: status changes and cancel (08), emails (10), payments (13).
 
 | Column | Type | Rules |
 |---|---|---|
-| `order_id` | bigint | null: false, FK, index |
+| `order_id` | bigint | null: false, FK, unique index with `item_id` (one line per item in an order; added 2026-12-17) |
 | `item_id` | bigint | null: false, FK (restrict), index |
 | `item_name` | string | null: false, snapshot of the name |
 | `unit_price_cents` | integer | null: false, check `> 0`, snapshot of the price |
 | `quantity` | integer | null: false, check `> 0` |
 | `line_total_cents` | integer | null: false |
+
+An item appears at most once per order, like a cart line; the quantity holds the count. The database enforces it with the unique index on `(order_id, item_id)`, and `Order` checks it before saving ("An order can list each item only once.").
 
 ## Routes
 

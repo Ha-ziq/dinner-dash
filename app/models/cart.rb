@@ -71,8 +71,13 @@ class Cart < ApplicationRecord
   end
 
   # Called after an order is placed. The cart row stays so the customer keeps the same cart.
+  # One DELETE for every line plus one touch: 2 queries for any cart, where destroy_all loaded the
+  # lines and deleted them one by one. The :delete_all argument matters: without it, has_many with
+  # no dependent option sets cart_id to NULL instead. CartItem has no destroy callbacks; if one is
+  # ever added, this must go back to destroy_all.
   def clear!
-    cart_items.destroy_all
+    cart_items.delete_all(:delete_all)
+    touch
     forget_lines
   end
 

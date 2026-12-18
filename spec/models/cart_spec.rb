@@ -198,6 +198,50 @@ RSpec.describe Cart do
     expect(described_class.exists?(cart.id)).to be(true)
   end
 
+  describe "#clear!" do
+    def queries_while
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+      count
+    end
+
+    def cart_with_lines(number)
+      create(:cart).tap do |new_cart|
+        create_list(:item, number, category:).each { |item| new_cart.add_item(item) }
+      end
+    end
+
+    it "deletes the lines in the database and marks the cart as changed" do
+      full = cart_with_lines(3)
+      changed_before = full.reload.updated_at
+
+      travel 1.minute do
+        full.clear!
+      end
+
+      expect(CartItem.where(cart: full)).to be_empty
+      expect(full.reload.updated_at).to be > changed_before
+    end
+
+    it "takes 2 queries however many lines the cart has" do
+      small = described_class.find(cart_with_lines(1).id)
+      large = described_class.find(cart_with_lines(5).id)
+
+      expect(queries_while { small.clear! }).to eq(2)
+      expect(queries_while { large.clear! }).to eq(2)
+    end
+
+    it "leaves other carts' lines alone" do
+      other = cart_with_lines(2)
+
+      cart_with_lines(3).clear!
+
+      expect(other.reload).not_to be_empty
+      expect(CartItem.where(cart: other).count).to eq(2)
+    end
+  end
+
   it "is empty when it has no lines, including an unsaved cart" do
     expect(described_class.new(token: "unsaved")).to be_empty
     expect(described_class.new(token: "unsaved").total_quantity).to eq(0)

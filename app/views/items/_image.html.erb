@@ -1,5 +1,5 @@
 <%# locals: (item:, faded: false, classes: "", variant: :card, letter_classes: "text-5xl") %>
-<% image_classes = class_names("aspect-[4/3] w-full", classes, "opacity-60 grayscale" => faded) %>
+<% image_classes = class_names("aspect-4/3 w-full", classes, "opacity-60 grayscale" => faded) %>
 <% if item.image.attached? %>
   <%= image_tag item.image.variant(variant), alt: item.name, loading: "lazy", class: "#{image_classes} object-cover" %>
 <% else %>

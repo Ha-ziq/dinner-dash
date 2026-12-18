@@ -61,7 +61,7 @@
       <%# The preview image covers the placeholder once a photo exists or a file is chosen. A refused
           upload is attached but not stored, so it has no URL yet: only a stored photo is shown. %>
       <% stored_image = item.image.attached? && item.image.blob.persisted? %>
-      <div class="relative aspect-[4/3] overflow-hidden rounded-lg border border-dashed border-line bg-sunken/60">
+      <div class="relative aspect-4/3 overflow-hidden rounded-lg border border-dashed border-line bg-sunken/60">
         <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-muted">
           <%= icon(:photo, classes: "size-8") %>
           <span class="text-xs">No photo yet</span>

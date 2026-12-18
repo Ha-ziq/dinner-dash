@@ -4,7 +4,7 @@
   <%= link_to item_path(item), tabindex: "-1", aria: { hidden: true }, data: { turbo_frame: "_top" },
     class: "block overflow-hidden bg-sunken" do %>
     <%= render "items/image", item:, faded: item.unavailable?,
-      classes: "transition-transform duration-300 ease-out group-hover:scale-[1.03]" %>
+      classes: "transition-transform duration-300 ease-out group-hover:scale-103" %>
   <% end %>
 
   <% if item.unavailable? %>

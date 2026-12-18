@@ -1,3 +1,5 @@
+require "vips" # the image header check uses libvips directly (the Gemfile does not load it at boot)
+
 class Item < ApplicationRecord
   # Also the database check items_price_cents_within_limit; changing it needs a migration too.
   PRICE_LIMIT_CENTS = 1_000_000

@@ -38,8 +38,10 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.3"
-# image_processing 2.x no longer installs its libvips connector itself.
-gem "ruby-vips"
+# image_processing 2.x no longer installs its libvips connector itself. Not required at boot:
+# requiring it opens the libvips system library, which tools that only load the app (such as
+# bin/importmap on CI) do not have. Item and image_processing require it when they need it.
+gem "ruby-vips", require: false
 gem "devise"
 # Throttles logins, sign ups and email requests per IP (feature 15).
 gem "rack-attack"
